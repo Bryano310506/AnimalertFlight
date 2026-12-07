@@ -1,0 +1,35 @@
+<?php
+
+namespace app\services;
+
+use app\models\Client;
+
+class ClientService
+{
+	protected Client $clientModel;
+
+	public function __construct(Client $clientModel)
+	{
+		$this->clientModel = $clientModel;
+	}
+
+	public function findAll(): array
+	{
+		return $this->clientModel->findAll();
+	}
+
+	public function findById(int $id)
+	{
+		return $this->clientModel->findById($id);
+	}
+
+	public function save(array $data)
+	{
+		return $this->clientModel->save($data);
+	}
+
+	public function update(int $id, array $data): int
+	{
+		return $this->clientModel->update($id, $data);
+	}
+}
