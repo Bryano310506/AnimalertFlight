@@ -1,7 +1,5 @@
 PRAGMA foreign_keys = ON;
 
-PRAGMA foreign_keys = ON;
-
 -- =====================================================
 -- 1. UTILISATEURS ET ROLES
 -- =====================================================
@@ -14,11 +12,11 @@ CREATE TABLE roles(
 
 CREATE TABLE utilisateur (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
-    username TEXT NOT NULL,
+    username TEXT NOT NULL UNIQUE,
     email TEXT NOT NULL UNIQUE,
     password TEXT NOT NULL,
-    created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    id_role INTEGER REFERENCES roles(id)
+    date_creation TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    id_role INTEGER NOT NULL REFERENCES role(id)
 );
 
 CREATE TABLE veterinaire (
@@ -35,13 +33,13 @@ CREATE TABLE gestionnaire (
 -- 2. CLIENTS ET PROPRIETAIRES
 -- =====================================================
 
-CREATE TABLE client(
+CREATE TABLE client (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     nom TEXT NOT NULL,
     email TEXT NOT NULL,
     telephone TEXT,
     adresse TEXT,
-    created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+    date_creation TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
 
 CREATE TABLE proprietaire (
