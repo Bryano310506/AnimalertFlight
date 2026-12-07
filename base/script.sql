@@ -16,7 +16,7 @@ CREATE TABLE utilisateur (
     email TEXT NOT NULL UNIQUE,
     password TEXT NOT NULL,
     date_creation TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    id_role INTEGER NOT NULL REFERENCES role(id)
+    id_role INTEGER NOT NULL REFERENCES roles(id)
 );
 
 CREATE TABLE veterinaire (
