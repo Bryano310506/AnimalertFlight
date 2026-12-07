@@ -65,16 +65,18 @@ return [
 	/**************************************
 	 *         Database Settings          *
 	 **************************************/
-	'database' => [
+	// 'database' => [
 		// MySQL Example:
-		'host'     => 'localhost:3306',      // Database host (e.g., 'localhost', 'db.example.com')
-		'dbname'   => 'election',   // Database name (e.g., 'flightphp')
-		'user'     => 'bryano',  // Database user (e.g., 'root')
-		'password' => 'bry',  // Database password (never commit real passwords)
+		// 'host'     => 'localhost:3306',      // Database host (e.g., 'localhost', 'db.example.com')
+		// 'dbname'   => 'election',   // Database name (e.g., 'flightphp')
+		// 'user'     => 'bryano',  // Database user (e.g., 'root')
+		// 'password' => 'bry',  // Database password (never commit real passwords)
 
-		// SQLite Example:
-		// 'file_path' => __DIR__ . $ds . '..' . $ds . 'database.sqlite', // Path to SQLite file
+	'database' => [
+		'file_path' => __DIR__ . '/../../base/animalert.sqlite',
 	],
+
+
 
 	// Google OAuth Credentials
 	// 'google_oauth' => [
