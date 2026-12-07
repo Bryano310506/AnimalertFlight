@@ -1,18 +1,57 @@
 PRAGMA foreign_keys = ON;
 
+PRAGMA foreign_keys = ON;
+
+-- =====================================================
+-- 1. UTILISATEURS ET ROLES
+-- =====================================================
+
+CREATE TABLE roles(
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    libelle TEXT NOT NULL
+);
+-- Veterinaire, Administrateur, Secretaire, Client
+
 CREATE TABLE utilisateur (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
-    firebase_uid TEXT UNIQUE,
     username TEXT NOT NULL,
     email TEXT NOT NULL UNIQUE,
     password TEXT NOT NULL,
-    cree_le TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+    created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    id_role INTEGER REFERENCES roles(id)
+);
+
+CREATE TABLE veterinaire (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    id_utilisateur INTEGER UNIQUE REFERENCES utilisateur(id) ON DELETE SET NULL
+);
+
+CREATE TABLE gestionnaire (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    id_utilisateur INTEGER UNIQUE REFERENCES utilisateur(id) ON DELETE SET NULL
+);
+
+-- =====================================================
+-- 2. CLIENTS ET PROPRIETAIRES
+-- =====================================================
+
+CREATE TABLE client(
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    nom TEXT NOT NULL,
+    email TEXT NOT NULL,
+    telephone TEXT,
+    adresse TEXT,
+    created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
 
 CREATE TABLE proprietaire (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
-    id_user INTEGER NOT NULL UNIQUE REFERENCES utilisateur(id) ON DELETE CASCADE
+    id_client INTEGER UNIQUE REFERENCES client(id) ON DELETE SET NULL
 );
+
+-- =====================================================
+-- 3. ANIMAUX
+-- =====================================================
 
 CREATE TABLE espece (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -38,8 +77,9 @@ CREATE TABLE animal (
     id_sexe INTEGER REFERENCES sexe(id),
     nom TEXT NOT NULL,
     couleur TEXT,
-    description TEXT,
-    photo_url TEXT
+    date_naissance TEXT,
+    poids_actuel NUMERIC(6,2),
+    description TEXT
 );
 
 CREATE TABLE proprietaire_animal (
@@ -51,30 +91,80 @@ CREATE TABLE proprietaire_animal (
     UNIQUE (id_proprietaire, id_animal)
 );
 
-CREATE TABLE status (
+-- =====================================================
+-- 4. PRODUITS
+-- =====================================================
+
+CREATE TABLE type_produit (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    libelle TEXT NOT NULL UNIQUE
+);
+-- SOIN, ALIMENT, ACCESSOIRE, AUTRES
+
+CREATE TABLE produit (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    code TEXT UNIQUE,
+    nom TEXT NOT NULL,
+    id_type_produit INTEGER NOT NULL REFERENCES type_produit(id),
+    description TEXT,
+    prix_unitaire NUMERIC(10,2) NOT NULL CHECK (prix_unitaire >= 0)
+);
+
+-- =====================================================
+-- 5. CONSULTATIONS ET ORDONNANCES
+-- =====================================================
+
+CREATE TABLE consultation (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    id_proprietaire INTEGER NOT NULL REFERENCES proprietaire(id),
+    id_animal INTEGER NOT NULL REFERENCES animal(id),
+    id_veterinaire INTEGER NOT NULL REFERENCES veterinaire(id),
+    date_consultation TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    description TEXT,
+    prix NUMERIC(10,2) CHECK (prix >= 0)
+);
+
+CREATE TABLE ordonnance (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    id_consultation INTEGER NOT NULL REFERENCES consultation(id) ON DELETE CASCADE,
+    date_ordonnance TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE ordonnance_ligne (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    id_ordonnance INTEGER NOT NULL REFERENCES ordonnance(id) ON DELETE CASCADE,
+    id_produit INTEGER NOT NULL REFERENCES produit(id),
+    quantite INTEGER NOT NULL CHECK (quantite > 0),
+    description TEXT,
+    prix_unitaire NUMERIC(10,2) NOT NULL CHECK (prix_unitaire >= 0),
+    UNIQUE (id_ordonnance, id_produit)
+);
+
+-- =====================================================
+-- 6. COMMANDES
+-- =====================================================
+
+CREATE TABLE statut_commande(
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     libelle TEXT NOT NULL
 );
+-- 'EN_ATTENTE', 'EN_COURS', 'TERMINEE', 'ANNULEE'
 
-CREATE TABLE perte_animaux (
+CREATE TABLE commande (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
-    id_animal INTEGER NOT NULL REFERENCES animal(id),
-    id_proprietaire INTEGER NOT NULL REFERENCES proprietaire(id),
-    id_status INTEGER NOT NULL REFERENCES status(id),
-    date_perdu TEXT NOT NULL,
-    lieu_perdu TEXT NOT NULL,
-    description TEXT,
-    recompense NUMERIC(12,2) DEFAULT 0,
-    cree_le TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+    reference TEXT NOT NULL UNIQUE,
+    id_client INTEGER NOT NULL REFERENCES client(id),
+    id_gestionnaire INTEGER NOT NULL REFERENCES gestionnaire(id),
+    id_statut INTEGER REFERENCES statut_commande(id),
+    remarques TEXT,
+    date_commande TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
 
-CREATE TABLE decouverte_animaux (
+CREATE TABLE commande_ligne (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
-    id_perte INTEGER NOT NULL REFERENCES perte_animaux(id) ON DELETE CASCADE,
-    id_user INTEGER NOT NULL REFERENCES utilisateur(id),
-    date_trouve TEXT NOT NULL,
-    lieu_trouve TEXT NOT NULL,
-    commentaire TEXT,
-    numero_telephone TEXT NOT NULL,
-    cree_le TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+    id_commande INTEGER NOT NULL REFERENCES commande(id) ON DELETE CASCADE,
+    id_produit INTEGER NOT NULL REFERENCES produit(id),
+    quantite INTEGER NOT NULL CHECK (quantite > 0),
+    prix_unitaire NUMERIC(10,2) NOT NULL CHECK (prix_unitaire >= 0),
+    UNIQUE (id_commande, id_produit)
 );
