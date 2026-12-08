@@ -57,4 +57,23 @@ class ProprietaireControler
 		]);
 
 	}
+
+	public function desactiverClient(string $id): void
+	{
+		$id = filter_var($id, FILTER_VALIDATE_INT);
+
+		if ($id === false || $id === null || $id <= 0) {
+			Flight::halt(400, 'Identifiant invalide');
+			return;
+		}
+
+		$desactive = $this->proprietaireService->desactiverClient($id);
+
+		if (!$desactive) {
+			Flight::halt(404, 'Client introuvable ou statut NON_ACTIF manquant');
+			return;
+		}
+
+		Flight::redirect('/client/' . $id);
+	}
 }
