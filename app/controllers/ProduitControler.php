@@ -3,6 +3,8 @@
 namespace app\controllers;
 
 use app\services\ProduitService;
+use Flight;
+use InvalidArgumentException;
 
 class ProduitControler
 {
@@ -32,4 +34,62 @@ class ProduitControler
 	{
 		return $this->produitService->update($id, $data);
 	}
+
+	public function ajouter(): void
+    {
+        $data = $this->produitService->getFormData();
+
+        Flight::render('produit/form', $data);
+    }
+
+    public function modifier(string $id): void
+    {
+        $id = filter_var($id, FILTER_VALIDATE_INT);
+
+        if ($id === false || $id === null || $id <= 0) {
+            Flight::halt(400, 'Identifiant invalide');
+            return;
+        }
+
+        try {
+            $data = $this->produitService->getFormData($id);
+
+            Flight::render('produit/form', $data);
+        } catch (InvalidArgumentException $e) {
+            Flight::halt(404, $e->getMessage());
+        }
+    }
+
+    public function enregistrer(): void
+    {
+        $data = Flight::request()->data->getData();
+
+        try {
+            $this->produitService->save($data);
+
+            Flight::redirect('/produits');
+        } catch (InvalidArgumentException $e) {
+            Flight::halt(400, $e->getMessage());
+        }
+    }
+
+    public function mettreAJour(string $id): void
+    {
+        $id = filter_var($id, FILTER_VALIDATE_INT);
+
+        if ($id === false || $id === null || $id <= 0) {
+            Flight::halt(400, 'Identifiant invalide');
+            return;
+        }
+
+        $data = Flight::request()->data->getData();
+
+        try {
+            $this->produitService->update($id, $data);
+
+            Flight::redirect('/produits');
+        } catch (InvalidArgumentException $e) {
+            Flight::halt(400, $e->getMessage());
+        }
+    }
 }
