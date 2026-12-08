@@ -18,6 +18,11 @@ class ClientControler
 		return $this->clientService->findAll();
 	}
 
+	public function showWithPagination(int $page, int $limit): array
+	{
+		return $this->clientService->findAllWithPagination($page, $limit);
+	}
+
 	public function findById(int $id)
 	{
 		return $this->clientService->findById($id);
