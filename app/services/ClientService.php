@@ -3,14 +3,15 @@
 namespace app\services;
 
 use app\models\Client;
+use flight\Engine;
 
 class ClientService
 {
 	protected Client $clientModel;
 
-	public function __construct(Client $clientModel)
+	public function __construct(Engine $app)
 	{
-		$this->clientModel = $clientModel;
+		$this->clientModel = new Client($app->db());
 	}
 
 	public function findAll(): array

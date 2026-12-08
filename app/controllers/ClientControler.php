@@ -3,6 +3,8 @@
 namespace app\controllers;
 
 use app\services\ClientService;
+use Flight;
+use flight\Engine;
 
 class ClientControler
 {
@@ -13,9 +15,13 @@ class ClientControler
 		$this->clientService = $clientService;
 	}
 
-	public function show(): array
+	public function show()
 	{
-		return $this->clientService->findAll();
+		$data = [
+			'clients' => $this->clientService->findAll()
+		];
+
+		Flight::render('client/client-liste', $data);
 	}
 
 	public function showWithPagination(int $page, int $limit): array
