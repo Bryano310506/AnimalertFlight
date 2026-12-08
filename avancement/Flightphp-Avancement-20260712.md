@@ -154,13 +154,13 @@ d'utilisateurs ? |  |  |
 
 | Fonction                                            | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 | --------------------------------------------------- | ---- | ---- | -------------------------------------- |
-| Liste                                               | [ ]  | …    | …                                      |
-| Pagination                                          | [ ]  | …    | …                                      |
-| Détail                                              | [ ]  | …    | …                                      |
-| Page 404 pour un identifiant inexistant             | [ ]  | …    | …                                      |
-| Formulaire de création avec validation côté serveur | [ ]  | …    | …                                      |
-| Modification                                        | [ ]  | …    | …                                      |
-| Suppression avec confirmation                       | [ ]  | …    | …                                      |
+| Liste                                               | [ ]  | 08/12/26    | ETU004115                              |
+| Pagination                                          | [ ]  | 08/12/26    | ETU004115                              |
+| Détail                                              | [x]  | 08/12/26    | ETU004193                              |
+| Page 404 pour un identifiant inexistant             | [x]  | 08/12/26    | ETU004193                              |
+| Formulaire de création avec validation côté serveur | [ ]  | 08/12/26    | ETU004115                              |
+| Modification                                        | [ ]  | 08/12/26    | ETU004115                              |
+| Suppression avec confirmation                       | [x]  | 08/12/26    | ETU004193                              |
 
 **Choix techniques justifiés (organisation du code, gestion des erreurs, validation) :**
 

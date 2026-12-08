@@ -11,6 +11,7 @@ use flight\net\Router;
 use app\controllers\ClientControler;
 use app\services\ClientService;
 
+use app\controllers\ProprietaireControler;
 /** 
  * @var Router $router 
  * @var Engine $app
@@ -41,10 +42,18 @@ $router->group('', function(Router $router) use ($app) {
 			$controller = new ClientControler(new ClientService($app));
 			$controller->update((int) $id, $_POST);
 		});
+    $router->get('/@id', [
+      ProprietaireControler::class,
+      'details'
+    ]);
+    $router->post('/@id/supprimer', [
+      ProprietaireControler::class,
+      'desactiverClient'
+    ]);
 	});
 
 	$router->get('/test-direct', function() {
 		echo 'Route OK';
 	});
-
+	
 }, [ SecurityHeadersMiddleware::class ]);
