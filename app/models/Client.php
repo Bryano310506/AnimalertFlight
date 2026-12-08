@@ -35,6 +35,12 @@ class Client
 		return $statement->fetchAll(PDO::FETCH_ASSOC);
 	}
 
+	public function countAll(): int
+	{
+		$statement = $this->db->query('SELECT COUNT(*) FROM ' . self::TABLE_NAME);
+		return (int) $statement->fetchColumn();
+	}
+
 	public function findById(int $id)
 	{
 		$statement = $this->db->prepare('SELECT * FROM ' . self::TABLE_NAME . ' WHERE id = ?');
