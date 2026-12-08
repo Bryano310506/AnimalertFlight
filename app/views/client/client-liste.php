@@ -108,6 +108,24 @@ $pageSuivante   = min($totalPages, $pageCourante + 1);
             font-size: 14px;
             color: #495057;
         }
+        .logout-form {
+            display: flex;
+            justify-content: flex-end;
+            margin-top: 20px;
+        }
+        .btn-logout {
+            padding: 9px 16px;
+            border: 0;
+            border-radius: 4px;
+            background-color: #dc3545;
+            color: #ffffff;
+            font-size: 14px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+        .btn-logout:hover {
+            background-color: #bb2d3b;
+        }
     </style>
 </head>
 <body>
@@ -175,6 +193,10 @@ $pageSuivante   = min($totalPages, $pageCourante + 1);
         <p class="empty">Aucun client enregistré pour le moment.</p>
     <?php endif; ?>
     </main>
+
+    <form class="logout-form" method="post" action="/logout">
+        <button class="btn-logout" type="submit">Déconnexion</button>
+    </form>
 
     <script nonce="<?= htmlspecialchars((string) ($csp_nonce ?? ''), ENT_QUOTES, 'UTF-8') ?>">
         (() => {
