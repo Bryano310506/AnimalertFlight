@@ -91,6 +91,12 @@ class Client
 			throw new InvalidArgumentException('At least one column value is required.');
 		}
 
+		foreach ($data as $column => $value) {
+			if(is_null($value) || $value === '') {
+				throw new InvalidArgumentException('The value for column ' . $column . ' cannot be empty.');
+			}
+		}
+
 		return $data;
 	}
 }
