@@ -1,7 +1,7 @@
 <?php
 
 use app\controllers\UtilisateurControler;
-use app\middlewares\ClientRoleMiddleware;
+use app\middlewares\RoleMiddleware;
 use app\middlewares\SecurityHeadersMiddleware;
 use app\models\Utilisateur;
 use app\services\UtilisateurService;
@@ -51,15 +51,21 @@ $router->group('', function (Router $router) use ($app) {
 			$controller = new ClientControler(new ClientService($app));
 			$controller->update((int) $id, $_POST);
 		});
-    $router->get('/@id', [
-      ProprietaireControler::class,
-      'details'
-    ]);
+		$router->get('/@id', [
+			ProprietaireControler::class,
+			'details'
+		]);
 		$router->post('/@id/supprimer', [
 			ProprietaireControler::class,
 			'desactiverClient'
 		]);
-	}, [ClientRoleMiddleware::class]);
+	}, [new RoleMiddleware(['ADMINISTRATEUR', 'VETERINAIRE'])]);
+
+	$router->group('/errors', function(Router $router) {
+		$router->get('/acces-refuse', function() {
+			Flight::render('errors/forbidden');
+		});
+	});
 
 	$router->get('/login', static function () use ($Usercontroller): void {
 		$Usercontroller()->showLogin();
