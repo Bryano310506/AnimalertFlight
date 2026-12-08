@@ -22,7 +22,8 @@ $router->group('', function(Router $router) use ($app) {
 	$router->group('/client', function(Router $router) use ($app) {
 		$router->get('/', function() use ($app) {
 			$controller = new ClientControler(new ClientService($app));
-			$controller->show();
+			$page = max(1, (int) ($_GET['page'] ?? 1));
+			$controller->showWithPagination($page, 10);
 		});	
 	});
 
