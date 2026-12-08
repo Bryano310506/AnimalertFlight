@@ -29,7 +29,7 @@ $router->group('', function(Router $router) use ($app) {
 			$controller = new ClientControler(new ClientService($app));
 			$controller->showForm();
 		});
-		$router->get('/update/:id', function($id) use ($app) {
+		$router->get('/update/@id', function($id) use ($app) {
 			$controller = new ClientControler(new ClientService($app));
 			$controller->showForm((int) $id);
 		});
