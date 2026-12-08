@@ -68,6 +68,10 @@ $router->group('', function (Router $router) use ($app) {
 		$Usercontroller()->login($_POST);
 	});
 
+	$router->post('/logout', static function () use ($Usercontroller): void {
+		$Usercontroller()->deconnexion();
+	});
+
 	$router->get('/register', static function () use ($Usercontroller): void {
 		$Usercontroller()->showRegister();
 	});
