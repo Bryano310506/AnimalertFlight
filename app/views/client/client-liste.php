@@ -2,6 +2,7 @@
 $listeClients = $clients ?? [];
 $pageCourante = max(1, (int) ($pageCourante ?? ($_GET['page'] ?? 1)));
 $totalPages   = max(1, (int) ($totalPages ?? 1));
+$addClientUrl = $addClientUrl ?? '/client/create';
 
 $pagePrecedente = max(1, $pageCourante - 1);
 $pageSuivante   = min($totalPages, $pageCourante + 1);
@@ -19,8 +20,43 @@ $pageSuivante   = min($totalPages, $pageCourante + 1);
             background-color: #f8f9fa;
             color: #212529;
         }
-        h1 {
+        .page-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 16px;
             margin-bottom: 16px;
+        }
+        .page-header h1 {
+            margin: 0;
+        }
+        .btn-add {
+            display: inline-block;
+            padding: 9px 16px;
+            background-color: #0d6efd;
+            color: #ffffff;
+            text-decoration: none;
+            border-radius: 4px;
+            font-size: 14px;
+            font-weight: bold;
+            white-space: nowrap;
+        }
+        .btn-add:hover {
+            background-color: #0b5ed7;
+        }
+        .btn-edit {
+            display: inline-block;
+            padding: 6px 12px;
+            background-color: #0d6efd;
+            color: #ffffff;
+            text-decoration: none;
+            border-radius: 4px;
+            font-size: 13px;
+            font-weight: bold;
+            white-space: nowrap;
+        }
+        .btn-edit:hover {
+            background-color: #0b5ed7;
         }
         table {
             width: 100%;
@@ -75,7 +111,10 @@ $pageSuivante   = min($totalPages, $pageCourante + 1);
     </style>
 </head>
 <body>
-    <h1>Liste des clients</h1>
+    <div class="page-header">
+        <h1>Liste des clients</h1>
+        <a class="btn-add" href="<?= htmlspecialchars((string) $addClientUrl, ENT_QUOTES, 'UTF-8') ?>">+ Ajouter client</a>
+    </div>
 
     <main id="client-list" aria-live="polite">
     <?php if (!empty($listeClients)): ?>
@@ -87,7 +126,7 @@ $pageSuivante   = min($totalPages, $pageCourante + 1);
                     <th>Email</th>
                     <th>Téléphone</th>
                     <th>Adresse</th>
-                    <th>Date de création</th>
+                    <th>Action</th>
                 </tr>
             </thead>
             <tbody>
@@ -99,7 +138,7 @@ $pageSuivante   = min($totalPages, $pageCourante + 1);
                     $email        = is_array($client) ? ($client['email'] ?? '') : ($client->email ?? '');
                     $telephone    = is_array($client) ? ($client['telephone'] ?? '') : ($client->telephone ?? '');
                     $adresse      = is_array($client) ? ($client['adresse'] ?? '') : ($client->adresse ?? '');
-                    $dateCreation = is_array($client) ? ($client['date_creation'] ?? '') : ($client->date_creation ?? '');
+                    $editUrl      = '/client/update/' . rawurlencode((string) $id);
                     ?>
                     <tr>
                         <td><?= htmlspecialchars((string) $id, ENT_QUOTES, 'UTF-8') ?></td>
@@ -107,7 +146,11 @@ $pageSuivante   = min($totalPages, $pageCourante + 1);
                         <td><?= htmlspecialchars((string) $email, ENT_QUOTES, 'UTF-8') ?></td>
                         <td><?= htmlspecialchars((string) $telephone, ENT_QUOTES, 'UTF-8') ?></td>
                         <td><?= htmlspecialchars((string) $adresse, ENT_QUOTES, 'UTF-8') ?></td>
-                        <td><?= htmlspecialchars((string) $dateCreation, ENT_QUOTES, 'UTF-8') ?></td>
+                        <td>
+                            <?php if ($id !== ''): ?>
+                                <a class="btn-edit" href="<?= htmlspecialchars($editUrl, ENT_QUOTES, 'UTF-8') ?>">Modifier</a>
+                            <?php endif; ?>
+                        </td>
                     </tr>
                 <?php endforeach; ?>
             </tbody>
