@@ -24,6 +24,23 @@ class Client
 		return $statement->fetchAll(PDO::FETCH_ASSOC);
 	}
 
+	public function findAllWithPagination(int $page, int $limit): array
+	{
+		$offset = ($page - 1) * $limit;
+		$statement = $this->db->prepare('SELECT * FROM ' . self::TABLE_NAME . ' LIMIT ? OFFSET ?');
+		$statement->bindValue(1, $limit, PDO::PARAM_INT);
+		$statement->bindValue(2, $offset, PDO::PARAM_INT);
+		$statement->execute();
+
+		return $statement->fetchAll(PDO::FETCH_ASSOC);
+	}
+
+	public function countAll(): int
+	{
+		$statement = $this->db->query('SELECT COUNT(*) FROM ' . self::TABLE_NAME);
+		return (int) $statement->fetchColumn();
+	}
+
 	public function findById(int $id)
 	{
 		$statement = $this->db->prepare('SELECT * FROM ' . self::TABLE_NAME . ' WHERE id = ?');
@@ -72,6 +89,12 @@ class Client
 
 		if ($data === []) {
 			throw new InvalidArgumentException('At least one column value is required.');
+		}
+
+		foreach ($data as $column => $value) {
+			if(is_null($value) || $value === '') {
+				throw new InvalidArgumentException('The value for column ' . $column . ' cannot be empty.');
+			}
 		}
 
 		return $data;
