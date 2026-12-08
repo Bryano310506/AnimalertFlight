@@ -45,7 +45,6 @@ class UtilisateurControler
 		if (session_status() === PHP_SESSION_NONE) {
 			session_start();
 		}
-		session_regenerate_id(true);
 		$_SESSION['auth_user'] = $user;
 
 		\Flight::redirect('/client');

@@ -4,7 +4,11 @@ PRAGMA foreign_keys = ON;
 INSERT INTO roles (libelle) VALUES
     ('ADMINISTRATEUR'),
     ('GESTIONNAIRE'),
-    ('VETERINAIRE');
+    ('VETERINAIRE'),
+    ('VISITEUR');
+
+INSERT INTO utilisateur (username, email, password, id_role) VALUES
+    ('admin', 'admin@animalert.mg', '$2y$10$BcLDaOfejG1N5ZrxKxwU2O/U8LUa0f87iGM1Z/MCT5PQ1WN4FDN0y', 1);
 
 -- 4. Clients & Propriétaires
 INSERT INTO client (nom, email, telephone, adresse) VALUES
