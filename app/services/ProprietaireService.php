@@ -32,4 +32,9 @@ class ProprietaireService
 	{
 		return $this->proprietaireModel->update($id, $data);
 	}
+
+	public function getDetails(int $id): ?array
+	{
+		return $this->proprietaireModel->findDetailsById($id);
+	}
 }
