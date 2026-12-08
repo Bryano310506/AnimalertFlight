@@ -4,11 +4,12 @@ namespace app\models;
 
 use InvalidArgumentException;
 use PDO;
+use RuntimeException;
 
 class Utilisateur
 {
 	protected const TABLE_NAME = 'utilisateur';
-	protected const COLUMNS = ['username', 'email', 'password', 'created_at', 'id_role'];
+	protected const COLUMNS = ['username', 'email', 'password', 'date_creation', 'id_role'];
 	protected PDO $db;
 
 	public function __construct(PDO $db)
@@ -32,9 +33,50 @@ class Utilisateur
 		return $statement->fetch(PDO::FETCH_ASSOC);
 	}
 
+	public function findForAuthentication(string $identifier): ?array
+	{
+		$statement = $this->db->prepare(
+			'SELECT id, username, email, password, id_role FROM ' . self::TABLE_NAME
+			. ' WHERE username = ? OR email = ? LIMIT 1'
+		);
+		$statement->execute([$identifier, $identifier]);
+		$user = $statement->fetch(PDO::FETCH_ASSOC);
+
+		return $user === false ? null : $user;
+	}
+
+	public function accountExists(string $username, string $email): bool
+	{
+		$statement = $this->db->prepare(
+			'SELECT 1 FROM ' . self::TABLE_NAME . ' WHERE username = ? OR email = ? LIMIT 1'
+		);
+		$statement->execute([$username, $email]);
+
+		return $statement->fetchColumn() !== false;
+	}
+
+	public function createAccount(string $username, string $email, string $password): void
+	{
+		$statement = $this->db->prepare("SELECT id FROM roles WHERE UPPER(libelle) = 'CLIENT' LIMIT 1");
+		$statement->execute();
+		$roleId = $statement->fetchColumn();
+
+		if ($roleId === false) {
+			throw new RuntimeException('The CLIENT role is not configured.');
+		}
+
+		$this->save([
+			'username' => $username,
+			'email' => $email,
+			'password' => $password,
+			'id_role' => (int) $roleId,
+		]);
+	}
+
 	public function save(array $data)
 	{
 		$data = $this->validateData($data);
+		$data = $this->hashPassword($data);
 		$columns = array_keys($data);
 		$placeholders = implode(', ', array_fill(0, count($columns), '?'));
 		$sql = 'INSERT INTO ' . self::TABLE_NAME . ' (' . implode(', ', $columns) . ') VALUES (' . $placeholders . ')';
@@ -47,6 +89,7 @@ class Utilisateur
 	public function update(int $id, array $data): int
 	{
 		$data = $this->validateData($data);
+		$data = $this->hashPassword($data);
 		$assignments = [];
 		foreach (array_keys($data) as $column) {
 			$assignments[] = $column . ' = ?';
@@ -72,6 +115,22 @@ class Utilisateur
 
 		if ($data === []) {
 			throw new InvalidArgumentException('At least one column value is required.');
+		}
+
+		return $data;
+	}
+
+	private function hashPassword(array $data): array
+	{
+		if (array_key_exists('password', $data)) {
+			if (!is_string($data['password']) || $data['password'] === '') {
+				throw new InvalidArgumentException('A non-empty password is required.');
+			}
+
+			$data['password'] = password_hash($data['password'], PASSWORD_DEFAULT);
+			if ($data['password'] === false) {
+				throw new RuntimeException('The password could not be hashed.');
+			}
 		}
 
 		return $data;

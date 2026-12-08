@@ -13,6 +13,89 @@ class UtilisateurControler
 		$this->utilisateurService = $utilisateurService;
 	}
 
+	public function showLogin(): void
+	{
+		\Flight::render('auth/login', [
+			'error' => null,
+			'registered' => isset($_GET['registered']) && $_GET['registered'] === '1',
+		]);
+	}
+
+	public function login(array $data): void
+	{
+		$identifier = isset($data['identifier']) && is_string($data['identifier'])
+			? trim($data['identifier'])
+			: '';
+		$password = isset($data['password']) && is_string($data['password'])
+			? $data['password']
+			: '';
+
+		$user = $identifier !== '' && $password !== ''
+			? $this->utilisateurService->authenticate($identifier, $password)
+			: null;
+
+		if ($user === null) {
+			\Flight::render('auth/login', [
+				'error' => 'Connexion impossible. Vérifiez vos informations et réessayez.',
+				'registered' => false,
+			]);
+			return;
+		}
+
+		if (session_status() === PHP_SESSION_NONE) {
+			session_start();
+		}
+		session_regenerate_id(true);
+		$_SESSION['auth_user'] = $user;
+
+		\Flight::redirect('/');
+	}
+
+	public function showRegister(): void
+	{
+		\Flight::render('auth/register', [
+			'error' => null,
+			'old' => [],
+		]);
+	}
+
+	public function register(array $data): void
+	{
+		$username = isset($data['username']) && is_string($data['username'])
+			? trim($data['username'])
+			: '';
+		$email = isset($data['email']) && is_string($data['email'])
+			? trim($data['email'])
+			: '';
+		$password = isset($data['password']) && is_string($data['password'])
+			? $data['password']
+			: '';
+		$passwordConfirmation = isset($data['password_confirmation']) && is_string($data['password_confirmation'])
+			? $data['password_confirmation']
+			: '';
+
+		$isValid = $username !== ''
+			&& strlen($username) <= 100
+			&& filter_var($email, FILTER_VALIDATE_EMAIL) !== false
+			&& strlen($email) <= 254
+			&& strlen($password) >= 8
+			&& strlen($password) <= 4096
+			&& hash_equals($password, $passwordConfirmation);
+
+		if (!$isValid || !$this->utilisateurService->register($username, $email, $password)) {
+			\Flight::render('auth/register', [
+				'error' => 'Impossible de créer le compte avec ces informations.',
+				'old' => [
+					'username' => $username,
+					'email' => $email,
+				],
+			]);
+			return;
+		}
+
+		\Flight::redirect('/login?registered=1');
+	}
+
 	public function findAll(): array
 	{
 		return $this->utilisateurService->findAll();
