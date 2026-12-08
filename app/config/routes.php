@@ -1,89 +1,140 @@
 <?php
 
+use app\controllers\ClientControler;
+use app\controllers\ProduitControler;
+use app\controllers\ProprietaireControler;
 use app\controllers\UtilisateurControler;
 use app\middlewares\RoleMiddleware;
 use app\middlewares\SecurityHeadersMiddleware;
+use app\models\Produit;
 use app\models\Utilisateur;
+use app\services\ClientService;
+use app\services\ProduitService;
 use app\services\UtilisateurService;
 use flight\Engine;
 use flight\net\Router;
-use app\controllers\ClientControler;
-use app\services\ClientService;
 
-use app\controllers\ProprietaireControler;
-
-/** 
- * @var Router $router 
+/**
+ * @var Router $router
  * @var Engine $app
  */
 
-// This wraps all routes in the group with the SecurityHeadersMiddleware
+// Toutes les routes utilisent SecurityHeadersMiddleware
 $router->group('', function (Router $router) use ($app) {
-	$Usercontroller = static function () use ($app): UtilisateurControler {
-		return new UtilisateurControler(
-			new UtilisateurService(new Utilisateur($app->db()))
-		);
-	};
+    $Usercontroller = static function () use ($app): UtilisateurControler {
+        return new UtilisateurControler(
+            new UtilisateurService(new Utilisateur($app->db()))
+        );
+    };
 
-	$router->get('/', function () {
-		Flight::redirect('/login');
-  	});
-  
-	$router->group('/client', function(Router $router) use ($app) {
-		$router->get('/', function() use ($app) {
-			$controller = new ClientControler(new ClientService($app));
-			$page = max(1, (int) ($_GET['page'] ?? 1));
-			$controller->showWithPagination($page, 10);
-		});	
-		$router->get('/create', function() use ($app) {
-			$controller = new ClientControler(new ClientService($app));
-			$controller->showForm();
-		});
-		$router->post('/create', function() use ($app) {
-			$controller = new ClientControler(new ClientService($app));
-			$controller->save($_POST);
-		});
-		$router->get('/update/@id', function($id) use ($app) {
-			$controller = new ClientControler(new ClientService($app));
-			$controller->showForm((int) $id);
-		});
-		$router->post('/update/@id', function($id) use ($app) {
-			$controller = new ClientControler(new ClientService($app));
-			$controller->update((int) $id, $_POST);
-		});
-		$router->get('/@id', [
-			ProprietaireControler::class,
-			'details'
-		]);
-		$router->post('/@id/supprimer', [
-			ProprietaireControler::class,
-			'desactiverClient'
-		]);
-	}, [new RoleMiddleware(['ADMINISTRATEUR', 'VETERINAIRE'])]);
+    $router->get('/', function () {
+        Flight::redirect('/login');
+    });
 
-	$router->group('/errors', function(Router $router) {
-		$router->get('/acces-refuse', function() {
-			Flight::render('errors/forbidden');
-		});
-	});
+    $router->group('/client', function (Router $router) use ($app) {
 
-	$router->get('/login', static function () use ($Usercontroller): void {
-		$Usercontroller()->showLogin();
-	});
+        $router->get('/', function () use ($app) {
+            $controller = new ClientControler(new ClientService($app));
 
-	$router->post('/login', static function () use ($Usercontroller): void {
-		$Usercontroller()->login($_POST);
-	});
+            $page = max(1, (int) ($_GET['page'] ?? 1));
 
-	$router->post('/logout', static function () use ($Usercontroller): void {
-		$Usercontroller()->deconnexion();
-	});
+            $controller->showWithPagination($page, 10);
+        });
 
-	$router->get('/register', static function () use ($Usercontroller): void {
-		$Usercontroller()->showRegister();
-	});
+        $router->get('/create', function () use ($app) {
+            $controller = new ClientControler(new ClientService($app));
+            $controller->showForm();
+        });
 
-	$router->post('/register', static function () use ($Usercontroller): void {
-		$Usercontroller()->register($_POST);
-	});
+        $router->post('/create', function () use ($app) {
+            $controller = new ClientControler(new ClientService($app));
+            $controller->save($_POST);
+        });
+
+        $router->get('/update/@id', function ($id) use ($app) {
+            $controller = new ClientControler(new ClientService($app));
+            $controller->showForm((int) $id);
+        });
+
+        $router->post('/update/@id', function ($id) use ($app) {
+            $controller = new ClientControler(new ClientService($app));
+            $controller->update((int) $id, $_POST);
+        });
+
+        $router->get('/@id', [
+            ProprietaireControler::class,
+            'details',
+        ]);
+
+        $router->post('/@id/supprimer', [
+            ProprietaireControler::class,
+            'desactiverClient',
+        ]);
+
+    }, [new RoleMiddleware(['ADMINISTRATEUR', 'VETERINAIRE'])]);
+
+    $router->group('/produit', function (Router $router) use ($app) {
+
+        $router->get('/create', function () use ($app) {
+            $controller = new ProduitControler(
+                new ProduitService(new Produit($app->db()))
+            );
+
+            $controller->ajouter();
+        });
+
+        $router->post('/create', function () use ($app) {
+            $controller = new ProduitControler(
+                new ProduitService(new Produit($app->db()))
+            );
+
+            $controller->enregistrer();
+        });
+
+        $router->get('/update/@id', function ($id) use ($app) {
+            $controller = new ProduitControler(
+                new ProduitService(new Produit($app->db()))
+            );
+
+            $controller->modifier($id);
+        });
+
+        $router->post('/update/@id', function ($id) use ($app) {
+            $controller = new ProduitControler(
+                new ProduitService(new Produit($app->db()))
+            );
+
+            $controller->mettreAJour($id);
+        });
+
+    });
+
+    $router->group('/errors', function (Router $router) {
+
+        $router->get('/acces-refuse', function () {
+            Flight::render('errors/forbidden');
+        });
+
+    });
+
+    $router->get('/login', static function () use ($Usercontroller): void {
+        $Usercontroller()->showLogin();
+    });
+
+    $router->post('/login', static function () use ($Usercontroller): void {
+        $Usercontroller()->login($_POST);
+    });
+
+    $router->post('/logout', static function () use ($Usercontroller): void {
+        $Usercontroller()->deconnexion();
+    });
+
+    $router->get('/register', static function () use ($Usercontroller): void {
+        $Usercontroller()->showRegister();
+    });
+
+    $router->post('/register', static function () use ($Usercontroller): void {
+        $Usercontroller()->register($_POST);
+    });
+
 }, [SecurityHeadersMiddleware::class]);
