@@ -1,6 +1,7 @@
 <?php
 
 use app\controllers\UtilisateurControler;
+use app\middlewares\ClientRoleMiddleware;
 use app\middlewares\SecurityHeadersMiddleware;
 use app\models\Utilisateur;
 use app\services\UtilisateurService;
@@ -25,8 +26,8 @@ $router->group('', function (Router $router) use ($app) {
 	};
 
 	$router->get('/', function () {
-		Flight::redirect('/index');
-  });
+		Flight::redirect('/login');
+  	});
   
 	$router->group('/client', function(Router $router) use ($app) {
 		$router->get('/', function() use ($app) {
@@ -54,29 +55,29 @@ $router->group('', function (Router $router) use ($app) {
       ProprietaireControler::class,
       'details'
     ]);
-    $router->post('/@id/supprimer', [
-      ProprietaireControler::class,
-      'desactiverClient'
-    ]);
-	});
+		$router->post('/@id/supprimer', [
+			ProprietaireControler::class,
+			'desactiverClient'
+		]);
+	}, [ClientRoleMiddleware::class]);
 
-	$router->get('/test-direct', function() {
-		echo 'Route OK';
-	});
-
-	$router->get('/login', static function () use ($controller): void {
+	$router->get('/login', static function () use ($Usercontroller): void {
 		$Usercontroller()->showLogin();
 	});
 
-	$router->post('/login', static function () use ($controller): void {
+	$router->post('/login', static function () use ($Usercontroller): void {
 		$Usercontroller()->login($_POST);
 	});
 
-	$router->get('/register', static function () use ($controller): void {
+	$router->post('/logout', static function () use ($Usercontroller): void {
+		$Usercontroller()->deconnexion();
+	});
+
+	$router->get('/register', static function () use ($Usercontroller): void {
 		$Usercontroller()->showRegister();
 	});
 
-	$router->post('/register', static function () use ($controller): void {
+	$router->post('/register', static function () use ($Usercontroller): void {
 		$Usercontroller()->register($_POST);
 	});
 }, [SecurityHeadersMiddleware::class]);

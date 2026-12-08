@@ -48,7 +48,18 @@ class UtilisateurControler
 		session_regenerate_id(true);
 		$_SESSION['auth_user'] = $user;
 
-		\Flight::redirect('/');
+		\Flight::redirect('/client');
+	}
+
+	public function deconnexion(): void
+	{
+		if (session_status() === PHP_SESSION_NONE) {
+			session_start();
+		}
+
+		session_destroy();
+
+		\Flight::redirect('/login');
 	}
 
 	public function showRegister(): void

@@ -4,8 +4,7 @@ PRAGMA foreign_keys = ON;
 INSERT INTO roles (libelle) VALUES
     ('ADMINISTRATEUR'),
     ('GESTIONNAIRE'),
-    ('SECRETAIRE'),
-    ('CLIENT');
+    ('VETERINAIRE');
 
 -- 4. Clients & Propriétaires
 INSERT INTO client (nom, email, telephone, adresse) VALUES
