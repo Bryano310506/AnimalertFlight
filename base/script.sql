@@ -33,13 +33,19 @@ CREATE TABLE gestionnaire (
 -- 2. CLIENTS ET PROPRIETAIRES
 -- =====================================================
 
+CREATE TABLE statut_client(
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    libelle TEXT NOT NULL UNIQUE
+);
+
 CREATE TABLE client (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     nom TEXT NOT NULL,
     email TEXT NOT NULL,
     telephone TEXT,
     adresse TEXT,
-    date_creation TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+    date_creation TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    id_statut INTEGER REFERENCES statut_client(id)
 );
 
 CREATE TABLE proprietaire (
@@ -151,7 +157,7 @@ CREATE TABLE statut_commande(
 CREATE TABLE commande (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     reference TEXT NOT NULL UNIQUE,
-    id_client INTEGER NOT NULL REFERENCES client(id),
+    id_client INTEGER NOT NULL REFERENCES client(id) ON DELETE SET NULL,
     id_gestionnaire INTEGER NOT NULL REFERENCES gestionnaire(id),
     id_statut INTEGER REFERENCES statut_commande(id),
     remarques TEXT,

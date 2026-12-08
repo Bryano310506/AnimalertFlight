@@ -8,13 +8,13 @@
 
 | Champ | Valeur |
 |---|---|
-| Membre 1 (user git) | … |
-| ETU 1 (numéro étudiant du membre 1) | … |
-| Membre 2 (user git) | … |
-| ETU 2 (numéro étudiant du membre 2) | … |
-| Contexte choisi (gargote, papeterie, autre) | … |
-| Nom du projet | … |
-| Adresse du dépôt Git | … |
+| Membre 1 (user git) | Bryano310506 |
+| ETU 1 (numéro étudiant du membre 1) | ETU004115 |
+| Membre 2 (user git) | ma-Nekena |
+| ETU 2 (numéro étudiant du membre 2) | ETU004193 |
+| Contexte choisi (gargote, papeterie, autre) | clinique veterinaire |
+| Nom du projet | Animalert |
+| Adresse du dépôt Git | [https://github.com/Bryano310506/AnimalertFlight.git](https://github.com/Bryano310506/AnimalertFlight.git) |
 
 **Légende des statuts :** `À faire` · `En cours` · `Terminé` · `Bloqué`
 
