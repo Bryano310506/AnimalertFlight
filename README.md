@@ -47,8 +47,6 @@ sqlite3 --version
    ],
    ```
 
-   Ce fichier contient la configuration propre à votre machine et ne doit pas être partagé.
-
 4. Initialisez la base de données, uniquement si elle n'a pas déjà été créée :
 
    ```bash
