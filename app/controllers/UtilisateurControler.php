@@ -48,7 +48,7 @@ class UtilisateurControler
 		session_regenerate_id(true);
 		$_SESSION['auth_user'] = $user;
 
-		\Flight::redirect('/');
+		\Flight::redirect('/client');
 	}
 
 	public function showRegister(): void
