@@ -3,14 +3,17 @@
 namespace app\controllers;
 
 use app\services\ProprietaireService;
+use app\models\Proprietaire;
+use flight\Engine;
+use Flight;
 
 class ProprietaireControler
 {
 	protected ProprietaireService $proprietaireService;
 
-	public function __construct(ProprietaireService $proprietaireService)
+	public function __construct(Engine $app)
 	{
-		$this->proprietaireService = $proprietaireService;
+		$this->proprietaireService = new ProprietaireService(new Proprietaire($app->db()));
 	}
 
 	public function findAll(): array
@@ -31,5 +34,27 @@ class ProprietaireControler
 	public function update(int $id, array $data): int
 	{
 		return $this->proprietaireService->update($id, $data);
+	}
+
+	public function details(string $id): void
+	{
+		$id = filter_var($id, FILTER_VALIDATE_INT);
+
+		if($id === false || $id === null || $id <= 0){
+			Flight::halt(404 , 'Identifiant inexistant');
+			return;
+		}
+
+		$proprietaire = $this->proprietaireService->getDetails($id);
+
+		if($proprietaire === null){
+			Flight::halt(404,'Proprietaire introuvable');
+			return;
+		}
+
+		Flight::render('client/details', [
+			'proprietaire' => $proprietaire
+		]);
+
 	}
 }
