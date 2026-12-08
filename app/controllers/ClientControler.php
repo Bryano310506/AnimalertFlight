@@ -65,11 +65,15 @@ class ClientControler
 
 	public function save(array $data)
 	{
-		return $this->clientService->save($data);
+		$this->clientService->save($data);
+
+		Flight::redirect('/client');
 	}
 
-	public function update(int $id, array $data): int
+	public function update(int $id, array $data)
 	{
-		return $this->clientService->update($id, $data);
+		$this->clientService->update($id, $data);
+
+		Flight::redirect('/client');
 	}
 }
