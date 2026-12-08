@@ -6,15 +6,19 @@ use app\models\Utilisateur;
 use app\services\UtilisateurService;
 use flight\Engine;
 use flight\net\Router;
+use app\controllers\ClientControler;
+use app\services\ClientService;
 
-/**
- * @var Router $router
+use app\controllers\ProprietaireControler;
+
+/** 
+ * @var Router $router 
  * @var Engine $app
  */
 
 // This wraps all routes in the group with the SecurityHeadersMiddleware
 $router->group('', function (Router $router) use ($app) {
-	$controller = static function () use ($app): UtilisateurControler {
+	$Usercontroller = static function () use ($app): UtilisateurControler {
 		return new UtilisateurControler(
 			new UtilisateurService(new Utilisateur($app->db()))
 		);
@@ -22,21 +26,57 @@ $router->group('', function (Router $router) use ($app) {
 
 	$router->get('/', function () {
 		Flight::redirect('/index');
+  });
+  
+	$router->group('/client', function(Router $router) use ($app) {
+		$router->get('/', function() use ($app) {
+			$controller = new ClientControler(new ClientService($app));
+			$page = max(1, (int) ($_GET['page'] ?? 1));
+			$controller->showWithPagination($page, 10);
+		});	
+		$router->get('/create', function() use ($app) {
+			$controller = new ClientControler(new ClientService($app));
+			$controller->showForm();
+		});
+		$router->post('/create', function() use ($app) {
+			$controller = new ClientControler(new ClientService($app));
+			$controller->save($_POST);
+		});
+		$router->get('/update/@id', function($id) use ($app) {
+			$controller = new ClientControler(new ClientService($app));
+			$controller->showForm((int) $id);
+		});
+		$router->post('/update/@id', function($id) use ($app) {
+			$controller = new ClientControler(new ClientService($app));
+			$controller->update((int) $id, $_POST);
+		});
+    $router->get('/@id', [
+      ProprietaireControler::class,
+      'details'
+    ]);
+    $router->post('/@id/supprimer', [
+      ProprietaireControler::class,
+      'desactiverClient'
+    ]);
+	});
+
+	$router->get('/test-direct', function() {
+		echo 'Route OK';
 	});
 
 	$router->get('/login', static function () use ($controller): void {
-		$controller()->showLogin();
+		$Usercontroller()->showLogin();
 	});
 
 	$router->post('/login', static function () use ($controller): void {
-		$controller()->login($_POST);
+		$Usercontroller()->login($_POST);
 	});
 
 	$router->get('/register', static function () use ($controller): void {
-		$controller()->showRegister();
+		$Usercontroller()->showRegister();
 	});
 
 	$router->post('/register', static function () use ($controller): void {
-		$controller()->register($_POST);
+		$Usercontroller()->register($_POST);
 	});
 }, [SecurityHeadersMiddleware::class]);
