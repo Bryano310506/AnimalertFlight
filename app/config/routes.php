@@ -1,6 +1,7 @@
 <?php
 
 use app\controllers\UtilisateurControler;
+use app\middlewares\ClientRoleMiddleware;
 use app\middlewares\SecurityHeadersMiddleware;
 use app\models\Utilisateur;
 use app\services\UtilisateurService;
@@ -54,11 +55,11 @@ $router->group('', function (Router $router) use ($app) {
       ProprietaireControler::class,
       'details'
     ]);
-    $router->post('/@id/supprimer', [
-      ProprietaireControler::class,
-      'desactiverClient'
-    ]);
-	});
+		$router->post('/@id/supprimer', [
+			ProprietaireControler::class,
+			'desactiverClient'
+		]);
+	}, [ClientRoleMiddleware::class]);
 
 	$router->get('/login', static function () use ($Usercontroller): void {
 		$Usercontroller()->showLogin();
