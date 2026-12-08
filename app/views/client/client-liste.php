@@ -58,6 +58,25 @@ $pageSuivante   = min($totalPages, $pageCourante + 1);
         .btn-edit:hover {
             background-color: #0b5ed7;
         }
+        .delete-form {
+            display: inline;
+            margin: 0;
+        }
+        .btn-delete {
+            display: inline-block;
+            padding: 6px 12px;
+            border: 0;
+            background-color: #dc3545;
+            color: #ffffff;
+            border-radius: 4px;
+            font-size: 13px;
+            font-weight: bold;
+            white-space: nowrap;
+            cursor: pointer;
+        }
+        .btn-delete:hover {
+            background-color: #bb2d3b;
+        }
         table {
             width: 100%;
             border-collapse: collapse;
@@ -157,6 +176,7 @@ $pageSuivante   = min($totalPages, $pageCourante + 1);
                     $telephone    = is_array($client) ? ($client['telephone'] ?? '') : ($client->telephone ?? '');
                     $adresse      = is_array($client) ? ($client['adresse'] ?? '') : ($client->adresse ?? '');
                     $editUrl      = '/client/update/' . rawurlencode((string) $id);
+                    $deleteUrl    = '/client/' . rawurlencode((string) $id) . '/supprimer';
                     ?>
                     <tr>
                         <td><?= htmlspecialchars((string) $id, ENT_QUOTES, 'UTF-8') ?></td>
@@ -167,6 +187,9 @@ $pageSuivante   = min($totalPages, $pageCourante + 1);
                         <td>
                             <?php if ($id !== ''): ?>
                                 <a class="btn-edit" href="<?= htmlspecialchars($editUrl, ENT_QUOTES, 'UTF-8') ?>">Modifier</a>
+                                <form class="delete-form" method="post" action="<?= htmlspecialchars($deleteUrl, ENT_QUOTES, 'UTF-8') ?>">
+                                    <button class="btn-delete" type="submit">Supprimer</button>
+                                </form>
                             <?php endif; ?>
                         </td>
                     </tr>
@@ -241,6 +264,12 @@ $pageSuivante   = min($totalPages, $pageCourante + 1);
 
                 event.preventDefault();
                 loadPage(link.href);
+            });
+
+            document.addEventListener('submit', (event) => {
+                if (event.target.matches('.delete-form') && !window.confirm('Confirmer la suppression de ce client ?')) {
+                    event.preventDefault();
+                }
             });
 
             window.addEventListener('popstate', () => {
