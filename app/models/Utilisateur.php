@@ -57,14 +57,14 @@ class Utilisateur
 		return $statement->fetchColumn() !== false;
 	}
 
-	public function createAccount(string $username, string $email, string $password): void
+	public function createAccount(string $username, string $email, string $password, string $role = 'VISITEUR'): void
 	{
-		$statement = $this->db->prepare("SELECT id FROM roles WHERE UPPER(libelle) = 'CLIENT' LIMIT 1");
-		$statement->execute();
+		$statement = $this->db->prepare("SELECT id FROM roles WHERE UPPER(libelle) = ? LIMIT 1");
+		$statement->execute([$role]);
 		$roleId = $statement->fetchColumn();
 
 		if ($roleId === false) {
-			throw new RuntimeException('The CLIENT role is not configured.');
+			throw new RuntimeException('The ' . $role . ' role is not configured.');
 		}
 
 		$this->save([
