@@ -42,6 +42,22 @@ class ClientControler
 		Flight::render('client/client-liste', $data);
 	}
 
+	public function showForm(int $id = null)
+	{
+		$clientData = null;
+		if ($id !== null) {
+			$clientData = $this->clientService->findById($id);
+		}
+
+		$data = [
+			'client' => $clientData,
+			'isEdit' => $id !== null,
+			'csp_nonce' => Flight::app()->get('csp_nonce'),
+		];
+
+		Flight::render('client/client-saisie', $data);
+	}
+
 	public function findById(int $id)
 	{
 		return $this->clientService->findById($id);
