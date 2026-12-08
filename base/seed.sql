@@ -13,6 +13,11 @@ INSERT INTO client (nom, email, telephone, adresse) VALUES
     ('Tiana Rabe', 'tiana.rabe@exemple.mg', '032 98 765 43', 'Analakely, Antananarivo'),
     ('Hery Andriamahefa', 'hery.a@exemple.mg', '033 55 443 22', 'Ambohimanarina, Antananarivo');
 
+INSERT INTO proprietaire (id_client) VALUES
+    (1),
+    (2),
+    (3);
+
 -- 5. Espèces, Races, Sexes, Animaux et liens Propriétaire-Animal
 INSERT INTO espece (libelle) VALUES
     ('Chien'),
@@ -54,3 +59,12 @@ INSERT INTO statut_commande (libelle) VALUES
     ('EN_COURS'),
     ('TERMINEE'),
     ('ANNULEE');
+
+INSERT INTO statut_client (libelle)
+VALUES
+    ('ACTIF'),
+    ('NON_ACTIF');
+
+UPDATE client
+SET id_statut = (SELECT id FROM statut_client WHERE libelle = 'ACTIF')
+WHERE id_statut IS NULL;
