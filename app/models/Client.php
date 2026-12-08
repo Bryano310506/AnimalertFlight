@@ -16,20 +16,22 @@ class Client
 		$this->db = $db;
 	}
 
-	public function findAll(): array
+	public function findAll(string $statut = 'ACTIF'): array
 	{
-		$statement = $this->db->prepare('SELECT * FROM ' . self::TABLE_NAME);
+		$statement = $this->db->prepare('SELECT * FROM ' . self::TABLE_NAME . " WHERE statut = ?");
+		$statement->bindValue(1, $statut, PDO::PARAM_STR);
 		$statement->execute();
 
 		return $statement->fetchAll(PDO::FETCH_ASSOC);
 	}
 
-	public function findAllWithPagination(int $page, int $limit): array
+	public function findAllWithPagination(int $page, int $limit, string $statut = 'ACTIF'): array
 	{
 		$offset = ($page - 1) * $limit;
-		$statement = $this->db->prepare('SELECT * FROM ' . self::TABLE_NAME . ' LIMIT ? OFFSET ?');
-		$statement->bindValue(1, $limit, PDO::PARAM_INT);
-		$statement->bindValue(2, $offset, PDO::PARAM_INT);
+		$statement = $this->db->prepare('SELECT * FROM ' . self::TABLE_NAME . " WHERE statut = ? LIMIT ? OFFSET ?");
+		$statement->bindValue(1, $statut, PDO::PARAM_STR);
+		$statement->bindValue(2, $limit, PDO::PARAM_INT);
+		$statement->bindValue(3, $offset, PDO::PARAM_INT);
 		$statement->execute();
 
 		return $statement->fetchAll(PDO::FETCH_ASSOC);
