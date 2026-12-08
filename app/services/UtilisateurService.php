@@ -23,6 +23,29 @@ class UtilisateurService
 		return $this->utilisateurModel->findById($id);
 	}
 
+	public function authenticate(string $identifier, string $password): ?array
+	{
+		$user = $this->utilisateurModel->findForAuthentication($identifier);
+		if ($user === null || !password_verify($password, $user['password'])) {
+			return null;
+		}
+
+		unset($user['password']);
+
+		return $user;
+	}
+
+	public function register(string $username, string $email, string $password): bool
+	{
+		if ($this->utilisateurModel->accountExists($username, $email)) {
+			return false;
+		}
+
+		$this->utilisateurModel->createAccount($username, $email, $password);
+
+		return true;
+	}
+
 	public function save(array $data)
 	{
 		return $this->utilisateurModel->save($data);
