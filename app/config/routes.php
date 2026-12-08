@@ -25,5 +25,10 @@ $router->group('', function(Router $router) use ($app) {
 		ProprietaireControler::class,
 		'details'
 	]);
+
+	$router->post('/client/@id/supprimer', [
+		ProprietaireControler::class,
+		'desactiverClient'
+	]);
 	
 }, [ SecurityHeadersMiddleware::class ]);
