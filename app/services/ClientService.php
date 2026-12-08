@@ -24,6 +24,11 @@ class ClientService
 		return $this->clientModel->findAllWithPagination($page, $limit);
 	}
 
+	public function countAll(): int
+	{
+		return $this->clientModel->countAll();
+	}
+
 	public function findById(int $id)
 	{
 		return $this->clientModel->findById($id);

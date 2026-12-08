@@ -18,15 +18,28 @@ class ClientControler
 	public function show()
 	{
 		$data = [
-			'clients' => $this->clientService->findAll()
+			'clients' => $this->clientService->findAll(),
+			'csp_nonce' => Flight::app()->get('csp_nonce'),
 		];
 
 		Flight::render('client/client-liste', $data);
 	}
 
-	public function showWithPagination(int $page, int $limit): array
+	public function showWithPagination(int $page, int $limit)
 	{
-		return $this->clientService->findAllWithPagination($page, $limit);
+		$limit = max(1, $limit);
+		$totalClients = $this->clientService->countAll();
+		$totalPages = max(1, (int) ceil($totalClients / $limit));
+		$page = min(max(1, $page), $totalPages);
+
+		$data = [
+			'clients' => $this->clientService->findAllWithPagination($page, $limit),
+			'pageCourante' => $page,
+			'totalPages' => $totalPages,
+			'csp_nonce' => Flight::app()->get('csp_nonce'),
+		];
+
+		Flight::render('client/client-liste', $data);
 	}
 
 	public function findById(int $id)
