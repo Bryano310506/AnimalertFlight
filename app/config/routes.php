@@ -29,9 +29,17 @@ $router->group('', function(Router $router) use ($app) {
 			$controller = new ClientControler(new ClientService($app));
 			$controller->showForm();
 		});
+		$router->post('/create', function() use ($app) {
+			$controller = new ClientControler(new ClientService($app));
+			$controller->save($_POST);
+		});
 		$router->get('/update/@id', function($id) use ($app) {
 			$controller = new ClientControler(new ClientService($app));
 			$controller->showForm((int) $id);
+		});
+		$router->post('/update/@id', function($id) use ($app) {
+			$controller = new ClientControler(new ClientService($app));
+			$controller->update((int) $id, $_POST);
 		});
 	});
 
