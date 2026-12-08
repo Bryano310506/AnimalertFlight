@@ -95,10 +95,7 @@ $adresse   = is_array($client ?? null) ? ($client['adresse'] ?? '')   : ($client
 
 
 
-        <form action="<?= htmlspecialchars($isEdit ? '/client/' . rawurlencode((string) $id) . '/update' : '/client/create', ENT_QUOTES, 'UTF-8') ?>" method="POST">
-            <?php if (!empty($id)): ?>
-                <input type="hidden" name="id" value="<?= htmlspecialchars((string) $id, ENT_QUOTES, 'UTF-8') ?>">
-            <?php endif; ?>
+        <form action="<?= htmlspecialchars($isEdit ? '/client/update/' . rawurlencode((string) $id) : '/client/create', ENT_QUOTES, 'UTF-8') ?>" method="POST">
 
             <div class="form-group">
                 <label for="nom">Nom *</label>
