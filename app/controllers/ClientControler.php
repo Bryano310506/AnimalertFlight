@@ -13,7 +13,7 @@ class ClientControler
 		$this->clientService = $clientService;
 	}
 
-	public function findAll(): array
+	public function show(): array
 	{
 		return $this->clientService->findAll();
 	}
