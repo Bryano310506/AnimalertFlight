@@ -25,6 +25,14 @@ $router->group('', function(Router $router) use ($app) {
 			$page = max(1, (int) ($_GET['page'] ?? 1));
 			$controller->showWithPagination($page, 10);
 		});	
+		$router->get('/create', function() use ($app) {
+			$controller = new ClientControler(new ClientService($app));
+			$controller->showForm();
+		});
+		$router->get('/update/:id', function($id) use ($app) {
+			$controller = new ClientControler(new ClientService($app));
+			$controller->showForm((int) $id);
+		});
 	});
 
 	$router->get('/test-direct', function() {
