@@ -36,8 +36,10 @@ class Utilisateur
 	public function findForAuthentication(string $identifier): ?array
 	{
 		$statement = $this->db->prepare(
-			'SELECT id, username, email, password, id_role FROM ' . self::TABLE_NAME
-			. ' WHERE username = ? OR email = ? LIMIT 1'
+			'SELECT u.id, u.username, u.email, u.password, u.id_role, r.libelle AS role '
+			. 'FROM ' . self::TABLE_NAME . ' u '
+			. 'INNER JOIN roles r ON r.id = u.id_role '
+			. 'WHERE u.username = ? OR u.email = ? LIMIT 1'
 		);
 		$statement->execute([$identifier, $identifier]);
 		$user = $statement->fetch(PDO::FETCH_ASSOC);
