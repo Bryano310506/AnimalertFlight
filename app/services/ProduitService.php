@@ -3,21 +3,32 @@
 namespace app\services;
 
 use app\models\Produit;
+use flight\Engine;
 use InvalidArgumentException;
 
 class ProduitService
 {
     protected Produit $produitModel;
 
-    public function __construct(Produit $produitModel)
+    public function __construct(Engine $app)
     {
-        $this->produitModel = $produitModel;
+        $this->produitModel = new Produit($app->db());
     }
 
     public function findAll(): array
     {
         return $this->produitModel->findAll();
     }
+
+    public function findAllWithPagination(int $page, int $limit): array
+	{
+		return $this->produitModel->findAllWithPagination($page, $limit);
+	}
+
+    public function countAll(): int
+	{
+		return $this->produitModel->countAll();
+	}
 
     public function findById(int $id)
     {
@@ -40,6 +51,11 @@ class ProduitService
         $data = $this->validateData($data);
 
         return $this->produitModel->update($id, $data);
+    }
+
+    public function findAllTypes(): array
+    {
+        return $this->produitModel->findAllTypes();
     }
 
     public function getFormData(?int $id = null): array

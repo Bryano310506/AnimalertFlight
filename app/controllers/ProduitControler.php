@@ -3,6 +3,7 @@
 namespace app\controllers;
 
 use app\services\ProduitService;
+use app\services\TypeProduitService;
 use Flight;
 use InvalidArgumentException;
 
@@ -18,6 +19,24 @@ class ProduitControler
 	public function findAll(): array
 	{
 		return $this->produitService->findAll();
+	}
+
+    public function showWithPagination(int $page, int $limit)
+	{
+		$limit = max(1, $limit);
+		$totalProduits = $this->produitService->countAll();
+		$totalPages = max(1, (int) ceil($totalProduits / $limit));
+		$page = min(max(1, $page), $totalPages);
+
+		$data = [
+            'type_produit' => $this->produitService->findAllTypes(),
+			'produits' => $this->produitService->findAllWithPagination($page, $limit),
+			'pageCourante' => $page,
+			'totalPages' => $totalPages,
+			'csp_nonce' => Flight::app()->get('csp_nonce'),
+		];
+
+		Flight::render('produit/produit-liste', $data);
 	}
 
 	public function findById(int $id)
