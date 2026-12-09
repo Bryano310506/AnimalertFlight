@@ -170,10 +170,8 @@ foreach ($typesProduits as $type) {
             <thead>
                 <tr>
                     <th>ID</th>
-                    <th>Code</th>
                     <th>Nom</th>
-                    <th>Type</th>
-                    <th>Description</th>
+                    <th>Categorie</th>
                     <th>Prix unitaire</th>
                     <th>Action</th>
                 </tr>
@@ -182,11 +180,9 @@ foreach ($typesProduits as $type) {
                 <?php foreach ($listeProduits as $produit): ?>
                     <?php
                     $id            = is_array($produit) ? ($produit['id'] ?? '') : ($produit->id ?? '');
-                    $code          = is_array($produit) ? ($produit['code'] ?? '') : ($produit->code ?? '');
                     $nom           = is_array($produit) ? ($produit['nom'] ?? '') : ($produit->nom ?? '');
                     $idTypeProduit = is_array($produit) ? ($produit['id_type_produit'] ?? null) : ($produit->id_type_produit ?? null);
                     $typeDirect    = is_array($produit) ? ($produit['type_libelle'] ?? ($produit['libelle'] ?? null)) : ($produit->type_libelle ?? ($produit->libelle ?? null));
-                    $description   = is_array($produit) ? ($produit['description'] ?? '') : ($produit->description ?? '');
                     $prixUnitaire  = is_array($produit) ? ($produit['prix_unitaire'] ?? 0) : ($produit->prix_unitaire ?? 0);
 
                     if ($typeDirect !== null && $typeDirect !== '') {
@@ -202,11 +198,9 @@ foreach ($typesProduits as $type) {
                     $deleteUrl   = '/produit/' . rawurlencode((string) $id) . '/supprimer';
                     ?>
                     <tr>
-                        <td><?= htmlspecialchars((string) $id, ENT_QUOTES, 'UTF-8') ?></td>
-                        <td><?= htmlspecialchars((string) $code, ENT_QUOTES, 'UTF-8') ?></td>
+                        <td><a href="/produit/<?= htmlspecialchars((string) $id, ENT_QUOTES, 'UTF-8') ?>"><?= htmlspecialchars((string) $id, ENT_QUOTES, 'UTF-8') ?></a></td>
                         <td><?= htmlspecialchars((string) $nom, ENT_QUOTES, 'UTF-8') ?></td>
                         <td><?= htmlspecialchars($typeLibelle, ENT_QUOTES, 'UTF-8') ?></td>
-                        <td><?= htmlspecialchars((string) $description, ENT_QUOTES, 'UTF-8') ?></td>
                         <td><?= htmlspecialchars($prixFormate, ENT_QUOTES, 'UTF-8') ?></td>
                         <td>
                             <?php if ($id !== ''): ?>
