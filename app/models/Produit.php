@@ -76,4 +76,14 @@ class Produit
 
 		return $data;
 	}
+
+	public function findAllTypes(): array
+	{
+		$sql = "SELECT * FROM type_produit ORDER BY libelle";
+
+		$statement = $this->db->prepare($sql);
+		$statement->execute();
+
+		return $statement->fetchAll(PDO::FETCH_ASSOC);
+	}
 }

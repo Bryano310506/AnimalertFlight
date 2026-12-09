@@ -42,7 +42,7 @@ class ClientControler
 		Flight::render('client/client-liste', $data);
 	}
 
-	public function showForm(int $id = null)
+	public function showForm(?int $id = null)
 	{
 		$clientData = null;
 		if ($id !== null) {
