@@ -1,18 +1,21 @@
 <?php
 
+use flight\Engine;
+use flight\net\Router;
+
 use app\controllers\ClientControler;
 use app\controllers\ProduitControler;
 use app\controllers\ProprietaireControler;
 use app\controllers\UtilisateurControler;
 use app\middlewares\RoleMiddleware;
 use app\middlewares\SecurityHeadersMiddleware;
-use app\models\Produit;
-use app\models\Utilisateur;
+
 use app\services\ClientService;
 use app\services\ProduitService;
 use app\services\UtilisateurService;
-use flight\Engine;
-use flight\net\Router;
+use app\services\TypeProduitService;
+
+use app\models\Utilisateur;
 
 /**
  * @var Router $router
@@ -76,38 +79,32 @@ $router->group('', function (Router $router) use ($app) {
     $router->group('/produit', function (Router $router) use ($app) {
 
         $router->get('/create', function () use ($app) {
-            $controller = new ProduitControler(
-                new ProduitService(new Produit($app->db()))
-            );
-
+            $controller = new ProduitControler(new ProduitService($app));
             $controller->ajouter();
         });
 
         $router->post('/create', function () use ($app) {
-            $controller = new ProduitControler(
-                new ProduitService(new Produit($app->db()))
-            );
-
+            $controller = new ProduitControler(new ProduitService($app));
             $controller->enregistrer();
         });
 
         $router->get('/update/@id', function ($id) use ($app) {
-            $controller = new ProduitControler(
-                new ProduitService(new Produit($app->db()))
-            );
-
+            $controller = new ProduitControler(new ProduitService($app), new TypeProduitService($app));
             $controller->modifier($id);
         });
 
         $router->post('/update/@id', function ($id) use ($app) {
-            $controller = new ProduitControler(
-                new ProduitService(new Produit($app->db()))
-            );
-
+            $controller = new ProduitControler(new ProduitService($app));
             $controller->mettreAJour($id);
         });
 
-    });
+        $router->get('/', function () use ($app) {
+            $controller = new ProduitControler(new ProduitService($app), new TypeProduitService($app));
+            $page = max(1, (int) ($_GET['page'] ?? 1));
+            $controller->showWithPagination($page, 10);
+        });
+
+    }, [new RoleMiddleware(['ADMINISTRATEUR', 'GESTIONNAIRE'])]);
 
     $router->group('/errors', function (Router $router) {
 
