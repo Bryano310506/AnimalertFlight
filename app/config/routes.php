@@ -89,7 +89,7 @@ $router->group('', function (Router $router) use ($app) {
         });
 
         $router->get('/update/@id', function ($id) use ($app) {
-            $controller = new ProduitControler(new ProduitService($app), new TypeProduitService($app));
+            $controller = new ProduitControler(new ProduitService($app));
             $controller->modifier($id);
         });
 
@@ -99,9 +99,14 @@ $router->group('', function (Router $router) use ($app) {
         });
 
         $router->get('/', function () use ($app) {
-            $controller = new ProduitControler(new ProduitService($app), new TypeProduitService($app));
+            $controller = new ProduitControler(new ProduitService($app));
             $page = max(1, (int) ($_GET['page'] ?? 1));
             $controller->showWithPagination($page, 10);
+        });
+
+        $router->get('/@id', function ($id) use ($app) {
+            $controller = new ProduitControler(new ProduitService($app));
+            $controller->showDetails((int) $id);
         });
 
     }, [new RoleMiddleware(['ADMINISTRATEUR', 'GESTIONNAIRE'])]);
