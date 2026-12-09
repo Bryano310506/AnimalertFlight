@@ -3,14 +3,15 @@
 namespace app\services;
 
 use app\models\TypeProduit;
+use flight\Engine;
 
 class TypeProduitService
 {
 	protected TypeProduit $typeProduitModel;
 
-	public function __construct(TypeProduit $typeProduitModel)
+	public function __construct(Engine $app)
 	{
-		$this->typeProduitModel = $typeProduitModel;
+		$this->typeProduitModel = new TypeProduit($app->db());
 	}
 
 	public function findAll(): array
