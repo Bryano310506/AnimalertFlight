@@ -111,4 +111,17 @@ class ProduitControler
             Flight::halt(400, $e->getMessage());
         }
     }
+
+    public function showDetails(int $id): void
+    {
+        $produit = $this->produitService->findById($id);
+
+        if ($produit === false) {
+            Flight::halt(404, 'Produit introuvable');
+            return;
+        }
+
+        Flight::render('produit/produit-details', ['type_produit' => $this->produitService->findAllTypes(), 'produit' => $produit]);
+    }
+
 }
