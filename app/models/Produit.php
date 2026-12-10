@@ -35,6 +35,22 @@ class Produit
 		return $statement->fetchAll(PDO::FETCH_ASSOC);
 	}
 
+	public function findAllWithPaginationSorted(int $page, int $limit, string $column, string $direction): array
+	{
+		$offset = ($page - 1) * $limit;
+		$sql = 'SELECT p.*, tp.libelle AS type_libelle
+			FROM ' . self::TABLE_NAME . ' p
+			LEFT JOIN type_produit tp ON tp.id = p.id_type_produit
+			ORDER BY ' . $column . ' ' . $direction . ', p.id ASC
+			LIMIT ? OFFSET ?';
+		$statement = $this->db->prepare($sql);
+		$statement->bindValue(1, $limit, PDO::PARAM_INT);
+		$statement->bindValue(2, $offset, PDO::PARAM_INT);
+		$statement->execute();
+
+		return $statement->fetchAll(PDO::FETCH_ASSOC);
+	}
+
 	public function countAll(): int
 	{
 		$statement = $this->db->prepare('SELECT COUNT(*) FROM ' . self::TABLE_NAME);

@@ -37,6 +37,27 @@ class Client
 		return $statement->fetchAll(PDO::FETCH_ASSOC);
 	}
 
+	public function findAllWithPaginationSorted(
+		int $page,
+		int $limit,
+		int $statut,
+		string $column,
+		string $direction
+	): array {
+		$offset = ($page - 1) * $limit;
+		$sql = 'SELECT c.* FROM ' . self::TABLE_NAME . ' c
+			WHERE c.id_statut = ?
+			ORDER BY ' . $column . ' ' . $direction . ', c.id ASC
+			LIMIT ? OFFSET ?';
+		$statement = $this->db->prepare($sql);
+		$statement->bindValue(1, $statut, PDO::PARAM_INT);
+		$statement->bindValue(2, $limit, PDO::PARAM_INT);
+		$statement->bindValue(3, $offset, PDO::PARAM_INT);
+		$statement->execute();
+
+		return $statement->fetchAll(PDO::FETCH_ASSOC);
+	}
+
 	public function countAll(): int
 	{
 		$statement = $this->db->query('SELECT COUNT(*) FROM ' . self::TABLE_NAME);
