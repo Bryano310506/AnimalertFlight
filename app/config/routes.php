@@ -40,8 +40,10 @@ $router->group('', function (Router $router) use ($app) {
             $controller = new ClientControler(new ClientService($app));
 
             $page = max(1, (int) ($_GET['page'] ?? 1));
+            $sortColumn = isset($_GET['sort']) ? (string) $_GET['sort'] : null;
+            $sortOrder = (string) ($_GET['order'] ?? 'asc');
 
-            $controller->showWithPagination($page, 10);
+            $controller->showWithPagination($page, 10, $sortColumn, $sortOrder);
         });
 
         $router->get('/create', function () use ($app) {
@@ -101,7 +103,9 @@ $router->group('', function (Router $router) use ($app) {
         $router->get('/', function () use ($app) {
             $controller = new ProduitControler(new ProduitService($app));
             $page = max(1, (int) ($_GET['page'] ?? 1));
-            $controller->showWithPagination($page, 10);
+            $sortColumn = isset($_GET['sort']) ? (string) $_GET['sort'] : null;
+            $sortOrder = (string) ($_GET['order'] ?? 'asc');
+            $controller->showWithPagination($page, 10, $sortColumn, $sortOrder);
         });
 
         $router->get('/@id', function ($id) use ($app) {
