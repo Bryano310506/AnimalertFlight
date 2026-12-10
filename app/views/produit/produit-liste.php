@@ -4,9 +4,20 @@ $typesProduits = $type_produit ?? [];
 $pageCourante  = max(1, (int) ($pageCourante ?? ($_GET['page'] ?? 1)));
 $totalPages    = max(1, (int) ($totalPages ?? 1));
 $addProduitUrl = $addProduitUrl ?? '/produit/create';
+$sortColumn    = $sortColumn ?? null;
+$sortDirection = $sortDirection ?? 'asc';
 
 $pagePrecedente = max(1, $pageCourante - 1);
 $pageSuivante   = min($totalPages, $pageCourante + 1);
+$paginationUrl = static function (int $page) use ($sortColumn, $sortDirection): string {
+    $query = ['page' => $page];
+    if ($sortColumn !== null) {
+        $query['sort'] = $sortColumn;
+        $query['order'] = $sortDirection;
+    }
+
+    return '?' . http_build_query($query);
+};
 
 // Indexe les types par ID pour résoudre rapidement id_type_produit -> libelle
 $typesParId = [];
@@ -184,15 +195,20 @@ foreach ($typesProduits as $type) {
         <a class="btn-add" href="<?= htmlspecialchars((string) $addProduitUrl, ENT_QUOTES, 'UTF-8') ?>">+ Ajouter produit</a>
     </div>
 
-    <main id="produit-list" aria-live="polite">
+    <main
+        id="produit-list"
+        aria-live="polite"
+        data-sort-column="<?= htmlspecialchars((string) ($sortColumn ?? ''), ENT_QUOTES, 'UTF-8') ?>"
+        data-sort-direction="<?= htmlspecialchars((string) $sortDirection, ENT_QUOTES, 'UTF-8') ?>"
+    >
     <?php if (!empty($listeProduits)): ?>
         <table>
             <thead>
                 <tr>
-                    <th class="sortable" data-column="0" data-type="number">ID</th>
-                    <th class="sortable" data-column="1" data-type="text">Nom</th>
-                    <th class="sortable" data-column="2" data-type="text">Categorie</th>
-                    <th class="sortable" data-column="3" data-type="number">Prix unitaire</th>
+                    <th class="sortable<?= $sortColumn === 'id' ? ' ' . htmlspecialchars($sortDirection, ENT_QUOTES, 'UTF-8') : '' ?>" scope="col" tabindex="0" role="button" data-sort-column="id">ID</th>
+                    <th class="sortable<?= $sortColumn === 'nom' ? ' ' . htmlspecialchars($sortDirection, ENT_QUOTES, 'UTF-8') : '' ?>" scope="col" tabindex="0" role="button" data-sort-column="nom">Nom</th>
+                    <th class="sortable<?= $sortColumn === 'categorie' ? ' ' . htmlspecialchars($sortDirection, ENT_QUOTES, 'UTF-8') : '' ?>" scope="col" tabindex="0" role="button" data-sort-column="categorie">Categorie</th>
+                    <th class="sortable<?= $sortColumn === 'prix_unitaire' ? ' ' . htmlspecialchars($sortDirection, ENT_QUOTES, 'UTF-8') : '' ?>" scope="col" tabindex="0" role="button" data-sort-column="prix_unitaire">Prix unitaire</th>
                     <th>Action</th>
                 </tr>
             </thead>
@@ -237,7 +253,7 @@ foreach ($typesProduits as $type) {
 
         <nav class="pagination" aria-label="Pagination des produits">
             <?php if ($pageCourante > 1): ?>
-                <a href="?page=<?= $pagePrecedente ?>">Précédent</a>
+                <a href="<?= htmlspecialchars($paginationUrl($pagePrecedente), ENT_QUOTES, 'UTF-8') ?>">Précédent</a>
             <?php else: ?>
                 <span class="disabled">Précédent</span>
             <?php endif; ?>
@@ -245,7 +261,7 @@ foreach ($typesProduits as $type) {
             <span class="page-info">Page <?= $pageCourante ?> / <?= $totalPages ?></span>
 
             <?php if ($pageCourante < $totalPages): ?>
-                <a href="?page=<?= $pageSuivante ?>">Suivant</a>
+                <a href="<?= htmlspecialchars($paginationUrl($pageSuivante), ENT_QUOTES, 'UTF-8') ?>">Suivant</a>
             <?php else: ?>
                 <span class="disabled">Suivant</span>
             <?php endif; ?>
@@ -262,6 +278,8 @@ foreach ($typesProduits as $type) {
     <script nonce="<?= htmlspecialchars((string) ($csp_nonce ?? ''), ENT_QUOTES, 'UTF-8') ?>">
         (() => {
             const produitList = document.getElementById('produit-list');
+            let sortColumn = produitList.dataset.sortColumn || '';
+            let sortDirection = produitList.dataset.sortDirection || 'asc';
 
             const loadPage = async (url, updateHistory = true) => {
                 produitList.setAttribute('aria-busy', 'true');
@@ -284,6 +302,10 @@ foreach ($typesProduits as $type) {
                     }
 
                     produitList.innerHTML = nextProduitList.innerHTML;
+                    produitList.dataset.sortColumn = nextProduitList.dataset.sortColumn || '';
+                    produitList.dataset.sortDirection = nextProduitList.dataset.sortDirection || 'asc';
+                    sortColumn = produitList.dataset.sortColumn;
+                    sortDirection = produitList.dataset.sortDirection;
                     if (updateHistory) {
                         history.pushState({}, '', url);
                     }
@@ -293,6 +315,30 @@ foreach ($typesProduits as $type) {
                     produitList.removeAttribute('aria-busy');
                 }
             };
+
+            document.addEventListener('click', async (event) => {
+                const header = event.target.closest('#produit-list [data-sort-column]');
+                if (!header) {
+                    return;
+                }
+
+                const column = header.dataset.sortColumn;
+                const order = column === sortColumn && sortDirection === 'asc' ? 'desc' : 'asc';
+                const page = new URL(window.location.href).searchParams.get('page') || '1';
+                const url = new URL('/produit/', window.location.origin);
+                url.searchParams.set('sort', column);
+                url.searchParams.set('order', order);
+                url.searchParams.set('page', page);
+                loadPage(url);
+            });
+
+            document.addEventListener('keydown', (event) => {
+                const header = event.target.closest('#produit-list [data-sort-column]');
+                if (header && (event.key === 'Enter' || event.key === ' ')) {
+                    event.preventDefault();
+                    header.click();
+                }
+            });
 
             document.addEventListener('click', (event) => {
                 const link = event.target.closest('#produit-list .pagination a');

@@ -3,9 +3,20 @@ $listeClients = $clients ?? [];
 $pageCourante = max(1, (int) ($pageCourante ?? ($_GET['page'] ?? 1)));
 $totalPages   = max(1, (int) ($totalPages ?? 1));
 $addClientUrl = $addClientUrl ?? '/client/create';
+$sortColumn   = $sortColumn ?? null;
+$sortOrder    = $sortOrder ?? 'asc';
 
 $pagePrecedente = max(1, $pageCourante - 1);
 $pageSuivante   = min($totalPages, $pageCourante + 1);
+$paginationUrl = static function (int $page) use ($sortColumn, $sortOrder): string {
+    $query = ['page' => $page];
+    if ($sortColumn !== null) {
+        $query['sort'] = $sortColumn;
+        $query['order'] = $sortOrder;
+    }
+
+    return '?' . http_build_query($query);
+};
 ?>
 <!DOCTYPE html>
 <html lang="fr">
@@ -90,6 +101,26 @@ $pageSuivante   = min($totalPages, $pageCourante + 1);
         th {
             background-color: #e9ecef;
         }
+        th.sortable {
+            cursor: pointer;
+            user-select: none;
+        }
+        th.sortable:hover {
+            background-color: #dde2e6;
+        }
+        th.sortable::after {
+            content: " ⇅";
+            font-size: 0.8em;
+            color: #6c757d;
+        }
+        th.sortable.asc::after {
+            content: " ▲";
+            color: #212529;
+        }
+        th.sortable.desc::after {
+            content: " ▼";
+            color: #212529;
+        }
         tr:nth-child(even) {
             background-color: #f8f9fa;
         }
@@ -153,16 +184,21 @@ $pageSuivante   = min($totalPages, $pageCourante + 1);
         <a class="btn-add" href="<?= htmlspecialchars((string) $addClientUrl, ENT_QUOTES, 'UTF-8') ?>">+ Ajouter client</a>
     </div>
 
-    <main id="client-list" aria-live="polite">
+    <main
+        id="client-list"
+        aria-live="polite"
+        data-sort-column="<?= htmlspecialchars((string) ($sortColumn ?? ''), ENT_QUOTES, 'UTF-8') ?>"
+        data-sort-order="<?= htmlspecialchars((string) $sortOrder, ENT_QUOTES, 'UTF-8') ?>"
+    >
     <?php if (!empty($listeClients)): ?>
         <table>
             <thead>
                 <tr>
-                    <th>ID</th>
-                    <th>Nom</th>
-                    <th>Email</th>
-                    <th>Téléphone</th>
-                    <th>Adresse</th>
+                    <th class="sortable<?= $sortColumn === 'id' ? ' ' . htmlspecialchars($sortOrder, ENT_QUOTES, 'UTF-8') : '' ?>" scope="col" tabindex="0" role="button" data-sort-column="id">ID</th>
+                    <th class="sortable<?= $sortColumn === 'nom' ? ' ' . htmlspecialchars($sortOrder, ENT_QUOTES, 'UTF-8') : '' ?>" scope="col" tabindex="0" role="button" data-sort-column="nom">Nom</th>
+                    <th class="sortable<?= $sortColumn === 'email' ? ' ' . htmlspecialchars($sortOrder, ENT_QUOTES, 'UTF-8') : '' ?>" scope="col" tabindex="0" role="button" data-sort-column="email">Email</th>
+                    <th class="sortable<?= $sortColumn === 'telephone' ? ' ' . htmlspecialchars($sortOrder, ENT_QUOTES, 'UTF-8') : '' ?>" scope="col" tabindex="0" role="button" data-sort-column="telephone">Téléphone</th>
+                    <th class="sortable<?= $sortColumn === 'adresse' ? ' ' . htmlspecialchars($sortOrder, ENT_QUOTES, 'UTF-8') : '' ?>" scope="col" tabindex="0" role="button" data-sort-column="adresse">Adresse</th>
                     <th>Action</th>
                 </tr>
             </thead>
@@ -200,7 +236,7 @@ $pageSuivante   = min($totalPages, $pageCourante + 1);
 
         <nav class="pagination" aria-label="Pagination des clients">
             <?php if ($pageCourante > 1): ?>
-                <a href="?page=<?= $pagePrecedente ?>">Précédent</a>
+                <a href="<?= htmlspecialchars($paginationUrl($pagePrecedente), ENT_QUOTES, 'UTF-8') ?>">Précédent</a>
             <?php else: ?>
                 <span class="disabled">Précédent</span>
             <?php endif; ?>
@@ -208,7 +244,7 @@ $pageSuivante   = min($totalPages, $pageCourante + 1);
             <span class="page-info">Page <?= $pageCourante ?> / <?= $totalPages ?></span>
 
             <?php if ($pageCourante < $totalPages): ?>
-                <a href="?page=<?= $pageSuivante ?>">Suivant</a>
+                <a href="<?= htmlspecialchars($paginationUrl($pageSuivante), ENT_QUOTES, 'UTF-8') ?>">Suivant</a>
             <?php else: ?>
                 <span class="disabled">Suivant</span>
             <?php endif; ?>
@@ -225,6 +261,8 @@ $pageSuivante   = min($totalPages, $pageCourante + 1);
     <script nonce="<?= htmlspecialchars((string) ($csp_nonce ?? ''), ENT_QUOTES, 'UTF-8') ?>">
         (() => {
             const clientList = document.getElementById('client-list');
+            let sortColumn = clientList.dataset.sortColumn || '';
+            let sortOrder = clientList.dataset.sortOrder || 'asc';
 
             const loadPage = async (url, updateHistory = true) => {
                 clientList.setAttribute('aria-busy', 'true');
@@ -247,6 +285,10 @@ $pageSuivante   = min($totalPages, $pageCourante + 1);
                     }
 
                     clientList.innerHTML = nextClientList.innerHTML;
+                    clientList.dataset.sortColumn = nextClientList.dataset.sortColumn || '';
+                    clientList.dataset.sortOrder = nextClientList.dataset.sortOrder || 'asc';
+                    sortColumn = clientList.dataset.sortColumn;
+                    sortOrder = clientList.dataset.sortOrder;
                     if (updateHistory) {
                         history.pushState({}, '', url);
                     }
@@ -256,6 +298,30 @@ $pageSuivante   = min($totalPages, $pageCourante + 1);
                     clientList.removeAttribute('aria-busy');
                 }
             };
+
+            document.addEventListener('click', (event) => {
+                const header = event.target.closest('#client-list [data-sort-column]');
+                if (!header) {
+                    return;
+                }
+
+                const column = header.dataset.sortColumn;
+                const order = column === sortColumn && sortOrder === 'asc' ? 'desc' : 'asc';
+                const page = new URL(window.location.href).searchParams.get('page') || '1';
+                const url = new URL('/client/', window.location.origin);
+                url.searchParams.set('sort', column);
+                url.searchParams.set('order', order);
+                url.searchParams.set('page', page);
+                loadPage(url);
+            });
+
+            document.addEventListener('keydown', (event) => {
+                const header = event.target.closest('#client-list [data-sort-column]');
+                if (header && (event.key === 'Enter' || event.key === ' ')) {
+                    event.preventDefault();
+                    header.click();
+                }
+            });
 
             document.addEventListener('click', (event) => {
                 const link = event.target.closest('#client-list .pagination a');
