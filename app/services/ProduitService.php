@@ -25,6 +25,36 @@ class ProduitService
 		return $this->produitModel->findAllWithPagination($page, $limit);
 	}
 
+    public function findAllWithPaginationSorted(
+		int $page,
+		int $limit,
+		string $column,
+		string $direction
+	): array {
+		$columns = [
+			'id' => 'p.id',
+			'nom' => 'p.nom',
+			'categorie' => 'tp.libelle',
+			'prix_unitaire' => 'p.prix_unitaire',
+		];
+
+		if (!isset($columns[$column])) {
+			throw new InvalidArgumentException('Colonne de tri invalide.');
+		}
+
+		$direction = strtolower($direction);
+		if (!in_array($direction, ['asc', 'desc'], true)) {
+			throw new InvalidArgumentException('Sens de tri invalide.');
+		}
+
+		return $this->produitModel->findAllWithPaginationSorted(
+			max(1, $page),
+			max(1, $limit),
+			$columns[$column],
+			strtoupper($direction)
+		);
+	}
+
     public function countAll(): int
 	{
 		return $this->produitModel->countAll();
