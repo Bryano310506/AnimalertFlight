@@ -6,14 +6,18 @@ $totalPages    = max(1, (int) ($totalPages ?? 1));
 $addProduitUrl = $addProduitUrl ?? '/produit/create';
 $sortColumn    = $sortColumn ?? null;
 $sortDirection = $sortDirection ?? 'asc';
+$search        = $search ?? '';
 
 $pagePrecedente = max(1, $pageCourante - 1);
 $pageSuivante   = min($totalPages, $pageCourante + 1);
-$paginationUrl = static function (int $page) use ($sortColumn, $sortDirection): string {
+$paginationUrl = static function (int $page) use ($sortColumn, $sortDirection, $search): string {
     $query = ['page' => $page];
     if ($sortColumn !== null) {
         $query['sort'] = $sortColumn;
         $query['order'] = $sortDirection;
+    }
+    if ($search !== '') {
+        $query['q'] = $search;
     }
 
     return '?' . http_build_query($query);
@@ -44,6 +48,7 @@ foreach ($typesProduits as $type) {
         }
         .page-header {
             display: flex;
+            flex-wrap: wrap;
             justify-content: space-between;
             align-items: center;
             gap: 16px;
@@ -51,6 +56,21 @@ foreach ($typesProduits as $type) {
         }
         .page-header h1 {
             margin: 0;
+        }
+        .search-control {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .search-control label {
+            font-weight: bold;
+        }
+        .search-control input {
+            min-width: 220px;
+            padding: 8px 10px;
+            border: 1px solid #ced4da;
+            border-radius: 4px;
+            font: inherit;
         }
         .btn-add {
             display: inline-block;
@@ -192,6 +212,10 @@ foreach ($typesProduits as $type) {
 <body>
     <div class="page-header">
         <h1>Liste des produits</h1>
+        <div class="search-control">
+            <label for="produit-search">Recherche</label>
+            <input id="produit-search" type="search" value="<?= htmlspecialchars((string) $search, ENT_QUOTES, 'UTF-8') ?>" placeholder="Rechercher un produit">
+        </div>
         <a class="btn-add" href="<?= htmlspecialchars((string) $addProduitUrl, ENT_QUOTES, 'UTF-8') ?>">+ Ajouter produit</a>
     </div>
 
@@ -267,7 +291,7 @@ foreach ($typesProduits as $type) {
             <?php endif; ?>
         </nav>
     <?php else: ?>
-        <p class="empty">Aucun produit enregistré pour le moment.</p>
+        <p class="empty"><?= $search !== '' ? 'Aucun produit ne correspond à la recherche.' : 'Aucun produit enregistré pour le moment.' ?></p>
     <?php endif; ?>
     </main>
 
@@ -278,10 +302,15 @@ foreach ($typesProduits as $type) {
     <script nonce="<?= htmlspecialchars((string) ($csp_nonce ?? ''), ENT_QUOTES, 'UTF-8') ?>">
         (() => {
             const produitList = document.getElementById('produit-list');
+            const searchInput = document.getElementById('produit-search');
             let sortColumn = produitList.dataset.sortColumn || '';
             let sortDirection = produitList.dataset.sortDirection || 'asc';
+            let searchTimer;
+            let activeRequest = 0;
 
             const loadPage = async (url, updateHistory = true) => {
+                window.clearTimeout(searchTimer);
+                const requestId = ++activeRequest;
                 produitList.setAttribute('aria-busy', 'true');
 
                 try {
@@ -301,18 +330,27 @@ foreach ($typesProduits as $type) {
                         throw new Error('Produit list was not found in the response.');
                     }
 
+                    if (requestId !== activeRequest) {
+                        return;
+                    }
+
                     produitList.innerHTML = nextProduitList.innerHTML;
                     produitList.dataset.sortColumn = nextProduitList.dataset.sortColumn || '';
                     produitList.dataset.sortDirection = nextProduitList.dataset.sortDirection || 'asc';
                     sortColumn = produitList.dataset.sortColumn;
                     sortDirection = produitList.dataset.sortDirection;
+                    searchInput.value = nextPage.getElementById('produit-search')?.value || '';
                     if (updateHistory) {
                         history.pushState({}, '', url);
                     }
                 } catch (error) {
-                    window.location.assign(url);
+                    if (requestId === activeRequest) {
+                        window.location.assign(url);
+                    }
                 } finally {
-                    produitList.removeAttribute('aria-busy');
+                    if (requestId === activeRequest) {
+                        produitList.removeAttribute('aria-busy');
+                    }
                 }
             };
 
@@ -324,12 +362,36 @@ foreach ($typesProduits as $type) {
 
                 const column = header.dataset.sortColumn;
                 const order = column === sortColumn && sortDirection === 'asc' ? 'desc' : 'asc';
-                const page = new URL(window.location.href).searchParams.get('page') || '1';
+                const currentUrl = new URL(window.location.href);
+                const search = searchInput.value.trim();
+                const page = search !== (currentUrl.searchParams.get('q') || '')
+                    ? '1'
+                    : (currentUrl.searchParams.get('page') || '1');
                 const url = new URL('/produit/', window.location.origin);
                 url.searchParams.set('sort', column);
                 url.searchParams.set('order', order);
                 url.searchParams.set('page', page);
+                if (search) {
+                    url.searchParams.set('q', search);
+                }
                 loadPage(url);
+            });
+
+            searchInput.addEventListener('input', () => {
+                window.clearTimeout(searchTimer);
+                searchTimer = window.setTimeout(() => {
+                    const url = new URL('/produit/', window.location.origin);
+                    const search = searchInput.value.trim();
+                    if (search) {
+                        url.searchParams.set('q', search);
+                    }
+                    if (sortColumn) {
+                        url.searchParams.set('sort', sortColumn);
+                        url.searchParams.set('order', sortDirection);
+                    }
+                    url.searchParams.set('page', '1');
+                    loadPage(url);
+                }, 1000);
             });
 
             document.addEventListener('keydown', (event) => {
