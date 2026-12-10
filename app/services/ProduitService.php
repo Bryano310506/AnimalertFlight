@@ -20,16 +20,17 @@ class ProduitService
         return $this->produitModel->findAll();
     }
 
-    public function findAllWithPagination(int $page, int $limit): array
+    public function findAllWithPagination(int $page, int $limit, ?string $search = null): array
 	{
-		return $this->produitModel->findAllWithPagination($page, $limit);
+		return $this->produitModel->findAllWithPagination($page, $limit, $this->normalizeSearch($search));
 	}
 
     public function findAllWithPaginationSorted(
 		int $page,
 		int $limit,
 		string $column,
-		string $direction
+		string $direction,
+		?string $search = null
 	): array {
 		$columns = [
 			'id' => 'p.id',
@@ -51,13 +52,21 @@ class ProduitService
 			max(1, $page),
 			max(1, $limit),
 			$columns[$column],
-			strtoupper($direction)
+			strtoupper($direction),
+			$this->normalizeSearch($search)
 		);
 	}
 
-    public function countAll(): int
+    public function countAll(?string $search = null): int
 	{
-		return $this->produitModel->countAll();
+		return $this->produitModel->countAll($this->normalizeSearch($search));
+	}
+
+	private function normalizeSearch(?string $search): ?string
+	{
+		$search = trim($search ?? '');
+
+		return $search === '' ? null : $search;
 	}
 
     public function findById(int $id)

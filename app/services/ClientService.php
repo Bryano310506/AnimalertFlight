@@ -20,16 +20,22 @@ class ClientService
 		return $this->clientModel->findAll();
 	}
 
-	public function findAllWithPagination(int $page, int $limit): array
+	public function findAllWithPagination(int $page, int $limit, ?string $search = null): array
 	{
-		return $this->clientModel->findAllWithPagination($page, $limit);
+		return $this->clientModel->findAllWithPagination(
+			max(1, $page),
+			max(1, $limit),
+			1,
+			$this->normalizeSearch($search)
+		);
 	}
 
 	public function findAllWithPaginationSorted(
 		int $page,
 		int $limit,
 		string $column,
-		string $order
+		string $order,
+		?string $search = null
 	): array {
 		$columns = [
 			'id' => 'c.id',
@@ -53,13 +59,21 @@ class ClientService
 			max(1, $limit),
 			1,
 			$columns[$column],
-			strtoupper($order)
+			strtoupper($order),
+			$this->normalizeSearch($search)
 		);
 	}
 
-	public function countAll(): int
+	public function countForListing(?string $search = null): int
 	{
-		return $this->clientModel->countAll();
+		return $this->clientModel->countForListing($this->normalizeSearch($search));
+	}
+
+	private function normalizeSearch(?string $search): ?string
+	{
+		$search = trim($search ?? '');
+
+		return $search === '' ? null : $search;
 	}
 
 	public function findById(int $id)
