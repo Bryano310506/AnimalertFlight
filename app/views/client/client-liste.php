@@ -176,10 +176,11 @@ $pageSuivante   = min($totalPages, $pageCourante + 1);
                     $telephone    = is_array($client) ? ($client['telephone'] ?? '') : ($client->telephone ?? '');
                     $adresse      = is_array($client) ? ($client['adresse'] ?? '') : ($client->adresse ?? '');
                     $editUrl      = '/client/update/' . rawurlencode((string) $id);
-                    $deleteUrl    = '/client/' . rawurlencode((string) $id) . '/supprimer';
+                    $deleteUrl    = '/client/delete/' . rawurlencode((string) $id);
+                    $detailUrl    = '/client/' . rawurlencode((string) $id);
                     ?>
                     <tr>
-                        <td><?= htmlspecialchars((string) $id, ENT_QUOTES, 'UTF-8') ?></td>
+                        <td><a href="<?= htmlspecialchars($detailUrl, ENT_QUOTES, 'UTF-8') ?>"><?= htmlspecialchars((string) $id, ENT_QUOTES, 'UTF-8') ?></a></td>
                         <td><?= htmlspecialchars((string) $nom, ENT_QUOTES, 'UTF-8') ?></td>
                         <td><?= htmlspecialchars((string) $email, ENT_QUOTES, 'UTF-8') ?></td>
                         <td><?= htmlspecialchars((string) $telephone, ENT_QUOTES, 'UTF-8') ?></td>
