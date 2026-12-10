@@ -107,7 +107,15 @@ $router->group('', function (Router $router) use ($app) {
             $sortColumn = isset($_GET['sort']) ? (string) $_GET['sort'] : null;
             $sortOrder = (string) ($_GET['order'] ?? 'asc');
             $search = isset($_GET['q']) ? (string) $_GET['q'] : null;
-            $controller->showWithPagination($page, 10, $sortColumn, $sortOrder, $search);
+            $categoryValue = $_GET['categorie'] ?? null;
+            $categoryId = null;
+            if ($categoryValue !== null && $categoryValue !== '') {
+                $categoryId = is_scalar($categoryValue)
+                    ? filter_var((string) $categoryValue, FILTER_VALIDATE_INT)
+                    : false;
+                $categoryId = $categoryId === false ? 0 : $categoryId;
+            }
+            $controller->showWithPagination($page, 10, $sortColumn, $sortOrder, $search, $categoryId);
         });
 
         $router->get('/@id', function ($id) use ($app) {
