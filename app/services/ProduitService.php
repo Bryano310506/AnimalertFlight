@@ -20,9 +20,19 @@ class ProduitService
         return $this->produitModel->findAll();
     }
 
-    public function findAllWithPagination(int $page, int $limit, ?string $search = null): array
+    public function findAllWithPagination(
+		int $page,
+		int $limit,
+		?string $search = null,
+		?int $categoryId = null
+	): array
 	{
-		return $this->produitModel->findAllWithPagination($page, $limit, $this->normalizeSearch($search));
+		return $this->produitModel->findAllWithPagination(
+			max(1, $page),
+			max(1, $limit),
+			$this->normalizeSearch($search),
+			$this->normalizeCategory($categoryId)
+		);
 	}
 
     public function findAllWithPaginationSorted(
@@ -30,7 +40,8 @@ class ProduitService
 		int $limit,
 		string $column,
 		string $direction,
-		?string $search = null
+		?string $search = null,
+		?int $categoryId = null
 	): array {
 		$columns = [
 			'id' => 'p.id',
@@ -53,13 +64,17 @@ class ProduitService
 			max(1, $limit),
 			$columns[$column],
 			strtoupper($direction),
-			$this->normalizeSearch($search)
+			$this->normalizeSearch($search),
+			$this->normalizeCategory($categoryId)
 		);
 	}
 
-    public function countAll(?string $search = null): int
+    public function countAll(?string $search = null, ?int $categoryId = null): int
 	{
-		return $this->produitModel->countAll($this->normalizeSearch($search));
+		return $this->produitModel->countAll(
+			$this->normalizeSearch($search),
+			$this->normalizeCategory($categoryId)
+		);
 	}
 
 	private function normalizeSearch(?string $search): ?string
@@ -67,6 +82,15 @@ class ProduitService
 		$search = trim($search ?? '');
 
 		return $search === '' ? null : $search;
+	}
+
+	private function normalizeCategory(?int $categoryId): ?int
+	{
+		if ($categoryId !== null && $categoryId <= 0) {
+			throw new InvalidArgumentException('Catégorie invalide.');
+		}
+
+		return $categoryId;
 	}
 
     public function findById(int $id)
