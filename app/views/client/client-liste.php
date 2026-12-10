@@ -6,6 +6,18 @@ $addClientUrl = $addClientUrl ?? '/client/create';
 
 $pagePrecedente = max(1, $pageCourante - 1);
 $pageSuivante   = min($totalPages, $pageCourante + 1);
+
+if (session_status() === PHP_SESSION_NONE) {
+    session_start();
+}
+
+$role = $_SESSION['auth_user']['role'] ?? null;
+
+$canWrite = in_array(
+    $role,
+    ['ADMINISTRATEUR', 'GESTIONNAIRE'],
+    true
+);
 ?>
 <!DOCTYPE html>
 <html lang="fr">
@@ -150,7 +162,11 @@ $pageSuivante   = min($totalPages, $pageCourante + 1);
 <body>
     <div class="page-header">
         <h1>Liste des clients</h1>
-        <a class="btn-add" href="<?= htmlspecialchars((string) $addClientUrl, ENT_QUOTES, 'UTF-8') ?>">+ Ajouter client</a>
+        <?php if ($canWrite): ?>
+            <a class="btn-add" href="<?= htmlspecialchars((string) $addClientUrl, ENT_QUOTES, 'UTF-8') ?>">
+                + Ajouter client
+            </a>
+        <?php endif; ?>
     </div>
 
     <main id="client-list" aria-live="polite">
@@ -187,10 +203,24 @@ $pageSuivante   = min($totalPages, $pageCourante + 1);
                         <td><?= htmlspecialchars((string) $adresse, ENT_QUOTES, 'UTF-8') ?></td>
                         <td>
                             <?php if ($id !== ''): ?>
-                                <a class="btn-edit" href="<?= htmlspecialchars($editUrl, ENT_QUOTES, 'UTF-8') ?>">Modifier</a>
-                                <form class="delete-form" method="post" action="<?= htmlspecialchars($deleteUrl, ENT_QUOTES, 'UTF-8') ?>">
-                                    <button class="btn-delete" type="submit">Supprimer</button>
-                                </form>
+
+                                <?php if ($canWrite): ?>
+
+                                    <a class="btn-edit" href="<?= htmlspecialchars($editUrl, ENT_QUOTES, 'UTF-8') ?>">
+                                        Modifier
+                                    </a>
+
+                                    <form class="delete-form" method="post"
+                                        action="<?= htmlspecialchars($deleteUrl, ENT_QUOTES, 'UTF-8') ?>">
+
+                                        <button class="btn-delete" type="submit">
+                                            Supprimer
+                                        </button>
+
+                                    </form>
+
+                                <?php endif; ?>
+
                             <?php endif; ?>
                         </td>
                     </tr>
