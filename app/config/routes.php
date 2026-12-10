@@ -42,8 +42,9 @@ $router->group('', function (Router $router) use ($app) {
             $page = max(1, (int) ($_GET['page'] ?? 1));
             $sortColumn = isset($_GET['sort']) ? (string) $_GET['sort'] : null;
             $sortOrder = (string) ($_GET['order'] ?? 'asc');
+            $search = isset($_GET['q']) ? (string) $_GET['q'] : null;
 
-            $controller->showWithPagination($page, 10, $sortColumn, $sortOrder);
+            $controller->showWithPagination($page, 10, $sortColumn, $sortOrder, $search);
         });
 
         $router->get('/create', function () use ($app) {
@@ -105,7 +106,8 @@ $router->group('', function (Router $router) use ($app) {
             $page = max(1, (int) ($_GET['page'] ?? 1));
             $sortColumn = isset($_GET['sort']) ? (string) $_GET['sort'] : null;
             $sortOrder = (string) ($_GET['order'] ?? 'asc');
-            $controller->showWithPagination($page, 10, $sortColumn, $sortOrder);
+            $search = isset($_GET['q']) ? (string) $_GET['q'] : null;
+            $controller->showWithPagination($page, 10, $sortColumn, $sortOrder, $search);
         });
 
         $router->get('/@id', function ($id) use ($app) {
