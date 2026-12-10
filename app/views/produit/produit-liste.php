@@ -101,6 +101,26 @@ foreach ($typesProduits as $type) {
         th {
             background-color: #e9ecef;
         }
+        th.sortable {
+            cursor: pointer;
+            user-select: none;
+        }
+        th.sortable:hover {
+            background-color: #dde2e6;
+        }
+        th.sortable::after {
+            content: " ⇅";
+            font-size: 0.8em;
+            color: #6c757d;
+        }
+        th.sortable.asc::after {
+            content: " ▲";
+            color: #212529;
+        }
+        th.sortable.desc::after {
+            content: " ▼";
+            color: #212529;
+        }
         tr:nth-child(even) {
             background-color: #f8f9fa;
         }
@@ -169,10 +189,10 @@ foreach ($typesProduits as $type) {
         <table>
             <thead>
                 <tr>
-                    <th>ID</th>
-                    <th>Nom</th>
-                    <th>Categorie</th>
-                    <th>Prix unitaire</th>
+                    <th class="sortable" data-column="0" data-type="number">ID</th>
+                    <th class="sortable" data-column="1" data-type="text">Nom</th>
+                    <th class="sortable" data-column="2" data-type="text">Categorie</th>
+                    <th class="sortable" data-column="3" data-type="number">Prix unitaire</th>
                     <th>Action</th>
                 </tr>
             </thead>
