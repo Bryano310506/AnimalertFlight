@@ -66,13 +66,16 @@ $router->group('', function (Router $router) use ($app) {
     }, [new RoleMiddleware(['ADMINISTRATEUR', 'GESTIONNAIRE'])]);
 
     $router->group('/client', function (Router $router) use ($app) {
-
+      
         $router->get('/', function () use ($app) {
             $controller = new ClientControler(new ClientService($app));
 
             $page = max(1, (int) ($_GET['page'] ?? 1));
+            $sortColumn = isset($_GET['sort']) ? (string) $_GET['sort'] : null;
+            $sortOrder = (string) ($_GET['order'] ?? 'asc');
+            $search = isset($_GET['q']) ? (string) $_GET['q'] : null;
 
-            $controller->showWithPagination($page, 10);
+            $controller->showWithPagination($page, 10, $sortColumn, $sortOrder, $search);
         });
 
         $router->get('/@id', [
@@ -110,7 +113,18 @@ $router->group('', function (Router $router) use ($app) {
         $router->get('/', function () use ($app) {
             $controller = new ProduitControler(new ProduitService($app));
             $page = max(1, (int) ($_GET['page'] ?? 1));
-            $controller->showWithPagination($page, 10);
+            $sortColumn = isset($_GET['sort']) ? (string) $_GET['sort'] : null;
+            $sortOrder = (string) ($_GET['order'] ?? 'asc');
+            $search = isset($_GET['q']) ? (string) $_GET['q'] : null;
+            $categoryValue = $_GET['categorie'] ?? null;
+            $categoryId = null;
+            if ($categoryValue !== null && $categoryValue !== '') {
+                $categoryId = is_scalar($categoryValue)
+                    ? filter_var((string) $categoryValue, FILTER_VALIDATE_INT)
+                    : false;
+                $categoryId = $categoryId === false ? 0 : $categoryId;
+            }
+            $controller->showWithPagination($page, 10, $sortColumn, $sortOrder, $search, $categoryId);
         });
 
         $router->get('/@id', function ($id) use ($app) {

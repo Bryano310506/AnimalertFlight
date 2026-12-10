@@ -5,6 +5,7 @@ namespace app\controllers;
 use app\services\ClientService;
 use Flight;
 use flight\Engine;
+use InvalidArgumentException;
 
 class ClientControler
 {
@@ -25,17 +26,43 @@ class ClientControler
 		Flight::render('client/client-liste', $data);
 	}
 
-	public function showWithPagination(int $page, int $limit)
+	public function showWithPagination(
+		int $page,
+		int $limit,
+		?string $sortColumn = null,
+		string $sortOrder = 'asc',
+		?string $search = null
+	)
 	{
 		$limit = max(1, $limit);
-		$totalClients = $this->clientService->countAll();
+		$search = trim($search ?? '');
+		$search = $search === '' ? null : $search;
+		$totalClients = $this->clientService->countForListing($search);
 		$totalPages = max(1, (int) ceil($totalClients / $limit));
 		$page = min(max(1, $page), $totalPages);
 
+		try {
+			$clients = $sortColumn === null
+				? $this->clientService->findAllWithPagination($page, $limit, $search)
+				: $this->clientService->findAllWithPaginationSorted(
+					$page,
+					$limit,
+					$sortColumn,
+					$sortOrder,
+					$search
+				);
+		} catch (InvalidArgumentException $e) {
+			Flight::halt(400, $e->getMessage());
+			return;
+		}
+
 		$data = [
-			'clients' => $this->clientService->findAllWithPagination($page, $limit),
+			'clients' => $clients,
 			'pageCourante' => $page,
 			'totalPages' => $totalPages,
+			'sortColumn' => $sortColumn,
+			'sortOrder' => $sortOrder,
+			'search' => $search,
 			'csp_nonce' => Flight::app()->get('csp_nonce'),
 		];
 

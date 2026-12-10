@@ -4,6 +4,7 @@ namespace app\models;
 
 use InvalidArgumentException;
 use PDO;
+use PDOStatement;
 
 class Client
 {
@@ -25,22 +26,89 @@ class Client
 		return $statement->fetchAll(PDO::FETCH_ASSOC);
 	}
 
-	public function findAllWithPagination(int $page, int $limit, int $statut = 1): array
+	public function findAllWithPagination(
+		int $page,
+		int $limit,
+		int $statut = 1,
+		?string $search = null
+	): array
 	{
 		$offset = ($page - 1) * $limit;
-		$statement = $this->db->prepare('SELECT * FROM ' . self::TABLE_NAME . " WHERE id_statut = ? LIMIT ? OFFSET ?");
-		$statement->bindValue(1, $statut, PDO::PARAM_STR);
-		$statement->bindValue(2, $limit, PDO::PARAM_INT);
-		$statement->bindValue(3, $offset, PDO::PARAM_INT);
+		$sql = 'SELECT * FROM ' . self::TABLE_NAME . ' WHERE id_statut = ?';
+		if ($search !== null && $search !== '') {
+			$sql .= ' AND (' . self::SEARCH_COLUMNS . ')';
+		}
+		$sql .= ' LIMIT ? OFFSET ?';
+		$statement = $this->db->prepare($sql);
+		$statement->bindValue(1, $statut, PDO::PARAM_INT);
+		$position = 2;
+		if ($search !== null && $search !== '') {
+			$this->bindSearchTerm($statement, $position, $search);
+			$position += 5;
+		}
+		$statement->bindValue($position++, $limit, PDO::PARAM_INT);
+		$statement->bindValue($position, $offset, PDO::PARAM_INT);
 		$statement->execute();
 
 		return $statement->fetchAll(PDO::FETCH_ASSOC);
 	}
 
-	public function countAll(): int
+	public function findAllWithPaginationSorted(
+		int $page,
+		int $limit,
+		int $statut,
+		string $column,
+		string $direction,
+		?string $search = null
+	): array {
+		$offset = ($page - 1) * $limit;
+		$sql = 'SELECT c.* FROM ' . self::TABLE_NAME . ' c
+			WHERE c.id_statut = ?';
+		if ($search !== null && $search !== '') {
+			$sql .= ' AND (' . self::SEARCH_COLUMNS . ')';
+		}
+		$sql .= ' ORDER BY ' . $column . ' ' . $direction . ', c.id ASC LIMIT ? OFFSET ?';
+		$statement = $this->db->prepare($sql);
+		$statement->bindValue(1, $statut, PDO::PARAM_INT);
+		$position = 2;
+		if ($search !== null && $search !== '') {
+			$this->bindSearchTerm($statement, $position, $search);
+			$position += 5;
+		}
+		$statement->bindValue($position++, $limit, PDO::PARAM_INT);
+		$statement->bindValue($position, $offset, PDO::PARAM_INT);
+		$statement->execute();
+
+		return $statement->fetchAll(PDO::FETCH_ASSOC);
+	}
+
+	public function countForListing(?string $search = null, int $statut = 1): int
 	{
-		$statement = $this->db->query('SELECT COUNT(*) FROM ' . self::TABLE_NAME);
+		$sql = 'SELECT COUNT(*) FROM ' . self::TABLE_NAME . ' WHERE id_statut = ?';
+		if ($search !== null && $search !== '') {
+			$sql .= ' AND (' . self::SEARCH_COLUMNS . ')';
+		}
+		$statement = $this->db->prepare($sql);
+		$statement->bindValue(1, $statut, PDO::PARAM_INT);
+		if ($search !== null && $search !== '') {
+			$this->bindSearchTerm($statement, 2, $search);
+		}
+		$statement->execute();
 		return (int) $statement->fetchColumn();
+	}
+
+	private const SEARCH_COLUMNS = 'CAST(id AS TEXT) LIKE ?
+		OR nom LIKE ?
+		OR email LIKE ?
+		OR telephone LIKE ?
+		OR adresse LIKE ?';
+
+	private function bindSearchTerm(PDOStatement $statement, int $position, string $search): void
+	{
+		$term = '%' . $search . '%';
+		for ($index = 0; $index < 5; $index++) {
+			$statement->bindValue($position + $index, $term, PDO::PARAM_STR);
+		}
 	}
 
 	public function findById(int $id)

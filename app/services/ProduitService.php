@@ -20,14 +20,77 @@ class ProduitService
         return $this->produitModel->findAll();
     }
 
-    public function findAllWithPagination(int $page, int $limit): array
+    public function findAllWithPagination(
+		int $page,
+		int $limit,
+		?string $search = null,
+		?int $categoryId = null
+	): array
 	{
-		return $this->produitModel->findAllWithPagination($page, $limit);
+		return $this->produitModel->findAllWithPagination(
+			max(1, $page),
+			max(1, $limit),
+			$this->normalizeSearch($search),
+			$this->normalizeCategory($categoryId)
+		);
 	}
 
-    public function countAll(): int
+    public function findAllWithPaginationSorted(
+		int $page,
+		int $limit,
+		string $column,
+		string $direction,
+		?string $search = null,
+		?int $categoryId = null
+	): array {
+		$columns = [
+			'id' => 'p.id',
+			'nom' => 'p.nom',
+			'categorie' => 'tp.libelle',
+			'prix_unitaire' => 'p.prix_unitaire',
+		];
+
+		if (!isset($columns[$column])) {
+			throw new InvalidArgumentException('Colonne de tri invalide.');
+		}
+
+		$direction = strtolower($direction);
+		if (!in_array($direction, ['asc', 'desc'], true)) {
+			throw new InvalidArgumentException('Sens de tri invalide.');
+		}
+
+		return $this->produitModel->findAllWithPaginationSorted(
+			max(1, $page),
+			max(1, $limit),
+			$columns[$column],
+			strtoupper($direction),
+			$this->normalizeSearch($search),
+			$this->normalizeCategory($categoryId)
+		);
+	}
+
+    public function countAll(?string $search = null, ?int $categoryId = null): int
 	{
-		return $this->produitModel->countAll();
+		return $this->produitModel->countAll(
+			$this->normalizeSearch($search),
+			$this->normalizeCategory($categoryId)
+		);
+	}
+
+	private function normalizeSearch(?string $search): ?string
+	{
+		$search = trim($search ?? '');
+
+		return $search === '' ? null : $search;
+	}
+
+	private function normalizeCategory(?int $categoryId): ?int
+	{
+		if ($categoryId !== null && $categoryId <= 0) {
+			throw new InvalidArgumentException('Catégorie invalide.');
+		}
+
+		return $categoryId;
 	}
 
     public function findById(int $id)
