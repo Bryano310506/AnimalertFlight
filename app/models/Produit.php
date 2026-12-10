@@ -24,23 +24,98 @@ class Produit
 		return $statement->fetchAll(PDO::FETCH_ASSOC);
 	}
 
-	public function findAllWithPagination(int $page, int $limit): array
+	public function findAllWithPagination(
+		int $page,
+		int $limit,
+		?string $search = null,
+		?int $categoryId = null
+	): array
 	{
 		$offset = ($page - 1) * $limit;
-		$statement = $this->db->prepare('SELECT * FROM ' . self::TABLE_NAME . " LIMIT ? OFFSET ?");
-		$statement->bindValue(1, $limit, PDO::PARAM_INT);
-		$statement->bindValue(2, $offset, PDO::PARAM_INT);
+		$sql = 'SELECT p.*, tp.libelle AS type_libelle
+			FROM ' . self::TABLE_NAME . ' p
+			LEFT JOIN type_produit tp ON tp.id = p.id_type_produit';
+		$statement = $this->db->prepare(
+			$sql . $this->filterCondition($search, $categoryId) . ' LIMIT ? OFFSET ?'
+		);
+		$position = $this->bindFilters($statement, 1, $search, $categoryId);
+		$statement->bindValue($position++, $limit, PDO::PARAM_INT);
+		$statement->bindValue($position, $offset, PDO::PARAM_INT);
 		$statement->execute();
 
 		return $statement->fetchAll(PDO::FETCH_ASSOC);
 	}
 
-	public function countAll(): int
+	public function findAllWithPaginationSorted(
+		int $page,
+		int $limit,
+		string $column,
+		string $direction,
+		?string $search = null,
+		?int $categoryId = null
+	): array
 	{
-		$statement = $this->db->prepare('SELECT COUNT(*) FROM ' . self::TABLE_NAME);
+		$offset = ($page - 1) * $limit;
+		$sql = 'SELECT p.*, tp.libelle AS type_libelle
+			FROM ' . self::TABLE_NAME . ' p
+			LEFT JOIN type_produit tp ON tp.id = p.id_type_produit';
+		$sql .= $this->filterCondition($search, $categoryId);
+		$sql .= ' ORDER BY ' . $column . ' ' . $direction . ', p.id ASC LIMIT ? OFFSET ?';
+		$statement = $this->db->prepare($sql);
+		$position = $this->bindFilters($statement, 1, $search, $categoryId);
+		$statement->bindValue($position++, $limit, PDO::PARAM_INT);
+		$statement->bindValue($position, $offset, PDO::PARAM_INT);
+		$statement->execute();
+
+		return $statement->fetchAll(PDO::FETCH_ASSOC);
+	}
+
+	public function countAll(?string $search = null, ?int $categoryId = null): int
+	{
+		$sql = 'SELECT COUNT(*) FROM ' . self::TABLE_NAME . ' p
+			LEFT JOIN type_produit tp ON tp.id = p.id_type_produit';
+		$statement = $this->db->prepare($sql . $this->filterCondition($search, $categoryId));
+		$this->bindFilters($statement, 1, $search, $categoryId);
 		$statement->execute();
 
 		return (int) $statement->fetchColumn();
+	}
+
+	private function filterCondition(?string $search, ?int $categoryId): string
+	{
+		$conditions = [];
+		if ($search !== null && $search !== '') {
+			$conditions[] = '(CAST(p.id AS TEXT) LIKE ?
+				OR p.nom LIKE ?
+				OR tp.libelle LIKE ?
+				OR CAST(p.prix_unitaire AS TEXT) LIKE ?)';
+		}
+		if ($categoryId !== null) {
+			$conditions[] = 'p.id_type_produit = ?';
+		}
+
+		return $conditions === [] ? '' : ' WHERE ' . implode(' AND ', $conditions);
+	}
+
+	private function bindFilters(
+		\PDOStatement $statement,
+		int $position,
+		?string $search,
+		?int $categoryId
+	): int
+	{
+		if ($search !== null && $search !== '') {
+			$term = '%' . $search . '%';
+			for ($index = 0; $index < 4; $index++) {
+				$statement->bindValue($position++, $term, PDO::PARAM_STR);
+			}
+		}
+
+		if ($categoryId !== null) {
+			$statement->bindValue($position++, $categoryId, PDO::PARAM_INT);
+		}
+
+		return $position;
 	}
 
 	public function findById(int $id)

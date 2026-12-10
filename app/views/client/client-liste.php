@@ -3,9 +3,24 @@ $listeClients = $clients ?? [];
 $pageCourante = max(1, (int) ($pageCourante ?? ($_GET['page'] ?? 1)));
 $totalPages   = max(1, (int) ($totalPages ?? 1));
 $addClientUrl = $addClientUrl ?? '/client/create';
+$sortColumn   = $sortColumn ?? null;
+$sortOrder    = $sortOrder ?? 'asc';
+$search       = $search ?? '';
 
 $pagePrecedente = max(1, $pageCourante - 1);
 $pageSuivante   = min($totalPages, $pageCourante + 1);
+$paginationUrl = static function (int $page) use ($sortColumn, $sortOrder, $search): string {
+    $query = ['page' => $page];
+    if ($sortColumn !== null) {
+        $query['sort'] = $sortColumn;
+        $query['order'] = $sortOrder;
+    }
+    if ($search !== '') {
+        $query['q'] = $search;
+    }
+
+    return '?' . http_build_query($query);
+};
 ?>
 <!DOCTYPE html>
 <html lang="fr">
@@ -22,6 +37,7 @@ $pageSuivante   = min($totalPages, $pageCourante + 1);
         }
         .page-header {
             display: flex;
+            flex-wrap: wrap;
             justify-content: space-between;
             align-items: center;
             gap: 16px;
@@ -29,6 +45,21 @@ $pageSuivante   = min($totalPages, $pageCourante + 1);
         }
         .page-header h1 {
             margin: 0;
+        }
+        .search-control {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .search-control label {
+            font-weight: bold;
+        }
+        .search-control input {
+            min-width: 220px;
+            padding: 8px 10px;
+            border: 1px solid #ced4da;
+            border-radius: 4px;
+            font: inherit;
         }
         .btn-add {
             display: inline-block;
@@ -90,6 +121,26 @@ $pageSuivante   = min($totalPages, $pageCourante + 1);
         th {
             background-color: #e9ecef;
         }
+        th.sortable {
+            cursor: pointer;
+            user-select: none;
+        }
+        th.sortable:hover {
+            background-color: #dde2e6;
+        }
+        th.sortable::after {
+            content: " ⇅";
+            font-size: 0.8em;
+            color: #6c757d;
+        }
+        th.sortable.asc::after {
+            content: " ▲";
+            color: #212529;
+        }
+        th.sortable.desc::after {
+            content: " ▼";
+            color: #212529;
+        }
         tr:nth-child(even) {
             background-color: #f8f9fa;
         }
@@ -150,19 +201,28 @@ $pageSuivante   = min($totalPages, $pageCourante + 1);
 <body>
     <div class="page-header">
         <h1>Liste des clients</h1>
+        <div class="search-control">
+            <label for="client-search">Recherche</label>
+            <input id="client-search" type="search" value="<?= htmlspecialchars((string) $search, ENT_QUOTES, 'UTF-8') ?>" placeholder="Rechercher un client">
+        </div>
         <a class="btn-add" href="<?= htmlspecialchars((string) $addClientUrl, ENT_QUOTES, 'UTF-8') ?>">+ Ajouter client</a>
     </div>
 
-    <main id="client-list" aria-live="polite">
+    <main
+        id="client-list"
+        aria-live="polite"
+        data-sort-column="<?= htmlspecialchars((string) ($sortColumn ?? ''), ENT_QUOTES, 'UTF-8') ?>"
+        data-sort-order="<?= htmlspecialchars((string) $sortOrder, ENT_QUOTES, 'UTF-8') ?>"
+    >
     <?php if (!empty($listeClients)): ?>
         <table>
             <thead>
                 <tr>
-                    <th>ID</th>
-                    <th>Nom</th>
-                    <th>Email</th>
-                    <th>Téléphone</th>
-                    <th>Adresse</th>
+                    <th class="sortable<?= $sortColumn === 'id' ? ' ' . htmlspecialchars($sortOrder, ENT_QUOTES, 'UTF-8') : '' ?>" scope="col" tabindex="0" role="button" data-sort-column="id">ID</th>
+                    <th class="sortable<?= $sortColumn === 'nom' ? ' ' . htmlspecialchars($sortOrder, ENT_QUOTES, 'UTF-8') : '' ?>" scope="col" tabindex="0" role="button" data-sort-column="nom">Nom</th>
+                    <th class="sortable<?= $sortColumn === 'email' ? ' ' . htmlspecialchars($sortOrder, ENT_QUOTES, 'UTF-8') : '' ?>" scope="col" tabindex="0" role="button" data-sort-column="email">Email</th>
+                    <th class="sortable<?= $sortColumn === 'telephone' ? ' ' . htmlspecialchars($sortOrder, ENT_QUOTES, 'UTF-8') : '' ?>" scope="col" tabindex="0" role="button" data-sort-column="telephone">Téléphone</th>
+                    <th class="sortable<?= $sortColumn === 'adresse' ? ' ' . htmlspecialchars($sortOrder, ENT_QUOTES, 'UTF-8') : '' ?>" scope="col" tabindex="0" role="button" data-sort-column="adresse">Adresse</th>
                     <th>Action</th>
                 </tr>
             </thead>
@@ -200,7 +260,7 @@ $pageSuivante   = min($totalPages, $pageCourante + 1);
 
         <nav class="pagination" aria-label="Pagination des clients">
             <?php if ($pageCourante > 1): ?>
-                <a href="?page=<?= $pagePrecedente ?>">Précédent</a>
+                <a href="<?= htmlspecialchars($paginationUrl($pagePrecedente), ENT_QUOTES, 'UTF-8') ?>">Précédent</a>
             <?php else: ?>
                 <span class="disabled">Précédent</span>
             <?php endif; ?>
@@ -208,13 +268,13 @@ $pageSuivante   = min($totalPages, $pageCourante + 1);
             <span class="page-info">Page <?= $pageCourante ?> / <?= $totalPages ?></span>
 
             <?php if ($pageCourante < $totalPages): ?>
-                <a href="?page=<?= $pageSuivante ?>">Suivant</a>
+                <a href="<?= htmlspecialchars($paginationUrl($pageSuivante), ENT_QUOTES, 'UTF-8') ?>">Suivant</a>
             <?php else: ?>
                 <span class="disabled">Suivant</span>
             <?php endif; ?>
         </nav>
     <?php else: ?>
-        <p class="empty">Aucun client enregistré pour le moment.</p>
+        <p class="empty"><?= $search !== '' ? 'Aucun client ne correspond à la recherche.' : 'Aucun client enregistré pour le moment.' ?></p>
     <?php endif; ?>
     </main>
 
@@ -225,8 +285,15 @@ $pageSuivante   = min($totalPages, $pageCourante + 1);
     <script nonce="<?= htmlspecialchars((string) ($csp_nonce ?? ''), ENT_QUOTES, 'UTF-8') ?>">
         (() => {
             const clientList = document.getElementById('client-list');
+            const searchInput = document.getElementById('client-search');
+            let sortColumn = clientList.dataset.sortColumn || '';
+            let sortOrder = clientList.dataset.sortOrder || 'asc';
+            let searchTimer;
+            let activeRequest = 0;
 
             const loadPage = async (url, updateHistory = true) => {
+                window.clearTimeout(searchTimer);
+                const requestId = ++activeRequest;
                 clientList.setAttribute('aria-busy', 'true');
 
                 try {
@@ -246,16 +313,77 @@ $pageSuivante   = min($totalPages, $pageCourante + 1);
                         throw new Error('Client list was not found in the response.');
                     }
 
+                    if (requestId !== activeRequest) {
+                        return;
+                    }
+
                     clientList.innerHTML = nextClientList.innerHTML;
+                    clientList.dataset.sortColumn = nextClientList.dataset.sortColumn || '';
+                    clientList.dataset.sortOrder = nextClientList.dataset.sortOrder || 'asc';
+                    sortColumn = clientList.dataset.sortColumn;
+                    sortOrder = clientList.dataset.sortOrder;
+                    searchInput.value = nextPage.getElementById('client-search')?.value || '';
                     if (updateHistory) {
                         history.pushState({}, '', url);
                     }
                 } catch (error) {
-                    window.location.assign(url);
+                    if (requestId === activeRequest) {
+                        window.location.assign(url);
+                    }
                 } finally {
-                    clientList.removeAttribute('aria-busy');
+                    if (requestId === activeRequest) {
+                        clientList.removeAttribute('aria-busy');
+                    }
                 }
             };
+
+            document.addEventListener('click', (event) => {
+                const header = event.target.closest('#client-list [data-sort-column]');
+                if (!header) {
+                    return;
+                }
+
+                const column = header.dataset.sortColumn;
+                const order = column === sortColumn && sortOrder === 'asc' ? 'desc' : 'asc';
+                const currentUrl = new URL(window.location.href);
+                const search = searchInput.value.trim();
+                const page = search !== (currentUrl.searchParams.get('q') || '')
+                    ? '1'
+                    : (currentUrl.searchParams.get('page') || '1');
+                const url = new URL('/client/', window.location.origin);
+                url.searchParams.set('sort', column);
+                url.searchParams.set('order', order);
+                url.searchParams.set('page', page);
+                if (search) {
+                    url.searchParams.set('q', search);
+                }
+                loadPage(url);
+            });
+
+            searchInput.addEventListener('input', () => {
+                window.clearTimeout(searchTimer);
+                searchTimer = window.setTimeout(() => {
+                    const url = new URL('/client/', window.location.origin);
+                    const search = searchInput.value.trim();
+                    if (search) {
+                        url.searchParams.set('q', search);
+                    }
+                    if (sortColumn) {
+                        url.searchParams.set('sort', sortColumn);
+                        url.searchParams.set('order', sortOrder);
+                    }
+                    url.searchParams.set('page', '1');
+                    loadPage(url);
+                }, 1000);
+            });
+
+            document.addEventListener('keydown', (event) => {
+                const header = event.target.closest('#client-list [data-sort-column]');
+                if (header && (event.key === 'Enter' || event.key === ' ')) {
+                    event.preventDefault();
+                    header.click();
+                }
+            });
 
             document.addEventListener('click', (event) => {
                 const link = event.target.closest('#client-list .pagination a');

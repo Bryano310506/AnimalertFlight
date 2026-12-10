@@ -10,11 +10,21 @@ INSERT INTO roles (libelle) VALUES
 INSERT INTO utilisateur (username, email, password, id_role) VALUES
     ('admin', 'admin@animalert.mg', '$2y$10$BcLDaOfejG1N5ZrxKxwU2O/U8LUa0f87iGM1Z/MCT5PQ1WN4FDN0y', 1);
 
+INSERT INTO statut_client (libelle)
+VALUES
+('ACTIF'),
+('NON_ACTIF');
+
 -- 4. Clients & Propriétaires
-INSERT INTO client (nom, email, telephone, adresse) VALUES
-    ('Soary Randria', 'soary.randria@exemple.mg', '034 12 345 67', 'Ivandry, Antananarivo'),
-    ('Tiana Rabe', 'tiana.rabe@exemple.mg', '032 98 765 43', 'Analakely, Antananarivo'),
-    ('Hery Andriamahefa', 'hery.a@exemple.mg', '033 55 443 22', 'Ambohimanarina, Antananarivo');
+INSERT INTO client (nom, email, telephone, adresse, id_statut) VALUES
+    ('Soary Randria', 'soary.randria@exemple.mg', '034 12 345 67', 'Ivandry, Antananarivo', 1),
+    ('Tiana Rabe', 'tiana.rabe@exemple.mg', '032 98 765 43', 'Analakely, Antananarivo', 1),
+    ('Hery Andriamahefa', 'hery.a@exemple.mg', '033 55 443 22', 'Ambohimanarina, Antananarivo', 1),
+    ('Miora Rakoto', 'miora.rakoto@exemple.mg', '033 11 223 44', 'Andraharo, Antananarivo', 1),
+    ('Faly Rasoanaivo', 'faly.rasoanaivo@exemple.mg', '033 22 334 55', 'Tanjaka, Antananarivo', 1),
+    ('Noro Raveloson', 'noro.raveloson@exemple.mg', '033 33 445 66', 'Ambatomanga, Antananarivo', 1),
+    ('Lala Rasoarimalala', 'lala.rasoarimalala@exemple.mg', '033 44 556 77', 'Ankavandra, Antananarivo', 1),
+    ('Mamy Rasoanandrasana', 'mamy.rasoanandrasana@exemple.mg', '033 55 667 88', 'Ankavandra, Antananarivo', 1);
 
 INSERT INTO proprietaire (id_client) VALUES
     (1),
@@ -54,7 +64,18 @@ INSERT INTO produit (code, nom, id_type_produit, description, prix_unitaire) VAL
     ('SOIN-001', 'Consultation générale', 1, 'Examen clinique complet de l''animal', 25000.00),
     ('SOIN-002', 'Vaccin antirabique', 1, 'Injection + carnet sanitaire', 35000.00),
     ('ALIM-001', 'Croquettes chien adulte 3kg', 2, 'Sac 3 kg formule équilibre', 48000.00),
-    ('ACC-001', 'Collier anti-puces', 3, 'Protection longue durée', 18000.00);
+    ('ACC-001', 'Collier anti-puces', 3, 'Protection longue durée', 18000.00),
+    ('AUT-001', 'Shampoing pour chien', 4, 'Shampoing doux pour pelage', 15000.00),
+    ('ALIM-002', 'Pâtée chat 400g', 2, 'Aliment complet pour chat adulte', 12000.00),
+    ('ACC-002', 'Laisse pour chien', 3, 'Laisse en nylon résistante', 22000.00),
+    ('SOIN-003', 'Détartrage dentaire', 1, 'Nettoyage complet des dents de l''animal', 60000.00),
+    ('ALIM-003', 'Croquettes chat stérilisé 2kg', 2, 'Formule adaptée aux chats stérilisés', 45000.00),
+    ('ACC-003', 'Cage de transport pour chat', 3, 'Cage légère et sécurisée pour le transport', 75000.00),
+    ('AUT-002', 'Brosse pour chien', 4, 'Brosse douce pour le pelage du chien', 12000.00),
+    ('SOIN-004', 'Analyse sanguine complète', 1, 'Analyse complète du sang de l''animal', 80000.00),
+    ('ALIM-004', 'Friandises pour chien 500g', 2, 'Friandises savoureuses pour chien', 25000.00),
+    ('ACC-004', 'Gamelle en acier inoxydable', 3, 'Gamelle durable et facile à nettoyer', 20000.00),
+    ('AUT-003', 'Ciseaux de toilettage pour chat', 4, 'Ciseaux adaptés pour le toilettage des chats', 30000.00);
 
 -- 8. Statuts de commande, Commandes & Lignes de commande
 INSERT INTO statut_commande (libelle) VALUES
@@ -62,11 +83,6 @@ INSERT INTO statut_commande (libelle) VALUES
     ('EN_COURS'),
     ('TERMINEE'),
     ('ANNULEE');
-
-INSERT INTO statut_client (libelle)
-VALUES
-    ('ACTIF'),
-    ('NON_ACTIF');
 
 UPDATE client
 SET id_statut = (SELECT id FROM statut_client WHERE libelle = 'ACTIF')
