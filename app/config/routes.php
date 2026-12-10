@@ -69,7 +69,7 @@ $router->group('', function (Router $router) use ($app) {
             'details',
         ]);
 
-        $router->post('/@id/supprimer', [
+        $router->post('/delete/@id', [
             ProprietaireControler::class,
             'desactiverClient',
         ]);
