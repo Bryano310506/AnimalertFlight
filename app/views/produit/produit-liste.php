@@ -38,6 +38,18 @@ foreach ($typesProduits as $type) {
         $categories[(int) $typeId] = (string) $typeLibelle;
     }
 }
+
+if (session_status() === PHP_SESSION_NONE) {
+    session_start();
+}
+
+$role = $_SESSION['auth_user']['role'] ?? null;
+
+$canWrite = in_array(
+    $role,
+    ['ADMINISTRATEUR', 'GESTIONNAIRE'],
+    true
+);
 ?>
 <!DOCTYPE html>
 <html lang="fr">
@@ -239,7 +251,12 @@ foreach ($typesProduits as $type) {
                 <?php endforeach; ?>
             </select>
         </div>
-        <a class="btn-add" href="<?= htmlspecialchars((string) $addProduitUrl, ENT_QUOTES, 'UTF-8') ?>">+ Ajouter produit</a>
+        
+        <?php if ($canWrite): ?>
+            <a class="btn-add" href="<?= htmlspecialchars((string) $addProduitUrl, ENT_QUOTES, 'UTF-8') ?>">
+                + Ajouter produit
+            </a>
+        <?php endif; ?>
     </div>
 
     <main
@@ -287,11 +304,21 @@ foreach ($typesProduits as $type) {
                         <td><?= htmlspecialchars($typeLibelle, ENT_QUOTES, 'UTF-8') ?></td>
                         <td><?= htmlspecialchars($prixFormate, ENT_QUOTES, 'UTF-8') ?></td>
                         <td>
-                            <?php if ($id !== ''): ?>
-                                <a class="btn-edit" href="<?= htmlspecialchars($editUrl, ENT_QUOTES, 'UTF-8') ?>">Modifier</a>
-                                <form class="delete-form" method="post" action="<?= htmlspecialchars($deleteUrl, ENT_QUOTES, 'UTF-8') ?>">
-                                    <button class="btn-delete" type="submit">Supprimer</button>
+                            <?php if ($id !== '' && $canWrite): ?>
+
+                                <a class="btn-edit" href="<?= htmlspecialchars($editUrl, ENT_QUOTES, 'UTF-8') ?>">
+                                    Modifier
+                                </a>
+
+                                <form class="delete-form" method="post"
+                                    action="<?= htmlspecialchars($deleteUrl, ENT_QUOTES, 'UTF-8') ?>">
+
+                                    <button class="btn-delete" type="submit">
+                                        Supprimer
+                                    </button>
+
                                 </form>
+
                             <?php endif; ?>
                         </td>
                     </tr>

@@ -14,7 +14,9 @@ class RoleMiddleware
 
     public function before(array $params): void
     {
-		session_start();
+		if (session_status() === PHP_SESSION_NONE) {
+            session_start();
+        }
         $user = $_SESSION['auth_user'] ?? null;
 
         if (!is_array($user)) {

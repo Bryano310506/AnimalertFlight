@@ -1,7 +1,23 @@
+<?php
+if (session_status() === PHP_SESSION_NONE) {
+    session_start();
+}
+
+$role = $_SESSION['auth_user']['role'] ?? null;
+
+$canWrite = in_array(
+    $role,
+    ['ADMINISTRATEUR', 'GESTIONNAIRE'],
+    true
+);
+?>
+
 <div class="container mt-4 mb-5">
     <div class="d-flex justify-content-between align-items-center mb-4">
         <h2>Fiche du propriétaire</h2>
-        <?= $proprietaire['action_suppression'] ?>
+        <?php if ($canWrite): ?>
+            <?= $proprietaire['action_suppression'] ?>
+        <?php endif; ?>
     </div>
 
     <div class="card shadow-sm mb-4">

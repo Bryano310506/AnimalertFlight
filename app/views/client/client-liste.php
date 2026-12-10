@@ -9,6 +9,18 @@ $search       = $search ?? '';
 
 $pagePrecedente = max(1, $pageCourante - 1);
 $pageSuivante   = min($totalPages, $pageCourante + 1);
+
+if (session_status() === PHP_SESSION_NONE) {
+    session_start();
+}
+
+$role = $_SESSION['auth_user']['role'] ?? null;
+
+$canWrite = in_array(
+    $role,
+    ['ADMINISTRATEUR', 'GESTIONNAIRE'],
+    true
+);
 $paginationUrl = static function (int $page) use ($sortColumn, $sortOrder, $search): string {
     $query = ['page' => $page];
     if ($sortColumn !== null) {
@@ -205,7 +217,12 @@ $paginationUrl = static function (int $page) use ($sortColumn, $sortOrder, $sear
             <label for="client-search">Recherche</label>
             <input id="client-search" type="search" value="<?= htmlspecialchars((string) $search, ENT_QUOTES, 'UTF-8') ?>" placeholder="Rechercher un client">
         </div>
-        <a class="btn-add" href="<?= htmlspecialchars((string) $addClientUrl, ENT_QUOTES, 'UTF-8') ?>">+ Ajouter client</a>
+        <?php if ($canWrite): ?>
+            <a class="btn-add" href="<?= htmlspecialchars((string) $addClientUrl, ENT_QUOTES, 'UTF-8') ?>">
+                + Ajouter client
+            </a>
+        <?php endif; ?>
+
     </div>
 
     <main
@@ -247,10 +264,24 @@ $paginationUrl = static function (int $page) use ($sortColumn, $sortOrder, $sear
                         <td><?= htmlspecialchars((string) $adresse, ENT_QUOTES, 'UTF-8') ?></td>
                         <td>
                             <?php if ($id !== ''): ?>
-                                <a class="btn-edit" href="<?= htmlspecialchars($editUrl, ENT_QUOTES, 'UTF-8') ?>">Modifier</a>
-                                <form class="delete-form" method="post" action="<?= htmlspecialchars($deleteUrl, ENT_QUOTES, 'UTF-8') ?>">
-                                    <button class="btn-delete" type="submit">Supprimer</button>
-                                </form>
+
+                                <?php if ($canWrite): ?>
+
+                                    <a class="btn-edit" href="<?= htmlspecialchars($editUrl, ENT_QUOTES, 'UTF-8') ?>">
+                                        Modifier
+                                    </a>
+
+                                    <form class="delete-form" method="post"
+                                        action="<?= htmlspecialchars($deleteUrl, ENT_QUOTES, 'UTF-8') ?>">
+
+                                        <button class="btn-delete" type="submit">
+                                            Supprimer
+                                        </button>
+
+                                    </form>
+
+                                <?php endif; ?>
+
                             <?php endif; ?>
                         </td>
                     </tr>
