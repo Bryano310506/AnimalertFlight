@@ -25,22 +25,26 @@ class ProduitControler
         int $page,
         int $limit,
         ?string $sortColumn = null,
-        string $sortOrder = 'asc'
+        string $sortOrder = 'asc',
+        ?string $search = null
     )
 	{
 		$limit = max(1, $limit);
-		$totalProduits = $this->produitService->countAll();
+		$search = trim($search ?? '');
+		$search = $search === '' ? null : $search;
+		$totalProduits = $this->produitService->countAll($search);
 		$totalPages = max(1, (int) ceil($totalProduits / $limit));
 		$page = min(max(1, $page), $totalPages);
 
 		try {
 			$produits = $sortColumn === null
-				? $this->produitService->findAllWithPagination($page, $limit)
+				? $this->produitService->findAllWithPagination($page, $limit, $search)
 				: $this->produitService->findAllWithPaginationSorted(
 					$page,
 					$limit,
 					$sortColumn,
-					$sortOrder
+					$sortOrder,
+					$search
 				);
 		} catch (InvalidArgumentException $e) {
 			Flight::halt(400, $e->getMessage());
@@ -54,6 +58,7 @@ class ProduitControler
 			'totalPages' => $totalPages,
 			'sortColumn' => $sortColumn,
 			'sortDirection' => $sortOrder,
+			'search' => $search,
 			'csp_nonce' => Flight::app()->get('csp_nonce'),
 		];
 
