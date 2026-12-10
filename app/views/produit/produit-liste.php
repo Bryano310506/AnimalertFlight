@@ -7,10 +7,11 @@ $addProduitUrl = $addProduitUrl ?? '/produit/create';
 $sortColumn    = $sortColumn ?? null;
 $sortDirection = $sortDirection ?? 'asc';
 $search        = $search ?? '';
+$categoryId    = $categoryId ?? null;
 
 $pagePrecedente = max(1, $pageCourante - 1);
 $pageSuivante   = min($totalPages, $pageCourante + 1);
-$paginationUrl = static function (int $page) use ($sortColumn, $sortDirection, $search): string {
+$paginationUrl = static function (int $page) use ($sortColumn, $sortDirection, $search, $categoryId): string {
     $query = ['page' => $page];
     if ($sortColumn !== null) {
         $query['sort'] = $sortColumn;
@@ -19,17 +20,22 @@ $paginationUrl = static function (int $page) use ($sortColumn, $sortDirection, $
     if ($search !== '') {
         $query['q'] = $search;
     }
+    if ($categoryId !== null) {
+        $query['categorie'] = $categoryId;
+    }
 
     return '?' . http_build_query($query);
 };
 
 // Indexe les types par ID pour résoudre rapidement id_type_produit -> libelle
 $typesParId = [];
+$categories = [];
 foreach ($typesProduits as $type) {
     $typeId      = is_array($type) ? ($type['id'] ?? null) : ($type->id ?? null);
     $typeLibelle = is_array($type) ? ($type['libelle'] ?? '') : ($type->libelle ?? '');
     if ($typeId !== null) {
         $typesParId[(int) $typeId] = (string) $typeLibelle;
+        $categories[(int) $typeId] = (string) $typeLibelle;
     }
 }
 ?>
@@ -70,6 +76,14 @@ foreach ($typesProduits as $type) {
             padding: 8px 10px;
             border: 1px solid #ced4da;
             border-radius: 4px;
+            font: inherit;
+        }
+        .search-control select {
+            min-width: 170px;
+            padding: 8px 10px;
+            border: 1px solid #ced4da;
+            border-radius: 4px;
+            background: #ffffff;
             font: inherit;
         }
         .btn-add {
@@ -215,6 +229,15 @@ foreach ($typesProduits as $type) {
         <div class="search-control">
             <label for="produit-search">Recherche</label>
             <input id="produit-search" type="search" value="<?= htmlspecialchars((string) $search, ENT_QUOTES, 'UTF-8') ?>" placeholder="Rechercher un produit">
+            <label for="produit-category">Catégorie</label>
+            <select id="produit-category">
+                <option value="">Toutes les catégories</option>
+                <?php foreach ($categories as $id => $libelle): ?>
+                    <option value="<?= (int) $id ?>"<?= (int) $categoryId === $id ? ' selected' : '' ?>>
+                        <?= htmlspecialchars($libelle, ENT_QUOTES, 'UTF-8') ?>
+                    </option>
+                <?php endforeach; ?>
+            </select>
         </div>
         <a class="btn-add" href="<?= htmlspecialchars((string) $addProduitUrl, ENT_QUOTES, 'UTF-8') ?>">+ Ajouter produit</a>
     </div>
@@ -224,6 +247,7 @@ foreach ($typesProduits as $type) {
         aria-live="polite"
         data-sort-column="<?= htmlspecialchars((string) ($sortColumn ?? ''), ENT_QUOTES, 'UTF-8') ?>"
         data-sort-direction="<?= htmlspecialchars((string) $sortDirection, ENT_QUOTES, 'UTF-8') ?>"
+        data-category-id="<?= htmlspecialchars((string) ($categoryId ?? ''), ENT_QUOTES, 'UTF-8') ?>"
     >
     <?php if (!empty($listeProduits)): ?>
         <table>
@@ -291,7 +315,7 @@ foreach ($typesProduits as $type) {
             <?php endif; ?>
         </nav>
     <?php else: ?>
-        <p class="empty"><?= $search !== '' ? 'Aucun produit ne correspond à la recherche.' : 'Aucun produit enregistré pour le moment.' ?></p>
+        <p class="empty"><?= $search !== '' || $categoryId !== null ? 'Aucun produit ne correspond aux filtres sélectionnés.' : 'Aucun produit enregistré pour le moment.' ?></p>
     <?php endif; ?>
     </main>
 
@@ -303,6 +327,7 @@ foreach ($typesProduits as $type) {
         (() => {
             const produitList = document.getElementById('produit-list');
             const searchInput = document.getElementById('produit-search');
+            const categorySelect = document.getElementById('produit-category');
             let sortColumn = produitList.dataset.sortColumn || '';
             let sortDirection = produitList.dataset.sortDirection || 'asc';
             let searchTimer;
@@ -340,6 +365,7 @@ foreach ($typesProduits as $type) {
                     sortColumn = produitList.dataset.sortColumn;
                     sortDirection = produitList.dataset.sortDirection;
                     searchInput.value = nextPage.getElementById('produit-search')?.value || '';
+                    categorySelect.value = nextPage.getElementById('produit-category')?.value || '';
                     if (updateHistory) {
                         history.pushState({}, '', url);
                     }
@@ -364,6 +390,7 @@ foreach ($typesProduits as $type) {
                 const order = column === sortColumn && sortDirection === 'asc' ? 'desc' : 'asc';
                 const currentUrl = new URL(window.location.href);
                 const search = searchInput.value.trim();
+                const categoryId = categorySelect.value;
                 const page = search !== (currentUrl.searchParams.get('q') || '')
                     ? '1'
                     : (currentUrl.searchParams.get('page') || '1');
@@ -373,6 +400,9 @@ foreach ($typesProduits as $type) {
                 url.searchParams.set('page', page);
                 if (search) {
                     url.searchParams.set('q', search);
+                }
+                if (categoryId) {
+                    url.searchParams.set('categorie', categoryId);
                 }
                 loadPage(url);
             });
@@ -385,6 +415,9 @@ foreach ($typesProduits as $type) {
                     if (search) {
                         url.searchParams.set('q', search);
                     }
+                    if (categorySelect.value) {
+                        url.searchParams.set('categorie', categorySelect.value);
+                    }
                     if (sortColumn) {
                         url.searchParams.set('sort', sortColumn);
                         url.searchParams.set('order', sortDirection);
@@ -392,6 +425,23 @@ foreach ($typesProduits as $type) {
                     url.searchParams.set('page', '1');
                     loadPage(url);
                 }, 1000);
+            });
+
+            categorySelect.addEventListener('change', () => {
+                const url = new URL('/produit/', window.location.origin);
+                const search = searchInput.value.trim();
+                if (search) {
+                    url.searchParams.set('q', search);
+                }
+                if (categorySelect.value) {
+                    url.searchParams.set('categorie', categorySelect.value);
+                }
+                if (sortColumn) {
+                    url.searchParams.set('sort', sortColumn);
+                    url.searchParams.set('order', sortDirection);
+                }
+                url.searchParams.set('page', '1');
+                loadPage(url);
             });
 
             document.addEventListener('keydown', (event) => {
