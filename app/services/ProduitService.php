@@ -141,11 +141,13 @@ class ProduitService
             }
         }
 
-        // En cas d'erreur de validation, on conserve ce que l'utilisateur vient de saisir
         if (!empty($oldInput)) {
-            $produit = array_merge($produit ?? [], $oldInput);
-            if ($id !== null) {
-                $produit['id'] = $id;
+            // On garde l'id d'origine en modification si besoin
+            $idActuel = $produit['id'] ?? $id;
+            $produit  = array_merge($produit ?? [], $oldInput);
+
+            if ($idActuel !== null) {
+                $produit['id'] = $idActuel;
             }
         }
 
