@@ -111,12 +111,19 @@ class ProduitControler
     public function enregistrer(): void
     {
         $data   = Flight::request()->data->getData();
+        $token = $data['form_token'] ?? null;
+
+        if (!$this->produitService->consumeFormToken(is_string($token) ? $token : null)) {
+            Flight::halt(400, 'Jeton de formulaire invalide ou déjà utilisé (double envoi détecté).');
+            return;
+        }
+
         $result = $this->produitService->validateForm($data);
 
         if (!empty($result['errors'])) {
             $viewData = $this->produitService->getFormData(
                 null,
-                $data,
+                $data,           // <-- conserve ce que l'utilisateur a saisi
                 $result['errors']
             );
             Flight::render('produit/form', $viewData);
@@ -137,6 +144,12 @@ class ProduitControler
         }
 
         $data = Flight::request()->data->getData();
+        $token = $data['form_token'] ?? null;
+
+        if (!$this->produitService->consumeFormToken(is_string($token) ? $token : null)) {
+            Flight::halt(400, 'Jeton de formulaire invalide ou déjà utilisé (double envoi détecté).');
+            return;
+        }
 
         try {
             $result = $this->produitService->validateForm($data);
@@ -144,7 +157,7 @@ class ProduitControler
             if (!empty($result['errors'])) {
                 $viewData = $this->produitService->getFormData(
                     $id,
-                    $data,
+                    $data,           // <-- conserve les modifications saisies même si invalides
                     $result['errors']
                 );
                 Flight::render('produit/form', $viewData);
