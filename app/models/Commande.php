@@ -2,78 +2,202 @@
 
 namespace app\models;
 
-use InvalidArgumentException;
 use PDO;
+use InvalidArgumentException;
 
 class Commande
 {
-	protected const TABLE_NAME = 'commande';
-	protected const COLUMNS = ['reference', 'id_client', 'id_gestionnaire', 'id_statut', 'remarques', 'date_commande'];
-	protected PDO $db;
+    protected const TABLE_NAME = 'commande';
 
-	public function __construct(PDO $db)
-	{
-		$this->db = $db;
-	}
+    protected const COLUMNS = [
+        'reference',
+        'id_client',
+        'id_gestionnaire',
+        'id_statut',
+        'remarques',
+        'date_commande'
+    ];
 
-	public function findAll(): array
-	{
-		$statement = $this->db->prepare('SELECT * FROM ' . self::TABLE_NAME);
-		$statement->execute();
+    protected PDO $db;
 
-		return $statement->fetchAll(PDO::FETCH_ASSOC);
-	}
+    public function __construct(PDO $db)
+    {
+        $this->db = $db;
+    }
 
-	public function findById(int $id)
-	{
-		$statement = $this->db->prepare('SELECT * FROM ' . self::TABLE_NAME . ' WHERE id = ?');
-		$statement->execute([$id]);
+    public function findAll(): array
+    {
+        $sql = 'SELECT
+                    c.*,
+                    cl.nom AS nom_client,
+                    u.username AS nom_gestionnaire,
+                    sc.libelle AS statut
+                FROM commande c
+                INNER JOIN client cl ON cl.id = c.id_client
+                LEFT JOIN gestionnaire g ON g.id = c.id_gestionnaire
+                LEFT JOIN utilisateur u ON u.id = g.id_utilisateur
+                LEFT JOIN statut_commande sc ON sc.id = c.id_statut
+                ORDER BY c.date_commande DESC';
 
-		return $statement->fetch(PDO::FETCH_ASSOC);
-	}
+        $statement = $this->db->prepare($sql);
+        $statement->execute();
 
-	public function save(array $data)
-	{
-		$data = $this->validateData($data);
-		$columns = array_keys($data);
-		$placeholders = implode(', ', array_fill(0, count($columns), '?'));
-		$sql = 'INSERT INTO ' . self::TABLE_NAME . ' (' . implode(', ', $columns) . ') VALUES (' . $placeholders . ')';
-		$statement = $this->db->prepare($sql);
-		$statement->execute(array_values($data));
+        return $statement->fetchAll(PDO::FETCH_ASSOC);
+    }
 
-		return $this->db->lastInsertId();
-	}
+    public function findById(int $id): array|false
+    {
+        $sql = 'SELECT * FROM commande WHERE id = ?';
 
-	public function update(int $id, array $data): int
-	{
-		$data = $this->validateData($data);
-		$assignments = [];
-		foreach (array_keys($data) as $column) {
-			$assignments[] = $column . ' = ?';
-		}
+        $statement = $this->db->prepare($sql);
+        $statement->execute([$id]);
 
-		$values = array_values($data);
-		$values[] = $id;
-		$sql = 'UPDATE ' . self::TABLE_NAME . ' SET ' . implode(', ', $assignments) . ' WHERE id = ?';
-		$statement = $this->db->prepare($sql);
-		$statement->execute($values);
+        return $statement->fetch(PDO::FETCH_ASSOC);
+    }
 
-		return $statement->rowCount();
-	}
+    public function findDetailsById(int $id): ?array
+    {
+        $sql = 'SELECT
+                    c.id,
+                    c.reference,
+                    c.date_commande,
+                    c.remarques,
+                    c.id_gestionnaire,
+                    cl.id AS id_client,
+                    cl.nom AS nom_client,
+                    cl.email AS email_client,
+                    u.username AS nom_gestionnaire,
+                    sc.libelle AS statut
+                FROM commande c
+                INNER JOIN client cl ON cl.id = c.id_client
+                LEFT JOIN gestionnaire g ON g.id = c.id_gestionnaire
+                LEFT JOIN utilisateur u ON u.id = g.id_utilisateur
+                LEFT JOIN statut_commande sc ON sc.id = c.id_statut
+                WHERE c.id = ?';
 
-	private function validateData(array $data): array
-	{
-		$invalidColumns = array_diff(array_keys($data), self::COLUMNS);
-		if ($invalidColumns !== []) {
-			throw new InvalidArgumentException(
-				'Unknown column(s) for ' . self::TABLE_NAME . ': ' . implode(', ', $invalidColumns)
-			);
-		}
+        $statement = $this->db->prepare($sql);
+        $statement->execute([$id]);
 
-		if ($data === []) {
-			throw new InvalidArgumentException('At least one column value is required.');
-		}
+        $commande = $statement->fetch(PDO::FETCH_ASSOC);
 
-		return $data;
-	}
+        return $commande === false ? null : $commande;
+    }
+
+    public function save(array $data): int
+    {
+        $data = $this->validateData($data);
+
+        $columns = array_keys($data);
+        $placeholders = implode(', ', array_fill(0, count($columns), '?'));
+
+        $sql = 'INSERT INTO ' . self::TABLE_NAME .
+            ' (' . implode(', ', $columns) . ') VALUES (' . $placeholders . ')';
+
+        $statement = $this->db->prepare($sql);
+        $statement->execute(array_values($data));
+
+        return (int) $this->db->lastInsertId();
+    }
+
+    public function update(int $id, array $data): int
+    {
+        $data = $this->validateData($data);
+
+        $assignments = [];
+
+        foreach (array_keys($data) as $column) {
+            $assignments[] = $column . ' = ?';
+        }
+
+        $values = array_values($data);
+        $values[] = $id;
+
+        $sql = 'UPDATE ' . self::TABLE_NAME .
+            ' SET ' . implode(', ', $assignments) .
+            ' WHERE id = ?';
+
+        $statement = $this->db->prepare($sql);
+        $statement->execute($values);
+
+        return $statement->rowCount();
+    }
+
+    public function delete(int $id): int
+    {
+        $sql = 'DELETE FROM commande WHERE id = ?';
+
+        $statement = $this->db->prepare($sql);
+        $statement->execute([$id]);
+
+        return $statement->rowCount();
+    }
+
+    private function validateData(array $data): array
+    {
+        $invalidColumns = array_diff(
+            array_keys($data),
+            self::COLUMNS
+        );
+
+        if ($invalidColumns !== []) {
+            throw new InvalidArgumentException(
+                'Colonne(s) inconnue(s) : ' . implode(', ', $invalidColumns)
+            );
+        }
+
+        if ($data === []) {
+            throw new InvalidArgumentException(
+                'Au moins une valeur est obligatoire.'
+            );
+        }
+
+        return $data;
+    }
+
+    public function findGestionnaireIdByUtilisateurId(int $idUtilisateur): ?int
+    {
+        $sql = 'SELECT id FROM gestionnaire WHERE id_utilisateur = ?';
+
+        $statement = $this->db->prepare($sql);
+        $statement->execute([$idUtilisateur]);
+
+        $id = $statement->fetchColumn();
+
+        return $id === false ? null : (int) $id;
+    }
+
+    public function findStatutIdByLibelle(string $libelle): ?int
+    {
+        $sql = 'SELECT id
+                FROM statut_commande
+                WHERE UPPER(libelle) = UPPER(?)
+                LIMIT 1';
+
+        $statement = $this->db->prepare($sql);
+        $statement->execute([$libelle]);
+
+        $id = $statement->fetchColumn();
+
+        return $id === false ? null : (int) $id;
+    }
+
+    public function existeReference(string $reference): bool
+    {
+        $sql = 'SELECT COUNT(*) FROM commande WHERE reference = ?';
+
+        $statement = $this->db->prepare($sql);
+        $statement->execute([$reference]);
+
+        return (int) $statement->fetchColumn() > 0;
+    }
+
+    public function existeClient(int $idClient): bool
+    {
+        $sql = 'SELECT COUNT(*) FROM client WHERE id = ?';
+
+        $statement = $this->db->prepare($sql);
+        $statement->execute([$idClient]);
+
+        return (int) $statement->fetchColumn() > 0;
+    }
 }
