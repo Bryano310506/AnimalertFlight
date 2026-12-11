@@ -8,11 +8,53 @@ use InvalidArgumentException;
 
 class ClientService
 {
+	private const FORM_TOKENS_KEY = 'client_form_tokens';
 	protected Client $clientModel;
 
 	public function __construct(Engine $app)
 	{
 		$this->clientModel = new Client($app->db());
+	}
+
+	public function generateFormToken(): string
+	{
+		$this->ensureSession();
+		$token = bin2hex(random_bytes(32));
+		$_SESSION[self::FORM_TOKENS_KEY] = $_SESSION[self::FORM_TOKENS_KEY] ?? [];
+		$_SESSION[self::FORM_TOKENS_KEY][$token] = time();
+
+		if (count($_SESSION[self::FORM_TOKENS_KEY]) > 10) {
+			$_SESSION[self::FORM_TOKENS_KEY] = array_slice(
+				$_SESSION[self::FORM_TOKENS_KEY],
+				-10,
+				null,
+				true
+			);
+		}
+
+		return $token;
+	}
+
+	public function consumeFormToken(?string $token): bool
+	{
+		$this->ensureSession();
+		if (!is_string($token) || $token === '') {
+			return false;
+		}
+
+		if (!isset($_SESSION[self::FORM_TOKENS_KEY][$token])) {
+			return false;
+		}
+
+		unset($_SESSION[self::FORM_TOKENS_KEY][$token]);
+		return true;
+	}
+
+	private function ensureSession(): void
+	{
+		if (session_status() !== PHP_SESSION_ACTIVE) {
+			session_start();
+		}
 	}
 
 	public function findAll(): array
@@ -83,11 +125,84 @@ class ClientService
 
 	public function save(array $data)
 	{
-		return $this->clientModel->save($data);
+		$result = $this->validateForm($data);
+		if ($result['errors'] !== []) {
+			throw new InvalidArgumentException(implode(' ', $result['errors']));
+		}
+
+		return $this->clientModel->save($result['data']);
 	}
 
 	public function update(int $id, array $data): int
 	{
-		return $this->clientModel->update($id, $data);
+		if ($this->clientModel->findById($id) === false) {
+			throw new InvalidArgumentException('Client introuvable.');
+		}
+
+		$result = $this->validateForm($data);
+		if ($result['errors'] !== []) {
+			throw new InvalidArgumentException(implode(' ', $result['errors']));
+		}
+
+		return $this->clientModel->update($id, $result['data']);
+	}
+
+	public function getFormData(?int $id = null, array $oldInput = [], array $errors = []): array
+	{
+		$client = null;
+		if ($id !== null) {
+			$client = $this->clientModel->findById($id);
+			if ($client === false) {
+				throw new InvalidArgumentException('Client introuvable.');
+			}
+		}
+
+		if ($oldInput !== []) {
+			$client = array_merge($client ?? [], array_intersect_key(
+				$oldInput,
+				array_flip(['nom', 'email', 'telephone', 'adresse'])
+			));
+			if ($id !== null) {
+				$client['id'] = $id;
+			}
+		}
+
+		return [
+			'client' => $client,
+			'errors' => $errors,
+			'isEdit' => $id !== null,
+			'form_token' => $this->generateFormToken(),
+		];
+	}
+
+	public function validateForm(array $data): array
+	{
+		$nom = trim((string) ($data['nom'] ?? ''));
+		$email = trim((string) ($data['email'] ?? ''));
+		$telephone = trim((string) ($data['telephone'] ?? ''));
+		$adresse = trim((string) ($data['adresse'] ?? ''));
+		$errors = [];
+
+		if ($nom === '') {
+			$errors['nom'] = 'Le nom du client est obligatoire.';
+		} elseif (mb_strlen($nom) > 255) {
+			$errors['nom'] = 'Le nom ne doit pas dépasser 255 caractères.';
+		}
+
+		if ($email === '') {
+			$errors['email'] = 'L’adresse email est obligatoire.';
+		} elseif (mb_strlen($email) > 255 || filter_var($email, FILTER_VALIDATE_EMAIL) === false) {
+			$errors['email'] = 'Veuillez saisir une adresse email valide.';
+		}
+
+		return [
+			'data' => [
+				'nom' => $nom,
+				'email' => $email,
+				'telephone' => $telephone === '' ? null : $telephone,
+				'adresse' => $adresse === '' ? null : $adresse,
+			],
+			'errors' => $errors,
+		];
 	}
 }

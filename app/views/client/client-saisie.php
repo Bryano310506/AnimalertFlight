@@ -1,11 +1,13 @@
 <?php
-$isEdit = !empty($client);
+$errors = $errors ?? [];
+$isEdit = $isEdit ?? !empty($client);
 
 $id        = is_array($client ?? null) ? ($client['id'] ?? '')        : ($client->id ?? '');
 $nom       = is_array($client ?? null) ? ($client['nom'] ?? '')       : ($client->nom ?? '');
 $email     = is_array($client ?? null) ? ($client['email'] ?? '')     : ($client->email ?? '');
 $telephone = is_array($client ?? null) ? ($client['telephone'] ?? '') : ($client->telephone ?? '');
 $adresse   = is_array($client ?? null) ? ($client['adresse'] ?? '')   : ($client->adresse ?? '');
+$e = static fn(?string $value): string => htmlspecialchars((string) ($value ?? ''), ENT_QUOTES, 'UTF-8');
 
 ?>
 <!DOCTYPE html>
@@ -53,6 +55,15 @@ $adresse   = is_array($client ?? null) ? ($client['adresse'] ?? '')   : ($client
             font-size: 14px;
             font-family: inherit;
         }
+        .is-invalid {
+            border-color: #dc3545 !important;
+        }
+        .invalid-feedback {
+            display: block;
+            margin-top: 5px;
+            color: #dc3545;
+            font-size: 13px;
+        }
         textarea {
             min-height: 80px;
             resize: vertical;
@@ -95,7 +106,8 @@ $adresse   = is_array($client ?? null) ? ($client['adresse'] ?? '')   : ($client
 
 
 
-        <form action="<?= htmlspecialchars($isEdit ? '/client/update/' . rawurlencode((string) $id) : '/client/create', ENT_QUOTES, 'UTF-8') ?>" method="POST">
+        <form action="<?= $e($isEdit ? '/client/update/' . rawurlencode((string) $id) : '/client/create') ?>" method="POST" novalidate>
+            <input type="hidden" name="form_token" value="<?= $e($form_token ?? '') ?>">
 
             <div class="form-group">
                 <label for="nom">Nom *</label>
@@ -103,9 +115,13 @@ $adresse   = is_array($client ?? null) ? ($client['adresse'] ?? '')   : ($client
                     type="text"
                     id="nom"
                     name="nom"
+                    class="<?= isset($errors['nom']) ? 'is-invalid' : '' ?>"
                     required
-                    value="<?= htmlspecialchars((string) $nom, ENT_QUOTES, 'UTF-8') ?>"
+                    value="<?= $e((string) $nom) ?>"
                 >
+                <?php if (isset($errors['nom'])): ?>
+                    <div class="invalid-feedback"><?= $e($errors['nom']) ?></div>
+                <?php endif; ?>
             </div>
 
             <div class="form-group">
@@ -114,9 +130,13 @@ $adresse   = is_array($client ?? null) ? ($client['adresse'] ?? '')   : ($client
                     type="email"
                     id="email"
                     name="email"
+                    class="<?= isset($errors['email']) ? 'is-invalid' : '' ?>"
                     required
-                    value="<?= htmlspecialchars((string) $email, ENT_QUOTES, 'UTF-8') ?>"
+                    value="<?= $e((string) $email) ?>"
                 >
+                <?php if (isset($errors['email'])): ?>
+                    <div class="invalid-feedback"><?= $e($errors['email']) ?></div>
+                <?php endif; ?>
             </div>
 
             <div class="form-group">
@@ -125,8 +145,12 @@ $adresse   = is_array($client ?? null) ? ($client['adresse'] ?? '')   : ($client
                     type="tel"
                     id="telephone"
                     name="telephone"
-                    value="<?= htmlspecialchars((string) $telephone, ENT_QUOTES, 'UTF-8') ?>"
+                    class="<?= isset($errors['telephone']) ? 'is-invalid' : '' ?>"
+                    value="<?= $e((string) $telephone) ?>"
                 >
+                <?php if (isset($errors['telephone'])): ?>
+                    <div class="invalid-feedback"><?= $e($errors['telephone']) ?></div>
+                <?php endif; ?>
             </div>
 
             <div class="form-group">
@@ -134,7 +158,11 @@ $adresse   = is_array($client ?? null) ? ($client['adresse'] ?? '')   : ($client
                 <textarea
                     id="adresse"
                     name="adresse"
-                ><?= htmlspecialchars((string) $adresse, ENT_QUOTES, 'UTF-8') ?></textarea>
+                    class="<?= isset($errors['adresse']) ? 'is-invalid' : '' ?>"
+                ><?= $e((string) $adresse) ?></textarea>
+                <?php if (isset($errors['adresse'])): ?>
+                    <div class="invalid-feedback"><?= $e($errors['adresse']) ?></div>
+                <?php endif; ?>
             </div>
 
             <div class="form-actions">
