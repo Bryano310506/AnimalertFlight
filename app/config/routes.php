@@ -106,9 +106,6 @@ $router->group('', function (Router $router) use ($app) {
             $controller = new ProduitControler(new ProduitService($app));
             $controller->mettreAJour($id);
         });
-    }, [new RoleMiddleware(['ADMINISTRATEUR', 'GESTIONNAIRE'])]);
-
-    $router->group('/produit', function (Router $router) use ($app) {
 
         $router->get('/', function () use ($app) {
             $controller = new ProduitControler(new ProduitService($app));
@@ -132,7 +129,7 @@ $router->group('', function (Router $router) use ($app) {
             $controller->showDetails((int) $id);
         });
 
-    }, [new RoleMiddleware(['ADMINISTRATEUR', 'GESTIONNAIRE', 'VETERINAIRE', 'VISITEUR'])]);
+    }, [new RoleMiddleware(['ADMINISTRATEUR', 'GESTIONNAIRE'])]);
 
     $router->group('/errors', function (Router $router) {
 
