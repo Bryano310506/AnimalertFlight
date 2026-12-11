@@ -7,6 +7,7 @@ use app\controllers\ClientControler;
 use app\controllers\ProduitControler;
 use app\controllers\ProprietaireControler;
 use app\controllers\UtilisateurControler;
+use app\controllers\CommandeControler;
 use app\middlewares\RoleMiddleware;
 use app\middlewares\SecurityHeadersMiddleware;
 
@@ -15,9 +16,14 @@ use app\services\ProduitService;
 use app\services\UtilisateurService;
 use app\services\TypeProduitService;
 use app\services\ProprietaireService;
+use app\services\CommandeService;
+
 
 use app\models\Utilisateur;
 use app\models\Proprietaire;
+use app\models\Commande;
+use app\models\CommandeLigne;
+use app\services\CommandeLigneService;
 
 /**
  * @var Router $router
@@ -32,6 +38,28 @@ $router->group('', function (Router $router) use ($app) {
         );
     };
 
+$CommandeController = static function () use ($app): CommandeControler {
+
+    $commandeModel = new Commande($app->db());
+    $ligneModel = new CommandeLigne($app->db());
+
+    $commandeService = new CommandeService($commandeModel);
+
+    $ligneService = new CommandeLigneService(
+        $ligneModel,
+        $commandeModel
+    );
+
+    $clientService = new ClientService($app);
+    $produitService = new ProduitService($app);
+
+    return new CommandeControler(
+        $commandeService,
+        $ligneService,
+        $clientService,
+        $produitService
+    );
+};
     $router->get('/', function () {
         Flight::redirect('/login');
     });
@@ -130,6 +158,117 @@ $router->group('', function (Router $router) use ($app) {
         });
 
     }, [new RoleMiddleware(['ADMINISTRATEUR', 'GESTIONNAIRE'])]);
+
+    $router->group('/commande', function (Router $router) use ($CommandeController) {
+        $router->get('/create', function () use ($CommandeController) {
+            $controller = $CommandeController();
+            $controller->showForm();
+        });
+
+        $router->post('/create', function () use ($CommandeController) {
+            $controller = $CommandeController();
+            $controller->save(Flight::request()->data->getData());
+        });
+
+        $router->get('/update/@id', function ($id) use ($CommandeController) {
+            $controller = $CommandeController();
+            $controller->showForm((int) $id);
+        });
+
+        $router->post('/update/@id', function ($id) use ($CommandeController) {
+            $controller = $CommandeController();
+            $controller->update(
+                (int) $id,
+                Flight::request()->data->getData()
+            );
+        });
+
+        $router->post('/@id/annuler', function ($id) use ($CommandeController) {
+            $controller = $CommandeController();
+            $controller->annuler((int) $id);
+        });
+
+        $router->post('/@id/delete', function ($id) use ($CommandeController) {
+            $controller = $CommandeController();
+            $controller->supprimer((int) $id);
+        });
+
+        $router->get('/@id/lignes', function ($id) use ($CommandeController) {
+            $controller = $CommandeController();
+            $controller->showLignes((int) $id);
+        });
+
+        $router->post('/@id/ligne/create', function ($id) use ($CommandeController) {
+            $controller = $CommandeController();
+            $controller->ajouterLigne(
+                (int) $id,
+                Flight::request()->data->getData()
+            );
+        });
+
+        $router->post('/@id/ligne/@idLigne/update', function ($id, $idLigne) use ($CommandeController) {
+            $controller = $CommandeController();
+
+            $data = Flight::request()->data->getData();
+
+            $controller->modifierLigne(
+                (int) $id,
+                (int) $idLigne,
+                (int) $data['quantite']
+            );
+        });
+
+        $router->post('/@id/ligne/@idLigne/delete', function ($id, $idLigne) use ($CommandeController) {
+            $controller = $CommandeController();
+            $controller->supprimerLigne(
+                (int) $id,
+                (int) $idLigne
+            );
+        });
+
+        $router->post('/@id/lignes/create', function ($id) use ($CommandeController) {
+
+        $controller = $CommandeController();
+
+        $controller->ajouterPlusieursLignes(
+            (int) $id,
+            Flight::request()->data->getData()
+        );
+
+    });
+
+    }, [new RoleMiddleware(['GESTIONNAIRE', 'ADMINISTRATEUR'])]);
+
+    $router->group('/commande', function (Router $router) use ($CommandeController) {
+
+        $router->get('/', function () use ($CommandeController) {
+            $controller = $CommandeController();
+            $controller->show();
+        });
+
+        $router->get('/@id', function ($id) use ($CommandeController) {
+            $controller = $CommandeController();
+            $controller->showDetails((int) $id);
+        });
+
+    }, [new RoleMiddleware([
+        'ADMINISTRATEUR',
+        'GESTIONNAIRE',
+        'VETERINAIRE',
+        'VISITEUR'
+    ])]);
+
+    $router->group('/commande', function (Router $router) use ($CommandeController) {
+
+        $router->get('/', function () use ($CommandeController) {
+            $CommandeController()->show();
+        });
+
+        $router->get('/@id', function ($id) use ($CommandeController) {
+            $CommandeController()->showDetails((int) $id);
+        });
+
+    }, [new RoleMiddleware(['ADMINISTRATEUR', 'GESTIONNAIRE', 'VETERINAIRE', 'VISITEUR'])]);
 
     $router->group('/errors', function (Router $router) {
 

@@ -157,8 +157,8 @@ CREATE TABLE statut_commande(
 CREATE TABLE commande (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     reference TEXT NOT NULL UNIQUE,
-    id_client INTEGER NOT NULL REFERENCES client(id) ON DELETE SET NULL,
-    id_gestionnaire INTEGER NOT NULL REFERENCES gestionnaire(id),
+    id_client INTEGER NOT NULL REFERENCES client(id),
+    id_gestionnaire INTEGER REFERENCES gestionnaire(id),
     id_statut INTEGER REFERENCES statut_commande(id),
     remarques TEXT,
     date_commande TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
@@ -172,3 +172,7 @@ CREATE TABLE commande_ligne (
     prix_unitaire NUMERIC(10,2) NOT NULL CHECK (prix_unitaire >= 0),
     UNIQUE (id_commande, id_produit)
 );
+
+SELECT COALESCE(SUM(quantite * prix_unitaire), 0) AS total
+FROM commande_ligne
+WHERE id_commande = 1;
