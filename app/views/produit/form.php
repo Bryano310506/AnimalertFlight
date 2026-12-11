@@ -17,7 +17,7 @@ $e = static fn(?string $value): string => htmlspecialchars((string) ($value ?? '
 
     <form
         method="POST"
-        action="<?= $isEdit ? '/produit/update/' . $e((string) $produit['id']) : '/produit/create' ?>"
+        action="<?= $isEdit ? '/produits/update/' . $e((string) $produit['id']) : '/produits/create' ?>"
         novalidate
     >
         <input

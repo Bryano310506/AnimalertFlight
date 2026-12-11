@@ -3,7 +3,7 @@ $listeProduits = $produits ?? [];
 $typesProduits = $type_produit ?? [];
 $pageCourante  = max(1, (int) ($pageCourante ?? ($_GET['page'] ?? 1)));
 $totalPages    = max(1, (int) ($totalPages ?? 1));
-$addProduitUrl = $addProduitUrl ?? '/produit/create';
+$addProduitUrl = $addProduitUrl ?? '/produits/create';
 $sortColumn    = $sortColumn ?? null;
 $sortDirection = $sortDirection ?? 'asc';
 $search        = $search ?? '';
@@ -295,8 +295,8 @@ $canWrite = in_array(
                     }
 
                     $prixFormate = number_format((float) $prixUnitaire, 2, ',', ' ');
-                    $editUrl     = '/produit/update/' . rawurlencode((string) $id);
-                    $deleteUrl   = '/produit/' . rawurlencode((string) $id) . '/supprimer';
+                    $editUrl     = '/produits/update/' . rawurlencode((string) $id);
+                    $deleteUrl   = '/produits/' . rawurlencode((string) $id) . '/supprimer';
                     ?>
                     <tr>
                         <td><a href="/produit/<?= htmlspecialchars((string) $id, ENT_QUOTES, 'UTF-8') ?>"><?= htmlspecialchars((string) $id, ENT_QUOTES, 'UTF-8') ?></a></td>
