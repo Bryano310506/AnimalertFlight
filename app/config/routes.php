@@ -85,7 +85,7 @@ $router->group('', function (Router $router) use ($app) {
 
     }, [new RoleMiddleware(['ADMINISTRATEUR', 'VETERINAIRE', 'GESTIONNAIRE', 'VISITEUR'])]);
 
-    $router->group('/produit', function (Router $router) use ($app) {
+    $router->group('/produits', function (Router $router) use ($app) {
 
         $router->get('/create', function () use ($app) {
             $controller = new ProduitControler(new ProduitService($app));
