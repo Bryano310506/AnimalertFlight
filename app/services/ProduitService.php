@@ -8,11 +8,48 @@ use InvalidArgumentException;
 
 class ProduitService
 {
+    private const FORM_TOKENS_KEY = 'produit_form_tokens';
     protected Produit $produitModel;
-
+    
     public function __construct(Engine $app)
     {
         $this->produitModel = new Produit($app->db());
+    }
+
+    public function generateFormToken(): string
+    {
+        $token = bin2hex(random_bytes(32));
+
+        $_SESSION[self::FORM_TOKENS_KEY] = $_SESSION[self::FORM_TOKENS_KEY] ?? [];
+        $_SESSION[self::FORM_TOKENS_KEY][$token] = time();
+
+        if (count($_SESSION[self::FORM_TOKENS_KEY]) > 10) {
+            $_SESSION[self::FORM_TOKENS_KEY] = array_slice(
+                $_SESSION[self::FORM_TOKENS_KEY],
+                -10,
+                null,
+                true
+            );
+        }
+
+        return $token;
+    }
+
+    public function consumeFormToken(?string $token): bool
+    {
+        if (!is_string($token) || $token === '') {
+            return false;
+        }
+
+        $tokens = $_SESSION[self::FORM_TOKENS_KEY] ?? [];
+
+        if (!isset($tokens[$token])) {
+            return false;
+        }
+
+        unset($_SESSION[self::FORM_TOKENS_KEY][$token]);
+
+        return true;
     }
 
     public function findAll(): array
@@ -155,6 +192,7 @@ class ProduitService
             'produit' => $produit,
             'types'   => $this->produitModel->findAllTypes(),
             'errors'  => $errors,
+            'form_token' => $this->generateFormToken(),
         ];
     }
 
