@@ -100,9 +100,13 @@ class ProduitService
 
     public function save(array $data)
     {
-        $data = $this->validateData($data);
+        $result = $this->validateForm($data);
 
-        return $this->produitModel->save($data);
+        if (!empty($result['errors'])) {
+            throw new InvalidArgumentException(implode(' ', $result['errors']));
+        }
+
+        return $this->produitModel->save($result['data']);
     }
 
     public function update(int $id, array $data): int
@@ -111,9 +115,13 @@ class ProduitService
             throw new InvalidArgumentException('Produit introuvable.');
         }
 
-        $data = $this->validateData($data);
+        $result = $this->validateForm($data);
 
-        return $this->produitModel->update($id, $data);
+        if (!empty($result['errors'])) {
+            throw new InvalidArgumentException(implode(' ', $result['errors']));
+        }
+
+        return $this->produitModel->update($id, $result['data']);
     }
 
     public function findAllTypes(): array
@@ -121,7 +129,7 @@ class ProduitService
         return $this->produitModel->findAllTypes();
     }
 
-    public function getFormData(?int $id = null): array
+    public function getFormData(?int $id = null, array $oldInput = [], array $errors = []): array
     {
         $produit = null;
 
@@ -133,50 +141,73 @@ class ProduitService
             }
         }
 
+        // En cas d'erreur de validation, on conserve ce que l'utilisateur vient de saisir
+        if (!empty($oldInput)) {
+            $produit = array_merge($produit ?? [], $oldInput);
+            if ($id !== null) {
+                $produit['id'] = $id;
+            }
+        }
+
         return [
             'produit' => $produit,
             'types'   => $this->produitModel->findAllTypes(),
+            'errors'  => $errors,
         ];
     }
 
-    private function validateData(array $data): array
+    public function validateForm(array $data): array
     {
-        $nom         = trim($data['nom'] ?? '');
-        $code        = trim($data['code'] ?? '');
-        $description = trim($data['description'] ?? '');
+        $nom         = trim((string) ($data['nom'] ?? ''));
+        $code        = trim((string) ($data['code'] ?? ''));
+        $description = trim((string) ($data['description'] ?? ''));
 
-        $idType = filter_var(
-            $data['id_type_produit'] ?? null,
-            FILTER_VALIDATE_INT
-        );
+        $idTypeRaw = $data['id_type_produit'] ?? null;
+        $idType    = ($idTypeRaw === '' || $idTypeRaw === null)
+            ? false
+            : filter_var($idTypeRaw, FILTER_VALIDATE_INT);
 
-        $prix = $data['prix_unitaire'] ?? null;
+        $prixRaw = $data['prix_unitaire'] ?? null;
+        $errors  = [];
 
         if ($nom === '') {
-            throw new InvalidArgumentException('Le nom du produit est obligatoire.');
+            $errors['nom'] = 'Le nom du produit est obligatoire.';
+        } elseif (mb_strlen($nom) > 255) {
+            $errors['nom'] = 'Le nom ne doit pas dépasser 255 caractères.';
+        }
+
+        if ($code !== '' && mb_strlen($code) > 50) {
+            $errors['code'] = 'Le code ne doit pas dépasser 50 caractères.';
         }
 
         if ($idType === false || $idType === null || $idType <= 0) {
-            throw new InvalidArgumentException('Veuillez sélectionner un type de produit valide.');
+            $errors['id_type_produit'] = 'Veuillez sélectionner un type de produit valide.';
+        } else {
+            $types    = $this->produitModel->findAllTypes();
+            $idsTypes = array_column($types, 'id');
+
+            if (!in_array($idType, $idsTypes, false)) {
+                $errors['id_type_produit'] = 'Le type de produit sélectionné n’existe pas.';
+            }
         }
 
-        if ($prix === null || $prix === '' || !is_numeric($prix) || !is_finite((float) $prix) || (float) $prix < 0) {
-            throw new InvalidArgumentException('Le prix doit être un nombre positif ou nul.');
+        if ($prixRaw === null || $prixRaw === '' || !is_numeric($prixRaw) || !is_finite((float) $prixRaw)) {
+            $errors['prix_unitaire'] = 'Le prix unitaire doit être un nombre valide.';
+        } elseif ((float) $prixRaw < 0) {
+            $errors['prix_unitaire'] = 'Le prix unitaire ne peut pas être négatif.';
         }
 
-        $types    = $this->produitModel->findAllTypes();
-        $idsTypes = array_column($types, 'id');
-
-        if (!in_array($idType, $idsTypes, false)) {
-            throw new InvalidArgumentException('Le type de produit sélectionné n’existe pas.');
-        }
-
-        return [
+        $cleanData = [
             'code'            => $code === '' ? null : $code,
             'nom'             => $nom,
-            'id_type_produit' => $idType,
+            'id_type_produit' => ($idType !== false && $idType !== null) ? $idType : null,
             'description'     => $description === '' ? null : $description,
-            'prix_unitaire'   => (float) $prix,
+            'prix_unitaire'   => (is_numeric($prixRaw) && is_finite((float) $prixRaw)) ? (float) $prixRaw : null,
+        ];
+
+        return [
+            'data'   => $cleanData,
+            'errors' => $errors,
         ];
     }
 }
