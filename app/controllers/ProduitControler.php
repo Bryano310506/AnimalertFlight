@@ -110,15 +110,21 @@ class ProduitControler
 
     public function enregistrer(): void
     {
-        $data = Flight::request()->data->getData();
+        $data   = Flight::request()->data->getData();
+        $result = $this->produitService->validateForm($data);
 
-        try {
-            $this->produitService->save($data);
-
-            Flight::redirect('/produits');
-        } catch (InvalidArgumentException $e) {
-            Flight::halt(400, $e->getMessage());
+        if (!empty($result['errors'])) {
+            $viewData = $this->produitService->getFormData(
+                null,
+                $data,
+                $result['errors']
+            );
+            Flight::render('produit/form', $viewData);
+            return;
         }
+
+        $this->produitService->save($data);
+        Flight::redirect('/produits');
     }
 
     public function mettreAJour(string $id): void
@@ -133,11 +139,22 @@ class ProduitControler
         $data = Flight::request()->data->getData();
 
         try {
-            $this->produitService->update($id, $data);
+            $result = $this->produitService->validateForm($data);
 
+            if (!empty($result['errors'])) {
+                $viewData = $this->produitService->getFormData(
+                    $id,
+                    $data,
+                    $result['errors']
+                );
+                Flight::render('produit/form', $viewData);
+                return;
+            }
+
+            $this->produitService->update($id, $data);
             Flight::redirect('/produits');
         } catch (InvalidArgumentException $e) {
-            Flight::halt(400, $e->getMessage());
+            Flight::halt(404, $e->getMessage());
         }
     }
 
