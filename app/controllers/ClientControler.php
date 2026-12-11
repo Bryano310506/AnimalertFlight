@@ -71,16 +71,13 @@ class ClientControler
 
 	public function showForm(?int $id = null)
 	{
-		$clientData = null;
-		if ($id !== null) {
-			$clientData = $this->clientService->findById($id);
+		try {
+			$data = $this->clientService->getFormData($id);
+		} catch (InvalidArgumentException $e) {
+			Flight::halt(404, $e->getMessage());
+			return;
 		}
-
-		$data = [
-			'client' => $clientData,
-			'isEdit' => $id !== null,
-			'csp_nonce' => Flight::app()->get('csp_nonce'),
-		];
+		$data['csp_nonce'] = Flight::app()->get('csp_nonce');
 
 		Flight::render('client/client-saisie', $data);
 	}
@@ -92,6 +89,20 @@ class ClientControler
 
 	public function save(array $data)
 	{
+		$token = $data['form_token'] ?? null;
+		if (!$this->clientService->consumeFormToken(is_string($token) ? $token : null)) {
+			Flight::halt(400, 'Jeton de formulaire invalide ou déjà utilisé (double envoi détecté).');
+			return;
+		}
+
+		$result = $this->clientService->validateForm($data);
+		if ($result['errors'] !== []) {
+			$viewData = $this->clientService->getFormData(null, $data, $result['errors']);
+			$viewData['csp_nonce'] = Flight::app()->get('csp_nonce');
+			Flight::render('client/client-saisie', $viewData);
+			return;
+		}
+
 		$this->clientService->save($data);
 
 		Flight::redirect('/client');
@@ -99,7 +110,26 @@ class ClientControler
 
 	public function update(int $id, array $data)
 	{
-		$this->clientService->update($id, $data);
+		$token = $data['form_token'] ?? null;
+		if (!$this->clientService->consumeFormToken(is_string($token) ? $token : null)) {
+			Flight::halt(400, 'Jeton de formulaire invalide ou déjà utilisé (double envoi détecté).');
+			return;
+		}
+
+		try {
+			$result = $this->clientService->validateForm($data);
+			if ($result['errors'] !== []) {
+				$viewData = $this->clientService->getFormData($id, $data, $result['errors']);
+				$viewData['csp_nonce'] = Flight::app()->get('csp_nonce');
+				Flight::render('client/client-saisie', $viewData);
+				return;
+			}
+
+			$this->clientService->update($id, $data);
+		} catch (InvalidArgumentException $e) {
+			Flight::halt(404, $e->getMessage());
+			return;
+		}
 
 		Flight::redirect('/client');
 	}
