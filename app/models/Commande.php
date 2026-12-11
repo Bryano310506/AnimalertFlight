@@ -200,4 +200,89 @@ class Commande
 
         return (int) $statement->fetchColumn() > 0;
     }
+
+    private const EST_ANNULEE = "UPPER(COALESCE(sc.libelle, '')) = 'ANNULEE'";
+
+    public function countByPeriode(string $debut, string $fin): int
+    {
+        $sql = 'SELECT COUNT(*)
+                FROM commande c
+                WHERE date(c.date_commande) BETWEEN ? AND ?';
+ 
+        $statement = $this->db->prepare($sql);
+        $statement->execute([$debut, $fin]);
+ 
+        return (int) $statement->fetchColumn();
+    }
+ 
+    public function countByStatutLibelle(string $libelle): int
+    {
+        $sql = 'SELECT COUNT(*)
+                FROM commande c
+                INNER JOIN statut_commande sc ON sc.id = c.id_statut
+                WHERE UPPER(sc.libelle) = UPPER(?)';
+ 
+        $statement = $this->db->prepare($sql);
+        $statement->execute([$libelle]);
+ 
+        return (int) $statement->fetchColumn();
+    }
+ 
+    public function chiffreAffairesPeriode(string $debut, string $fin): float
+    {
+        $sql = 'SELECT COALESCE(SUM(l.quantite * l.prix_unitaire), 0)
+                FROM commande c
+                INNER JOIN commande_ligne l ON l.id_commande = c.id
+                LEFT JOIN statut_commande sc ON sc.id = c.id_statut
+                WHERE date(c.date_commande) BETWEEN ? AND ?
+                  AND NOT ' . self::EST_ANNULEE;
+ 
+        $statement = $this->db->prepare($sql);
+        $statement->execute([$debut, $fin]);
+ 
+        return (float) $statement->fetchColumn();
+    }
+ 
+    public function evolutionParCreneau(string $debut, string $fin, string $granularite): array
+    {
+        $format = $granularite === 'mois' ? '%Y-%m' : '%Y-%m-%d';
+ 
+        $sql = "SELECT
+                    strftime('$format', c.date_commande) AS creneau,
+                    COUNT(DISTINCT c.id) AS nb_commandes,
+                    COALESCE(SUM(
+                        CASE WHEN " . self::EST_ANNULEE . "
+                             THEN 0
+                             ELSE l.quantite * l.prix_unitaire
+                        END
+                    ), 0) AS chiffre_affaires
+                FROM commande c
+                LEFT JOIN commande_ligne l ON l.id_commande = c.id
+                LEFT JOIN statut_commande sc ON sc.id = c.id_statut
+                WHERE date(c.date_commande) BETWEEN ? AND ?
+                GROUP BY creneau
+                ORDER BY creneau ASC";
+ 
+        $statement = $this->db->prepare($sql);
+        $statement->execute([$debut, $fin]);
+ 
+        return $statement->fetchAll(PDO::FETCH_ASSOC);
+    }
+ 
+    public function repartitionParStatut(string $debut, string $fin): array
+    {
+        $sql = "SELECT
+                    COALESCE(sc.libelle, 'SANS_STATUT') AS statut,
+                    COUNT(*) AS total
+                FROM commande c
+                LEFT JOIN statut_commande sc ON sc.id = c.id_statut
+                WHERE date(c.date_commande) BETWEEN ? AND ?
+                GROUP BY statut
+                ORDER BY total DESC";
+ 
+        $statement = $this->db->prepare($sql);
+        $statement->execute([$debut, $fin]);
+ 
+        return $statement->fetchAll(PDO::FETCH_ASSOC);
+    }
 }
