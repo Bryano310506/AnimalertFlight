@@ -20,6 +20,11 @@ $e = static fn(?string $value): string => htmlspecialchars((string) ($value ?? '
         action="<?= $isEdit ? '/produit/update/' . $e((string) $produit['id']) : '/produit/create' ?>"
         novalidate
     >
+        <input
+            type="hidden"
+            name="form_token"
+            value="<?= $e($form_token ?? '') ?>"
+        >
 
         <div class="mb-3">
             <label for="code" class="form-label">Code du produit</label>
@@ -114,14 +119,13 @@ $e = static fn(?string $value): string => htmlspecialchars((string) ($value ?? '
             </label>
 
             <input
-                type="number"
+                type="text"
+                inputmode="decimal"
                 class="form-control <?= isset($errors['prix_unitaire']) ? 'is-invalid' : '' ?>"
                 id="prix_unitaire"
                 name="prix_unitaire"
                 value="<?= $e(isset($produit['prix_unitaire']) && $produit['prix_unitaire'] !== null ? (string) $produit['prix_unitaire'] : '') ?>"
-                min="0"
-                step="0.01"
-                required
+                placeholder="Exemple : 19.99"
             >
 
             <?php if (isset($errors['prix_unitaire'])): ?>
@@ -137,7 +141,7 @@ $e = static fn(?string $value): string => htmlspecialchars((string) ($value ?? '
                 <?= $isEdit ? 'Enregistrer les modifications' : 'Ajouter le produit' ?>
             </button>
 
-            <a href="/produit" class="btn btn-secondary">
+            <a href="/produits" class="btn btn-secondary">
                 Annuler
             </a>
 
