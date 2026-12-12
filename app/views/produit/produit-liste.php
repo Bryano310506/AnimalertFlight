@@ -299,7 +299,7 @@ $canWrite = in_array(
                     $deleteUrl   = '/produits/' . rawurlencode((string) $id) . '/supprimer';
                     ?>
                     <tr>
-                        <td><a href="/produit/<?= htmlspecialchars((string) $id, ENT_QUOTES, 'UTF-8') ?>"><?= htmlspecialchars((string) $id, ENT_QUOTES, 'UTF-8') ?></a></td>
+                        <td><a href="/produits/<?= htmlspecialchars((string) $id, ENT_QUOTES, 'UTF-8') ?>"><?= htmlspecialchars((string) $id, ENT_QUOTES, 'UTF-8') ?></a></td>
                         <td><?= htmlspecialchars((string) $nom, ENT_QUOTES, 'UTF-8') ?></td>
                         <td><?= htmlspecialchars($typeLibelle, ENT_QUOTES, 'UTF-8') ?></td>
                         <td><?= htmlspecialchars($prixFormate, ENT_QUOTES, 'UTF-8') ?></td>
@@ -421,7 +421,7 @@ $canWrite = in_array(
                 const page = search !== (currentUrl.searchParams.get('q') || '')
                     ? '1'
                     : (currentUrl.searchParams.get('page') || '1');
-                const url = new URL('/produit/', window.location.origin);
+                const url = new URL('/produits/', window.location.origin);
                 url.searchParams.set('sort', column);
                 url.searchParams.set('order', order);
                 url.searchParams.set('page', page);
@@ -437,7 +437,7 @@ $canWrite = in_array(
             searchInput.addEventListener('input', () => {
                 window.clearTimeout(searchTimer);
                 searchTimer = window.setTimeout(() => {
-                    const url = new URL('/produit/', window.location.origin);
+                    const url = new URL('/produits/', window.location.origin);
                     const search = searchInput.value.trim();
                     if (search) {
                         url.searchParams.set('q', search);
@@ -455,7 +455,7 @@ $canWrite = in_array(
             });
 
             categorySelect.addEventListener('change', () => {
-                const url = new URL('/produit/', window.location.origin);
+                const url = new URL('/produits/', window.location.origin);
                 const search = searchInput.value.trim();
                 if (search) {
                     url.searchParams.set('q', search);

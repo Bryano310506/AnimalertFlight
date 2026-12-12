@@ -137,7 +137,7 @@ $prixFormate = number_format((float) $prixUnitaire, 2, ',', ' ');
     <div class="page-header">
         <h1>Détails du produit</h1>
         <div class="header-actions">
-            <a class="btn-back" href="<?= htmlspecialchars('/produit', ENT_QUOTES, 'UTF-8') ?>">&larr; Retour</a>
+            <a class="btn-back" href="<?= htmlspecialchars('/produits', ENT_QUOTES, 'UTF-8') ?>">&larr; Retour</a>
         </div>
     </div>
 
