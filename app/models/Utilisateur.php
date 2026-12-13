@@ -137,4 +137,66 @@ class Utilisateur
 
 		return $data;
 	}
+
+	public function findProfileById(int $id): ?array
+	{
+		$sql = 'SELECT
+					u.id,
+					u.username,
+					u.email,
+					u.date_creation,
+					r.libelle AS role
+				FROM utilisateur u
+				INNER JOIN roles r ON r.id = u.id_role
+				WHERE u.id = ?
+				AND u.deleted_at IS NULL';
+
+		$statement = $this->db->prepare($sql);
+		$statement->execute([$id]);
+
+		$user = $statement->fetch(PDO::FETCH_ASSOC);
+
+		return $user === false ? null : $user;
+	}
+
+	public function updateProfile(int $id, string $username, string $email): int
+	{
+		$sql = 'UPDATE utilisateur
+				SET username = ?, email = ?
+				WHERE id = ?
+				AND deleted_at IS NULL';
+
+		$statement = $this->db->prepare($sql);
+		$statement->execute([$username, $email, $id]);
+
+		return $statement->rowCount();
+	}
+
+	public function findPasswordById(int $id): ?string
+	{
+		$sql = 'SELECT password
+				FROM utilisateur
+				WHERE id = ?
+				AND deleted_at IS NULL';
+
+		$statement = $this->db->prepare($sql);
+		$statement->execute([$id]);
+
+		$password = $statement->fetchColumn();
+
+		return $password === false ? null : $password;
+	}
+
+	public function updatePassword(int $id, string $nouveauMotDePasseHache): int
+	{
+		$sql = 'UPDATE utilisateur
+				SET password = ?
+				WHERE id = ?
+				AND deleted_at IS NULL';
+
+		$statement = $this->db->prepare($sql);
+		$statement->execute([$nouveauMotDePasseHache, $id]);
+
+		return $statement->rowCount();
+	}
 }

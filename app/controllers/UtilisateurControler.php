@@ -125,4 +125,178 @@ class UtilisateurControler
 	{
 		return $this->utilisateurService->update($id, $data);
 	}
+
+	public function showProfile(): void
+	{
+		if (session_status() === PHP_SESSION_NONE) {
+			session_start();
+		}
+
+		if (!isset($_SESSION['auth_user']['id'])) {
+			\Flight::redirect('/login');
+			return;
+		}
+
+		$id = (int) $_SESSION['auth_user']['id'];
+
+		$user = $this->utilisateurService->findProfileById($id);
+
+		if ($user === null) {
+			\Flight::redirect('/login');
+			return;
+		}
+
+		\Flight::render('auth/profil', [
+			'user' => $user
+		]);
+	}
+
+	public function updateProfile(array $data): void
+	{
+		if (session_status() === PHP_SESSION_NONE) {
+			session_start();
+		}
+
+		if (!isset($_SESSION['auth_user']['id'])) {
+			\Flight::redirect('/login');
+			return;
+		}
+
+		$id = (int) $_SESSION['auth_user']['id'];
+
+		$username = isset($data['username']) && is_string($data['username'])
+			? trim($data['username'])
+			: '';
+
+		$email = isset($data['email']) && is_string($data['email'])
+			? trim($data['email'])
+			: '';
+
+		try {
+			$this->utilisateurService->updateProfile($id, $username, $email);
+
+			// Actualiser les informations dans la session
+			$_SESSION['auth_user']['username'] = $username;
+			$_SESSION['auth_user']['email'] = $email;
+
+			\Flight::redirect('/profil?updated=1');
+		} catch (\InvalidArgumentException $e) {
+			$user = $this->utilisateurService->findProfileById($id);
+
+			\Flight::render('auth/profil', [
+				'user' => $user,
+				'error' => $e->getMessage()
+			]);
+		} catch (\PDOException $e) {
+			$user = $this->utilisateurService->findProfileById($id);
+
+			\Flight::render('auth/profil', [
+				'user' => $user,
+				'error' => 'Ce nom d’utilisateur ou cette adresse e-mail est déjà utilisé.'
+			]);
+		}
+	}
+
+	public function showEditProfile(): void
+	{
+		if (session_status() === PHP_SESSION_NONE) {
+			session_start();
+		}
+
+		if (!isset($_SESSION['auth_user']['id'])) {
+			\Flight::redirect('/login');
+			return;
+		}
+
+		$id = (int) $_SESSION['auth_user']['id'];
+
+		$user = $this->utilisateurService->findProfileById($id);
+
+		if ($user === null) {
+			\Flight::redirect('/login');
+			return;
+		}
+
+		\Flight::render('auth/profil-modifier', [
+			'user' => $user
+		]);
+	}
+
+	public function changePassword(array $data): void
+	{
+		if (session_status() === PHP_SESSION_NONE) {
+			session_start();
+		}
+
+		if (!isset($_SESSION['auth_user']['id'])) {
+			\Flight::redirect('/login');
+			return;
+		}
+
+		$id = (int) $_SESSION['auth_user']['id'];
+
+		$ancienMotDePasse = isset($data['ancien_mot_de_passe'])
+			&& is_string($data['ancien_mot_de_passe'])
+			? $data['ancien_mot_de_passe']
+			: '';
+
+		$nouveauMotDePasse = isset($data['nouveau_mot_de_passe'])
+			&& is_string($data['nouveau_mot_de_passe'])
+			? $data['nouveau_mot_de_passe']
+			: '';
+
+		$confirmation = isset($data['confirmation'])
+			&& is_string($data['confirmation'])
+			? $data['confirmation']
+			: '';
+
+		try {
+			if ($nouveauMotDePasse !== $confirmation) {
+				throw new \InvalidArgumentException(
+					'La confirmation du nouveau mot de passe ne correspond pas.'
+				);
+			}
+
+			$this->utilisateurService->changePassword(
+				$id,
+				$ancienMotDePasse,
+				$nouveauMotDePasse
+			);
+
+			\Flight::redirect('/profil?password_updated=1');
+
+		} catch (\InvalidArgumentException $e) {
+			$user = $this->utilisateurService->findProfileById($id);
+
+			\Flight::render('auth/profil-mot-de-passe', [
+				'user' => $user,
+				'error' => $e->getMessage()
+			]);
+		}
+	}
+
+	public function showChangePassword(): void
+	{
+		if (session_status() === PHP_SESSION_NONE) {
+			session_start();
+		}
+
+		if (!isset($_SESSION['auth_user']['id'])) {
+			\Flight::redirect('/login');
+			return;
+		}
+
+		$id = (int) $_SESSION['auth_user']['id'];
+
+		$user = $this->utilisateurService->findProfileById($id);
+
+		if ($user === null) {
+			\Flight::redirect('/login');
+			return;
+		}
+
+		\Flight::render('auth/profil-mot-de-passe', [
+			'user' => $user
+		]);
+	}
 }

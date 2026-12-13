@@ -333,4 +333,32 @@ $CommandeController = static function () use ($app): CommandeControler {
         $Usercontroller()->register($_POST);
     });
 
+    $router->group('/profil', function (Router $router) use ($Usercontroller) {
+
+    $router->get('/', static function () use ($Usercontroller): void {
+        $Usercontroller()->showProfile();
+    });
+
+    $router->post('/modifier', static function () use ($Usercontroller): void {
+        $Usercontroller()->updateProfile($_POST);
+    });
+
+    $router->get('/modifier', static function () use ($Usercontroller): void {
+        $Usercontroller()->showEditProfile();
+    });
+
+    $router->get('/mot-de-passe', static function () use ($Usercontroller): void {
+    $Usercontroller()->showChangePassword();
+    });
+
+    $router->post('/mot-de-passe', static function () use ($Usercontroller): void {
+        $Usercontroller()->changePassword($_POST);
+    });
+
+    }, [new RoleMiddleware([
+        'ADMINISTRATEUR',
+        'GESTIONNAIRE',
+        'VETERINAIRE',
+        'VISITEUR'
+    ])]);
 }, [SecurityHeadersMiddleware::class]);
