@@ -99,6 +99,24 @@ class Commande
         return (int) $this->db->lastInsertId();
     }
 
+    public function transaction(callable $callback)
+    {
+        $this->db->beginTransaction();
+
+        try {
+            $result = $callback();
+            $this->db->commit();
+
+            return $result;
+        } catch (\Throwable $exception) {
+            if ($this->db->inTransaction()) {
+                $this->db->rollBack();
+            }
+
+            throw $exception;
+        }
+    }
+
     public function update(int $id, array $data): int
     {
         $data = $this->validateData($data);
@@ -197,6 +215,16 @@ class Commande
 
         $statement = $this->db->prepare($sql);
         $statement->execute([$idClient]);
+
+        return (int) $statement->fetchColumn() > 0;
+    }
+
+    public function existeGestionnaire(int $idGestionnaire): bool
+    {
+        $sql = 'SELECT COUNT(*) FROM gestionnaire WHERE id = ?';
+
+        $statement = $this->db->prepare($sql);
+        $statement->execute([$idGestionnaire]);
 
         return (int) $statement->fetchColumn() > 0;
     }
