@@ -3,83 +3,180 @@
 $commandes = $commandes ?? [];
 
 ?>
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Liste des commandes</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 24px;
+            background-color: #f8f9fa;
+            color: #212529;
+        }
+        .page-header {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 16px;
+            margin-bottom: 16px;
+        }
+        .page-header h1,
+        .page-header h2 {
+            margin: 0;
+        }
+        .btn-add {
+            display: inline-block;
+            padding: 9px 16px;
+            background-color: #0d6efd;
+            color: #ffffff;
+            text-decoration: none;
+            border-radius: 4px;
+            font-size: 14px;
+            font-weight: bold;
+            white-space: nowrap;
+        }
+        .btn-add:hover {
+            background-color: #0b5ed7;
+        }
+        .btn-edit {
+            display: inline-block;
+            padding: 6px 12px;
+            background-color: #0d6efd;
+            color: #ffffff;
+            text-decoration: none;
+            border-radius: 4px;
+            font-size: 13px;
+            font-weight: bold;
+            white-space: nowrap;
+        }
+        .btn-edit:hover {
+            background-color: #0b5ed7;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: #ffffff;
+        }
+        th, td {
+            padding: 10px 12px;
+            border: 1px solid #dee2e6;
+            text-align: left;
+        }
+        th {
+            background-color: #e9ecef;
+        }
+        tr:nth-child(even) {
+            background-color: #f8f9fa;
+        }
+        .badge {
+            display: inline-block;
+            padding: 4px 8px;
+            border-radius: 4px;
+            background-color: #6c757d;
+            color: #ffffff;
+            font-size: 12px;
+            font-weight: bold;
+        }
+        .empty {
+            padding: 16px;
+            background: #ffffff;
+            border: 1px solid #dee2e6;
+        }
+    </style>
+</head>
+<body>
+    <div class="page-header">
+        <h1>Liste des commandes</h1>
 
-<div class="container mt-4">
-
-    <div class="d-flex justify-content-between align-items-center mb-4">
-        <h2>Liste des commandes</h2>
-
-        <a href="/commande/create" class="btn btn-primary">
+        <a href="/commande/create" class="btn-add">
             Nouvelle commande
         </a>
     </div>
 
     <?php if (empty($commandes)): ?>
 
-        <div class="alert alert-info">
+        <p class="empty">
             Aucune commande enregistrée pour le moment.
-        </div>
+        </p>
 
     <?php else: ?>
 
-        <div class="table-responsive">
-            <table class="table table-bordered table-striped align-middle">
+        <table>
+            <thead>
+                <tr>
+                    <th>Référence</th>
+                    <th>Client</th>
+                    <th>Gestionnaire</th>
+                    <th>Statut</th>
+                    <th>Date</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
 
-                <thead class="table-dark">
+            <tbody>
+
+                <?php foreach ($commandes as $commande): ?>
+
                     <tr>
-                        <th>Référence</th>
-                        <th>Client</th>
-                        <th>Gestionnaire</th>
-                        <th>Statut</th>
-                        <th>Date</th>
-                        <th>Actions</th>
+                        <td>
+                            <?= htmlspecialchars((string) ($commande['reference'] ?? ''), ENT_QUOTES, 'UTF-8') ?>
+                        </td>
+
+                        <td>
+                            <?= htmlspecialchars((string) ($commande['nom_client'] ?? 'Non renseigné'), ENT_QUOTES, 'UTF-8') ?>
+                        </td>
+
+                        <td>
+                            <?= htmlspecialchars((string) ($commande['nom_gestionnaire'] ?? 'Non renseigné'), ENT_QUOTES, 'UTF-8') ?>
+                        </td>
+
+                        <td>
+                            <span class="badge">
+                                <?= htmlspecialchars((string) ($commande['statut'] ?? 'Non défini'), ENT_QUOTES, 'UTF-8') ?>
+                            </span>
+                        </td>
+
+                        <td>
+                            <?= htmlspecialchars((string) ($commande['date_commande'] ?? ''), ENT_QUOTES, 'UTF-8') ?>
+                        </td>
+
+                        <td>
+                            <a
+                                href="/commande/<?= (int) $commande['id'] ?>"
+                                class="btn-edit"
+                            >
+                                Détails
+                            </a>
+
+                                <?php if (
+                                    isset($_SESSION['auth_user']['role']) &&
+                                    $_SESSION['auth_user']['role'] === 'GESTIONNAIRE'
+                                ): ?>
+
+                                    <form
+                                        method="POST"
+                                        action="/commande/<?= (int) $commande['id'] ?>/delete"
+                                        style="display: inline;"
+                                        onsubmit="return confirm('Voulez-vous vraiment supprimer cette commande ?');"
+                                    >
+                                        <button type="submit" class="btn btn-danger btn-sm">
+                                            Supprimer
+                                        </button>
+                                    </form>
+
+                                <?php endif; ?>
+                        </td>
                     </tr>
-                </thead>
 
-                <tbody>
+                <?php endforeach; ?>
 
-                    <?php foreach ($commandes as $commande): ?>
-
-                        <tr>
-                            <td>
-                                <?= htmlspecialchars($commande['reference']) ?>
-                            </td>
-
-                            <td>
-                                <?= htmlspecialchars($commande['nom_client'] ?? 'Non renseigné') ?>
-                            </td>
-
-                            <td>
-                                <?= htmlspecialchars($commande['nom_gestionnaire'] ?? 'Non renseigné') ?>
-                            </td>
-
-                            <td>
-                                <span class="badge bg-secondary">
-                                    <?= htmlspecialchars($commande['statut'] ?? 'Non défini') ?>
-                                </span>
-                            </td>
-
-                            <td>
-                                <?= htmlspecialchars($commande['date_commande']) ?>
-                            </td>
-
-                            <td>
-                                <a
-                                    href="/commande/<?= (int) $commande['id'] ?>"
-                                    class="btn btn-sm btn-info"
-                                >
-                                    Détails
-                                </a>
-                            </td>
-                        </tr>
-
-                    <?php endforeach; ?>
-
-                </tbody>
-
-            </table>
-        </div>
+            </tbody>
+        </table>
 
     <?php endif; ?>
-
-</div>
+</body>
+</html>
