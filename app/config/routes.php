@@ -166,6 +166,11 @@ $CommandeController = static function () use ($app): CommandeControler {
             $controller->showDetails((int) $id);
         });
 
+        $router->post('/delete/@id', function ($id) use ($app) {
+            $controller = new ProduitControler(new ProduitService($app));
+            $controller->supprimer($id);
+        });
+
     }, [new RoleMiddleware(['ADMINISTRATEUR', 'GESTIONNAIRE'])]);
 
     $router->group('/commande', function (Router $router) use ($CommandeController) {
