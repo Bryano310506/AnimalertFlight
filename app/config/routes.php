@@ -333,4 +333,7 @@ $CommandeController = static function () use ($app): CommandeControler {
         $Usercontroller()->register($_POST);
     });
 
+    $router->get('/profil', static function () use ($Usercontroller): void {
+        $Usercontroller()->showProfile();
+    });
 }, [SecurityHeadersMiddleware::class]);
