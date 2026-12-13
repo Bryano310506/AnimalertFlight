@@ -17,6 +17,7 @@ use app\services\UtilisateurService;
 use app\services\TypeProduitService;
 use app\services\ProprietaireService;
 use app\services\CommandeService;
+use app\services\GestionnaireService;
 
 
 use app\models\Utilisateur;
@@ -43,7 +44,7 @@ $CommandeController = static function () use ($app): CommandeControler {
     $commandeModel = new Commande($app->db());
     $ligneModel = new CommandeLigne($app->db());
 
-    $commandeService = new CommandeService($commandeModel);
+    $commandeService = new CommandeService($commandeModel, $ligneModel);
 
     $ligneService = new CommandeLigneService(
         $ligneModel,
@@ -57,6 +58,7 @@ $CommandeController = static function () use ($app): CommandeControler {
         $commandeService,
         $ligneService,
         $clientService,
+        new GestionnaireService(new \app\models\Gestionnaire($app->db())),
         $produitService
     );
 };
@@ -171,6 +173,28 @@ $CommandeController = static function () use ($app): CommandeControler {
         $router->post('/create', function () use ($CommandeController) {
             $controller = $CommandeController();
             $controller->save(Flight::request()->data->getData());
+        });
+
+        $router->get('/nouvelle/lignes', function () use ($CommandeController) {
+            $CommandeController()->showBrouillonLignes();
+        });
+
+        $router->post('/nouvelle/lignes/ajouter', function () use ($CommandeController) {
+            $CommandeController()->ajouterLignesBrouillon(
+                Flight::request()->data->getData()
+            );
+        });
+
+        $router->post('/nouvelle/lignes/@idProduit/delete', function ($idProduit) use ($CommandeController) {
+            $CommandeController()->supprimerLigneBrouillon((int) $idProduit);
+        });
+
+        $router->post('/nouvelle/valider', function () use ($CommandeController) {
+            $CommandeController()->finaliserBrouillon();
+        });
+
+        $router->post('/nouvelle/annuler', function () use ($CommandeController) {
+            $CommandeController()->annulerBrouillon();
         });
 
         $router->get('/update/@id', function ($id) use ($CommandeController) {
