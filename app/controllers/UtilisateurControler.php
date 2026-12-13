@@ -150,4 +150,75 @@ class UtilisateurControler
 			'user' => $user
 		]);
 	}
+
+	public function updateProfile(array $data): void
+	{
+		if (session_status() === PHP_SESSION_NONE) {
+			session_start();
+		}
+
+		if (!isset($_SESSION['auth_user']['id'])) {
+			\Flight::redirect('/login');
+			return;
+		}
+
+		$id = (int) $_SESSION['auth_user']['id'];
+
+		$username = isset($data['username']) && is_string($data['username'])
+			? trim($data['username'])
+			: '';
+
+		$email = isset($data['email']) && is_string($data['email'])
+			? trim($data['email'])
+			: '';
+
+		try {
+			$this->utilisateurService->updateProfile($id, $username, $email);
+
+			// Actualiser les informations dans la session
+			$_SESSION['auth_user']['username'] = $username;
+			$_SESSION['auth_user']['email'] = $email;
+
+			\Flight::redirect('/profil?updated=1');
+		} catch (\InvalidArgumentException $e) {
+			$user = $this->utilisateurService->findProfileById($id);
+
+			\Flight::render('auth/profil', [
+				'user' => $user,
+				'error' => $e->getMessage()
+			]);
+		} catch (\PDOException $e) {
+			$user = $this->utilisateurService->findProfileById($id);
+
+			\Flight::render('auth/profil', [
+				'user' => $user,
+				'error' => 'Ce nom d’utilisateur ou cette adresse e-mail est déjà utilisé.'
+			]);
+		}
+	}
+
+	public function showEditProfile(): void
+	{
+		if (session_status() === PHP_SESSION_NONE) {
+			session_start();
+		}
+
+		if (!isset($_SESSION['auth_user']['id'])) {
+			\Flight::redirect('/login');
+			return;
+		}
+
+		$id = (int) $_SESSION['auth_user']['id'];
+
+		$user = $this->utilisateurService->findProfileById($id);
+
+		if ($user === null) {
+			\Flight::redirect('/login');
+			return;
+		}
+
+		\Flight::render('auth/profil-modifier', [
+			'user' => $user
+		]);
+	}
 }
