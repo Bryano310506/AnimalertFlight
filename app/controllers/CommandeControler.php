@@ -5,6 +5,7 @@ namespace app\controllers;
 use app\services\CommandeService;
 use app\services\CommandeLigneService;
 use app\services\ClientService;
+use app\services\GestionnaireService;
 use app\services\ProduitService;
 
 use Flight;
@@ -16,17 +17,20 @@ class CommandeControler
     protected CommandeService $commandeService;
     protected CommandeLigneService $ligneService;
     protected ClientService $clientService;
+    protected GestionnaireService $gestionnaireService;
     protected ProduitService $produitService;
 
     public function __construct(
         CommandeService $commandeService,
         CommandeLigneService $ligneService,
         ClientService $clientService,
+        GestionnaireService $gestionnaireService,
         ProduitService $produitService
     ) {
         $this->commandeService = $commandeService;
         $this->ligneService = $ligneService;
         $this->clientService = $clientService;
+        $this->gestionnaireService = $gestionnaireService;
         $this->produitService = $produitService;
     }
 
@@ -53,7 +57,8 @@ class CommandeControler
         $this->renderView('commande/commande-saisie', [
             'commande' => $commande,
             'isEdit' => $id !== null,
-            'clients' => $this->clientService->findAll()
+            'clients' => $this->clientService->findAll(),
+            'gestionnaires' => $this->gestionnaireService->findAll()
         ]);
     }
 
@@ -61,22 +66,133 @@ class CommandeControler
     {
         $this->ensureSessionStarted();
 
-        $idUtilisateur = (int) ($_SESSION['auth_user']['id'] ?? 0);
+        $this->runAction(function () use ($data): void {
+            $_SESSION['commande_brouillon'] = [
+                'commande' => $this->commandeService->preparerCreation($data),
+                'lignes' => []
+            ];
 
-        if ($idUtilisateur <= 0) {
-            Flight::halt(401, 'Utilisateur non authentifié.');
+            Flight::redirect('/commande/nouvelle/lignes');
+        });
+    }
+
+    public function showBrouillonLignes(): void
+    {
+        $this->ensureSessionStarted();
+        $brouillon = $_SESSION['commande_brouillon'] ?? null;
+
+        if ($brouillon === null) {
+            Flight::redirect('/commande/create');
             return;
         }
 
-        $this->runAction(function () use ($idUtilisateur, $data): void {
+        $produits = $this->produitService->findAll();
+        $produitsParId = [];
+        foreach ($produits as $produit) {
+            $produitsParId[(int) $produit['id']] = $produit;
+        }
 
-            $idCommande = $this->commandeService->creerCommande(
-                $idUtilisateur,
-                $data
-            );
+        $lignes = [];
+        $total = 0.0;
+        foreach ($brouillon['lignes'] as $idProduit => $quantite) {
+            if (!isset($produitsParId[$idProduit])) {
+                continue;
+            }
 
-            Flight::redirect('/commande/' . $idCommande . '/lignes');
+            $produit = $produitsParId[$idProduit];
+            $sousTotal = (float) $produit['prix_unitaire'] * (int) $quantite;
+            $total += $sousTotal;
+            $lignes[] = [
+                'id_produit' => (int) $idProduit,
+                'nom_produit' => $produit['nom'],
+                'prix_unitaire' => $produit['prix_unitaire'],
+                'quantite' => (int) $quantite,
+                'sous_total' => $sousTotal
+            ];
+        }
+
+        $this->renderView('commande/commande-brouillon-lignes', [
+            'commande' => $brouillon['commande'],
+            'lignes' => $lignes,
+            'produits' => $produits,
+            'total' => $total,
+            'clients' => $this->clientService->findAll(),
+            'gestionnaires' => $this->gestionnaireService->findAll()
+        ]);
+    }
+
+    public function ajouterLignesBrouillon(array $data): void
+    {
+        $this->ensureSessionStarted();
+
+        $this->runAction(function () use ($data): void {
+            if (!isset($_SESSION['commande_brouillon'])) {
+                throw new InvalidArgumentException('Aucun brouillon de commande à modifier.');
+            }
+
+            $produits = $data['produits'] ?? [];
+            if (!is_array($produits) || $produits === []) {
+                throw new InvalidArgumentException('Veuillez sélectionner au moins un produit.');
+            }
+
+            foreach ($produits as $ligne) {
+                $idProduit = filter_var($ligne['id_produit'] ?? null, FILTER_VALIDATE_INT);
+                $quantite = filter_var($ligne['quantite'] ?? null, FILTER_VALIDATE_INT);
+
+                if ($idProduit === false || $idProduit === null || $idProduit <= 0 ||
+                    $quantite === false || $quantite === null || $quantite <= 0 ||
+                    $this->produitService->findById($idProduit) === false) {
+                    throw new InvalidArgumentException('Un produit ou une quantité est invalide.');
+                }
+
+                $_SESSION['commande_brouillon']['lignes'][$idProduit] =
+                    ($_SESSION['commande_brouillon']['lignes'][$idProduit] ?? 0) + $quantite;
+            }
+
+            Flight::redirect('/commande/nouvelle/lignes');
         });
+    }
+
+    public function supprimerLigneBrouillon(int $idProduit): void
+    {
+        $this->ensureSessionStarted();
+        unset($_SESSION['commande_brouillon']['lignes'][$idProduit]);
+        Flight::redirect('/commande/nouvelle/lignes');
+    }
+
+    public function finaliserBrouillon(): void
+    {
+        $this->ensureSessionStarted();
+
+        $this->runAction(function (): void {
+            $brouillon = $_SESSION['commande_brouillon'] ?? null;
+            if ($brouillon === null) {
+                throw new InvalidArgumentException('Aucun brouillon de commande à valider.');
+            }
+
+            $lignes = [];
+            foreach ($brouillon['lignes'] as $idProduit => $quantite) {
+                $lignes[] = [
+                    'id_produit' => (int) $idProduit,
+                    'quantite' => (int) $quantite
+                ];
+            }
+
+            $idCommande = $this->commandeService->finaliserCreation(
+                $brouillon['commande'],
+                $lignes
+            );
+            unset($_SESSION['commande_brouillon']);
+
+            Flight::redirect('/commande/' . $idCommande);
+        });
+    }
+
+    public function annulerBrouillon(): void
+    {
+        $this->ensureSessionStarted();
+        unset($_SESSION['commande_brouillon']);
+        Flight::redirect('/commande');
     }
 
     public function update(int $id, array $data): void
