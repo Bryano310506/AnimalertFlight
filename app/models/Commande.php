@@ -227,6 +227,8 @@ class Commande
         $statement->execute([$idGestionnaire]);
 
         return (int) $statement->fetchColumn() > 0;
+    }
+    
     private const EST_ANNULEE = "UPPER(COALESCE(sc.libelle, '')) = 'ANNULEE'";
 
     public function countByPeriode(string $debut, string $fin): int
