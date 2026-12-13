@@ -220,7 +220,12 @@ class CommandeService
             );
         }
 
-        return $this->commandeModel->delete($id);
+        return $this->commandeModel->transaction(function () use ($id): int {
+
+            $this->ligneModel->softDeleteByCommande($id);
+
+            return $this->commandeModel->softDelete($id);
+        });
     }
 
     public function annuler(int $id): int
