@@ -125,4 +125,29 @@ class UtilisateurControler
 	{
 		return $this->utilisateurService->update($id, $data);
 	}
+
+	public function showProfile(): void
+	{
+		if (session_status() === PHP_SESSION_NONE) {
+			session_start();
+		}
+
+		if (!isset($_SESSION['auth_user']['id'])) {
+			\Flight::redirect('/login');
+			return;
+		}
+
+		$id = (int) $_SESSION['auth_user']['id'];
+
+		$user = $this->utilisateurService->findProfileById($id);
+
+		if ($user === null) {
+			\Flight::redirect('/login');
+			return;
+		}
+
+		\Flight::render('auth/profil', [
+			'user' => $user
+		]);
+	}
 }
