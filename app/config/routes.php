@@ -347,6 +347,14 @@ $CommandeController = static function () use ($app): CommandeControler {
         $Usercontroller()->showEditProfile();
     });
 
+    $router->get('/mot-de-passe', static function () use ($Usercontroller): void {
+    $Usercontroller()->showChangePassword();
+    });
+
+    $router->post('/mot-de-passe', static function () use ($Usercontroller): void {
+        $Usercontroller()->changePassword($_POST);
+    });
+
     }, [new RoleMiddleware([
         'ADMINISTRATEUR',
         'GESTIONNAIRE',
