@@ -84,4 +84,33 @@ class UtilisateurService
 
 		return $this->utilisateurModel->updateProfile($id, $username, $email);
 	}
+
+	public function changePassword(
+    int $id,
+    string $ancienMotDePasse,
+    string $nouveauMotDePasse
+	): void {
+		$motDePasseHache = $this->utilisateurModel->findPasswordById($id);
+
+		if ($motDePasseHache === null) {
+			throw new \RuntimeException('Utilisateur introuvable.');
+		}
+
+		if (!password_verify($ancienMotDePasse, $motDePasseHache)) {
+			throw new \InvalidArgumentException('Ancien mot de passe incorrect.');
+		}
+
+		if (strlen($nouveauMotDePasse) < 8) {
+			throw new \InvalidArgumentException(
+				'Le nouveau mot de passe doit contenir au moins 8 caractères.'
+			);
+		}
+
+		$nouveauMotDePasseHache = password_hash(
+			$nouveauMotDePasse,
+			PASSWORD_DEFAULT
+		);
+
+		$this->utilisateurModel->updatePassword($id, $nouveauMotDePasseHache);
+	}
 }
