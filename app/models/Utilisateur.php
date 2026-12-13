@@ -137,4 +137,25 @@ class Utilisateur
 
 		return $data;
 	}
+
+	public function findProfileById(int $id): ?array
+	{
+		$sql = 'SELECT
+					u.id,
+					u.username,
+					u.email,
+					u.date_creation,
+					r.libelle AS role
+				FROM utilisateur u
+				INNER JOIN roles r ON r.id = u.id_role
+				WHERE u.id = ?
+				AND u.deleted_at IS NULL';
+
+		$statement = $this->db->prepare($sql);
+		$statement->execute([$id]);
+
+		$user = $statement->fetch(PDO::FETCH_ASSOC);
+
+		return $user === false ? null : $user;
+	}
 }
