@@ -66,6 +66,7 @@
             <h2>Mon profil</h2>
             <p>Consultez les informations de votre compte.</p>
         </div>
+        <a href="/profil/modifier">Modifier mon profil</a>
 
         <div class="card">
             <div class="card-body">
