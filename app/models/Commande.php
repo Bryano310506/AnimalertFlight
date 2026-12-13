@@ -37,6 +37,7 @@ class Commande
                 LEFT JOIN gestionnaire g ON g.id = c.id_gestionnaire
                 LEFT JOIN utilisateur u ON u.id = g.id_utilisateur
                 LEFT JOIN statut_commande sc ON sc.id = c.id_statut
+                WHERE c.deleted_at IS NULL
                 ORDER BY c.date_commande DESC';
 
         $statement = $this->db->prepare($sql);
@@ -47,7 +48,9 @@ class Commande
 
     public function findById(int $id): array|false
     {
-        $sql = 'SELECT * FROM commande WHERE id = ?';
+        $sql = 'SELECT *
+                FROM commande
+                WHERE id = ? AND deleted_at IS NULL';
 
         $statement = $this->db->prepare($sql);
         $statement->execute([$id]);
@@ -73,7 +76,7 @@ class Commande
                 LEFT JOIN gestionnaire g ON g.id = c.id_gestionnaire
                 LEFT JOIN utilisateur u ON u.id = g.id_utilisateur
                 LEFT JOIN statut_commande sc ON sc.id = c.id_statut
-                WHERE c.id = ?';
+                WHERE c.id = ? AND c.deleted_at IS NULL';
 
         $statement = $this->db->prepare($sql);
         $statement->execute([$id]);
@@ -132,10 +135,22 @@ class Commande
 
         $sql = 'UPDATE ' . self::TABLE_NAME .
             ' SET ' . implode(', ', $assignments) .
-            ' WHERE id = ?';
+            ' WHERE id = ? AND deleted_at IS NULL';
 
         $statement = $this->db->prepare($sql);
         $statement->execute($values);
+
+        return $statement->rowCount();
+    }
+
+    public function softDelete(int $id): int
+    {
+        $sql = 'UPDATE commande
+                SET deleted_at = CURRENT_TIMESTAMP
+                WHERE id = ? AND deleted_at IS NULL';
+
+        $statement = $this->db->prepare($sql);
+        $statement->execute([$id]);
 
         return $statement->rowCount();
     }
@@ -228,14 +243,14 @@ class Commande
 
         return (int) $statement->fetchColumn() > 0;
     }
-    
+
     private const EST_ANNULEE = "UPPER(COALESCE(sc.libelle, '')) = 'ANNULEE'";
 
     public function countByPeriode(string $debut, string $fin): int
     {
         $sql = 'SELECT COUNT(*)
                 FROM commande c
-                WHERE date(c.date_commande) BETWEEN ? AND ?';
+                WHERE date(c.date_commande) BETWEEN ? AND ? AND c.deleted_at IS NULL';
  
         $statement = $this->db->prepare($sql);
         $statement->execute([$debut, $fin]);
@@ -248,7 +263,7 @@ class Commande
         $sql = 'SELECT COUNT(*)
                 FROM commande c
                 INNER JOIN statut_commande sc ON sc.id = c.id_statut
-                WHERE UPPER(sc.libelle) = UPPER(?)';
+                WHERE UPPER(sc.libelle) = UPPER(?) AND c.deleted_at IS NULL';
  
         $statement = $this->db->prepare($sql);
         $statement->execute([$libelle]);
@@ -259,11 +274,14 @@ class Commande
     public function chiffreAffairesPeriode(string $debut, string $fin): float
     {
         $sql = 'SELECT COALESCE(SUM(l.quantite * l.prix_unitaire), 0)
-                FROM commande c
-                INNER JOIN commande_ligne l ON l.id_commande = c.id
-                LEFT JOIN statut_commande sc ON sc.id = c.id_statut
-                WHERE date(c.date_commande) BETWEEN ? AND ?
-                  AND NOT ' . self::EST_ANNULEE;
+        FROM commande c
+        INNER JOIN commande_ligne l
+            ON l.id_commande = c.id
+            AND l.deleted_at IS NULL
+        LEFT JOIN statut_commande sc ON sc.id = c.id_statut
+        WHERE date(c.date_commande) BETWEEN ? AND ?
+          AND c.deleted_at IS NULL
+          AND NOT ' . self::EST_ANNULEE;
  
         $statement = $this->db->prepare($sql);
         $statement->execute([$debut, $fin]);
@@ -276,21 +294,24 @@ class Commande
         $format = $granularite === 'mois' ? '%Y-%m' : '%Y-%m-%d';
  
         $sql = "SELECT
-                    strftime('$format', c.date_commande) AS creneau,
-                    COUNT(DISTINCT c.id) AS nb_commandes,
-                    COALESCE(SUM(
-                        CASE WHEN " . self::EST_ANNULEE . "
-                             THEN 0
-                             ELSE l.quantite * l.prix_unitaire
-                        END
-                    ), 0) AS chiffre_affaires
-                FROM commande c
-                LEFT JOIN commande_ligne l ON l.id_commande = c.id
-                LEFT JOIN statut_commande sc ON sc.id = c.id_statut
-                WHERE date(c.date_commande) BETWEEN ? AND ?
-                GROUP BY creneau
-                ORDER BY creneau ASC";
- 
+            strftime('$format', c.date_commande) AS creneau,
+            COUNT(DISTINCT c.id) AS nb_commandes,
+            COALESCE(SUM(
+                CASE WHEN " . self::EST_ANNULEE . "
+                     THEN 0
+                     ELSE l.quantite * l.prix_unitaire
+                END
+            ), 0) AS chiffre_affaires
+        FROM commande c
+        LEFT JOIN commande_ligne l
+            ON l.id_commande = c.id
+            AND l.deleted_at IS NULL
+        LEFT JOIN statut_commande sc ON sc.id = c.id_statut
+        WHERE date(c.date_commande) BETWEEN ? AND ?
+          AND c.deleted_at IS NULL
+        GROUP BY creneau
+        ORDER BY creneau ASC";
+
         $statement = $this->db->prepare($sql);
         $statement->execute([$debut, $fin]);
  
@@ -304,7 +325,7 @@ class Commande
                     COUNT(*) AS total
                 FROM commande c
                 LEFT JOIN statut_commande sc ON sc.id = c.id_statut
-                WHERE date(c.date_commande) BETWEEN ? AND ?
+                WHERE date(c.date_commande) BETWEEN ? AND ? AND c.deleted_at IS NULL
                 GROUP BY statut
                 ORDER BY total DESC";
  
