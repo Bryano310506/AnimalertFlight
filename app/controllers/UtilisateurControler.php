@@ -221,4 +221,82 @@ class UtilisateurControler
 			'user' => $user
 		]);
 	}
+
+	public function changePassword(array $data): void
+	{
+		if (session_status() === PHP_SESSION_NONE) {
+			session_start();
+		}
+
+		if (!isset($_SESSION['auth_user']['id'])) {
+			\Flight::redirect('/login');
+			return;
+		}
+
+		$id = (int) $_SESSION['auth_user']['id'];
+
+		$ancienMotDePasse = isset($data['ancien_mot_de_passe'])
+			&& is_string($data['ancien_mot_de_passe'])
+			? $data['ancien_mot_de_passe']
+			: '';
+
+		$nouveauMotDePasse = isset($data['nouveau_mot_de_passe'])
+			&& is_string($data['nouveau_mot_de_passe'])
+			? $data['nouveau_mot_de_passe']
+			: '';
+
+		$confirmation = isset($data['confirmation'])
+			&& is_string($data['confirmation'])
+			? $data['confirmation']
+			: '';
+
+		try {
+			if ($nouveauMotDePasse !== $confirmation) {
+				throw new \InvalidArgumentException(
+					'La confirmation du nouveau mot de passe ne correspond pas.'
+				);
+			}
+
+			$this->utilisateurService->changePassword(
+				$id,
+				$ancienMotDePasse,
+				$nouveauMotDePasse
+			);
+
+			\Flight::redirect('/profil?password_updated=1');
+
+		} catch (\InvalidArgumentException $e) {
+			$user = $this->utilisateurService->findProfileById($id);
+
+			\Flight::render('auth/profil-mot-de-passe', [
+				'user' => $user,
+				'error' => $e->getMessage()
+			]);
+		}
+	}
+
+	public function showChangePassword(): void
+	{
+		if (session_status() === PHP_SESSION_NONE) {
+			session_start();
+		}
+
+		if (!isset($_SESSION['auth_user']['id'])) {
+			\Flight::redirect('/login');
+			return;
+		}
+
+		$id = (int) $_SESSION['auth_user']['id'];
+
+		$user = $this->utilisateurService->findProfileById($id);
+
+		if ($user === null) {
+			\Flight::redirect('/login');
+			return;
+		}
+
+		\Flight::render('auth/profil-mot-de-passe', [
+			'user' => $user
+		]);
+	}
 }
