@@ -60,4 +60,28 @@ class UtilisateurService
 	{
 		return $this->utilisateurModel->findProfileById($id);
 	}
+
+	public function updateProfile(int $id, string $username, string $email): int
+	{
+		$username = trim($username);
+		$email = trim($email);
+
+		if ($username === '') {
+			throw new \InvalidArgumentException('Le nom d’utilisateur est obligatoire.');
+		}
+
+		if (strlen($username) > 100) {
+			throw new \InvalidArgumentException('Le nom d’utilisateur est trop long.');
+		}
+
+		if (filter_var($email, FILTER_VALIDATE_EMAIL) === false) {
+			throw new \InvalidArgumentException('Adresse e-mail invalide.');
+		}
+
+		if (strlen($email) > 254) {
+			throw new \InvalidArgumentException('L’adresse e-mail est trop longue.');
+		}
+
+		return $this->utilisateurModel->updateProfile($id, $username, $email);
+	}
 }
