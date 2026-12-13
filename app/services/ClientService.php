@@ -147,6 +147,15 @@ class ClientService
 		return $this->clientModel->update($id, $result['data']);
 	}
 
+	public function softDelete(int $id): void
+	{
+		if ($this->clientModel->findById($id) === false) {
+			throw new InvalidArgumentException('Client introuvable.');
+		}
+
+		$this->clientModel->softDelete($id);
+	}
+
 	public function getFormData(?int $id = null, array $oldInput = [], array $errors = []): array
 	{
 		$client = null;

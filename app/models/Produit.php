@@ -18,12 +18,13 @@ class Produit
 
 	public function findAll(): array
 	{
-		$statement = $this->db->prepare('SELECT * FROM ' . self::TABLE_NAME);
+		$statement = $this->db->prepare(
+			'SELECT * FROM ' . self::TABLE_NAME . ' WHERE deleted_at IS NULL'
+		);
 		$statement->execute();
 
 		return $statement->fetchAll(PDO::FETCH_ASSOC);
 	}
-
 	public function findAllWithPagination(
 		int $page,
 		int $limit,
@@ -83,20 +84,21 @@ class Produit
 
 	private function filterCondition(?string $search, ?int $categoryId): string
 	{
-		$conditions = [];
+		$conditions = ['p.deleted_at IS NULL'];
+
 		if ($search !== null && $search !== '') {
 			$conditions[] = '(CAST(p.id AS TEXT) LIKE ?
 				OR p.nom LIKE ?
 				OR tp.libelle LIKE ?
 				OR CAST(p.prix_unitaire AS TEXT) LIKE ?)';
 		}
+
 		if ($categoryId !== null) {
 			$conditions[] = 'p.id_type_produit = ?';
 		}
 
-		return $conditions === [] ? '' : ' WHERE ' . implode(' AND ', $conditions);
+		return ' WHERE ' . implode(' AND ', $conditions);
 	}
-
 	private function bindFilters(
 		\PDOStatement $statement,
 		int $position,
@@ -120,7 +122,11 @@ class Produit
 
 	public function findById(int $id)
 	{
-		$statement = $this->db->prepare('SELECT * FROM ' . self::TABLE_NAME . ' WHERE id = ?');
+		$statement = $this->db->prepare(
+			'SELECT * FROM ' . self::TABLE_NAME . '
+			WHERE id = ? AND deleted_at IS NULL'
+		);
+
 		$statement->execute([$id]);
 
 		return $statement->fetch(PDO::FETCH_ASSOC);
@@ -148,9 +154,23 @@ class Produit
 
 		$values = array_values($data);
 		$values[] = $id;
-		$sql = 'UPDATE ' . self::TABLE_NAME . ' SET ' . implode(', ', $assignments) . ' WHERE id = ?';
+		$sql = 'UPDATE ' . self::TABLE_NAME . '
+        SET ' . implode(', ', $assignments) . '
+        WHERE id = ? AND deleted_at IS NULL';
 		$statement = $this->db->prepare($sql);
 		$statement->execute($values);
+
+		return $statement->rowCount();
+	}
+
+	public function softDelete(int $id): int
+	{
+		$sql = 'UPDATE ' . self::TABLE_NAME . '
+				SET deleted_at = CURRENT_TIMESTAMP
+				WHERE id = ? AND deleted_at IS NULL';
+
+		$statement = $this->db->prepare($sql);
+		$statement->execute([$id]);
 
 		return $statement->rowCount();
 	}

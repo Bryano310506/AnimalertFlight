@@ -183,4 +183,20 @@ class ProduitControler
         Flight::render('produit/produit-details', ['type_produit' => $this->produitService->findAllTypes(), 'produit' => $produit]);
     }
 
+    public function supprimer(string $id): void
+    {
+        $id = filter_var($id, FILTER_VALIDATE_INT);
+
+        if ($id === false || $id === null || $id <= 0) {
+            Flight::halt(400, 'Identifiant invalide.');
+            return;
+        }
+
+        try {
+            $this->produitService->softDelete($id);
+            Flight::redirect('/produits');
+        } catch (InvalidArgumentException $e) {
+            Flight::halt(404, $e->getMessage());
+        }
+    }
 }

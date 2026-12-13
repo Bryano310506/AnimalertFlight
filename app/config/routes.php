@@ -95,6 +95,11 @@ $CommandeController = static function () use ($app): CommandeControler {
             'desactiverClient',
         ]);
 
+        // $router->post('/delete/@id', function ($id) use ($app) {
+        //     $controller = new ClientControler(new ClientService($app));
+        //     $controller->supprimer((int) $id);
+        // });
+
     }, [new RoleMiddleware(['ADMINISTRATEUR', 'GESTIONNAIRE'])]);
 
     $router->group('/client', function (Router $router) use ($app) {
@@ -159,6 +164,11 @@ $CommandeController = static function () use ($app): CommandeControler {
         $router->get('/@id', function ($id) use ($app) {
             $controller = new ProduitControler(new ProduitService($app));
             $controller->showDetails((int) $id);
+        });
+
+        $router->post('/delete/@id', function ($id) use ($app) {
+            $controller = new ProduitControler(new ProduitService($app));
+            $controller->supprimer($id);
         });
 
     }, [new RoleMiddleware(['ADMINISTRATEUR', 'GESTIONNAIRE'])]);

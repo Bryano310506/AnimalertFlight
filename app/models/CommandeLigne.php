@@ -14,9 +14,6 @@ class CommandeLigne
         $this->db = $db;
     }
 
-    /**
-     * Récupérer toutes les lignes d'une commande
-     */
     public function findByCommande(int $idCommande): array
     {
         $sql = 'SELECT
@@ -30,6 +27,7 @@ class CommandeLigne
                 FROM commande_ligne l
                 INNER JOIN produit p ON p.id = l.id_produit
                 WHERE l.id_commande = ?
+                AND l.deleted_at IS NULL
                 ORDER BY l.id ASC';
 
         $statement = $this->db->prepare($sql);
@@ -38,9 +36,6 @@ class CommandeLigne
         return $statement->fetchAll(PDO::FETCH_ASSOC);
     }
 
-    /**
-     * Ajouter une ligne à une commande
-     */
     public function ajouter(int $idCommande, int $idProduit, int $quantite): int
     {
         if ($quantite <= 0) {
@@ -49,9 +44,10 @@ class CommandeLigne
             );
         }
 
-        // Récupérer le prix réel du produit
         $statement = $this->db->prepare(
-            'SELECT prix_unitaire FROM produit WHERE id = ?'
+            'SELECT prix_unitaire
+                FROM produit
+                WHERE id = ? AND deleted_at IS NULL'
         );
 
         $statement->execute([$idProduit]);
@@ -64,10 +60,12 @@ class CommandeLigne
             );
         }
 
-        // Vérifier si le produit existe déjà dans la commande
         $statement = $this->db->prepare(
-            'SELECT id FROM commande_ligne
-             WHERE id_commande = ? AND id_produit = ?'
+            'SELECT id
+                FROM commande_ligne
+                WHERE id_commande = ?
+                AND id_produit = ?
+                AND deleted_at IS NULL'
         );
 
         $statement->execute([$idCommande, $idProduit]);
@@ -90,7 +88,6 @@ class CommandeLigne
             return (int) $ligne['id'];
         }
 
-        // Sinon, créer une nouvelle ligne
         $sql = 'INSERT INTO commande_ligne
                 (id_commande, id_produit, quantite, prix_unitaire)
                 VALUES (?, ?, ?, ?)';
@@ -107,9 +104,6 @@ class CommandeLigne
         return (int) $this->db->lastInsertId();
     }
 
-    /**
-     * Modifier la quantité d'une ligne
-     */
     public function modifier(
         int $idCommande,
         int $idLigne,
@@ -123,8 +117,10 @@ class CommandeLigne
         }
 
         $sql = 'UPDATE commande_ligne
-                SET quantite = ?
-                WHERE id = ? AND id_commande = ?';
+        SET quantite = ?
+        WHERE id = ?
+          AND id_commande = ?
+          AND deleted_at IS NULL';
 
         $statement = $this->db->prepare($sql);
 
@@ -137,13 +133,13 @@ class CommandeLigne
         return $statement->rowCount();
     }
 
-    /**
-     * Supprimer une ligne
-     */
     public function supprimer(int $idCommande, int $idLigne): int
     {
-        $sql = 'DELETE FROM commande_ligne
-                WHERE id = ? AND id_commande = ?';
+        $sql = 'UPDATE commande_ligne
+                SET deleted_at = CURRENT_TIMESTAMP
+                WHERE id = ?
+                AND id_commande = ?
+                AND deleted_at IS NULL';
 
         $statement = $this->db->prepare($sql);
 
@@ -155,21 +151,32 @@ class CommandeLigne
         return $statement->rowCount();
     }
 
-    /**
-     * Calculer le total d'une commande
-     */
     public function calculerTotal(int $idCommande): float
     {
         $sql = 'SELECT COALESCE(
-                    SUM(quantite * prix_unitaire), 0
-                )
-                FROM commande_ligne
-                WHERE id_commande = ?';
+            SUM(quantite * prix_unitaire), 0
+        )
+        FROM commande_ligne
+        WHERE id_commande = ?
+          AND deleted_at IS NULL';
 
         $statement = $this->db->prepare($sql);
 
         $statement->execute([$idCommande]);
 
         return (float) $statement->fetchColumn();
+    }
+
+    public function softDeleteByCommande(int $idCommande): int
+    {
+        $sql = 'UPDATE commande_ligne
+                SET deleted_at = CURRENT_TIMESTAMP
+                WHERE id_commande = ?
+                AND deleted_at IS NULL';
+
+        $statement = $this->db->prepare($sql);
+        $statement->execute([$idCommande]);
+
+        return $statement->rowCount();
     }
 }
