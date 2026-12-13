@@ -89,6 +89,11 @@
                     <span class="profile-label">Date de création :</span>
                     <span class="profile-value"><?= htmlspecialchars((string) ($user['date_creation'] ?? ''), ENT_QUOTES, 'UTF-8') ?></span>
                 </div>
+
+                <div class="profile-row">
+                    <a href="/profil/mot-de-passe">Changer mon mot de passe</a>
+                </div>
+
             </div>
         </div>
     </div>
