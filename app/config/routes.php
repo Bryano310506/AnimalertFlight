@@ -8,6 +8,7 @@ use app\controllers\ProduitControler;
 use app\controllers\ProprietaireControler;
 use app\controllers\UtilisateurControler;
 use app\controllers\CommandeControler;
+use app\controllers\DashboardController;
 use app\middlewares\RoleMiddleware;
 use app\middlewares\SecurityHeadersMiddleware;
 
@@ -18,6 +19,7 @@ use app\services\TypeProduitService;
 use app\services\ProprietaireService;
 use app\services\CommandeService;
 use app\services\GestionnaireService;
+use app\services\DashboardService;
 
 
 use app\models\Utilisateur;
@@ -115,7 +117,7 @@ $CommandeController = static function () use ($app): CommandeControler {
 
     }, [new RoleMiddleware(['ADMINISTRATEUR', 'VETERINAIRE', 'GESTIONNAIRE', 'VISITEUR'])]);
 
-    $router->group('/produit', function (Router $router) use ($app) {
+    $router->group('/produits', function (Router $router) use ($app) {
 
         $router->get('/create', function () use ($app) {
             $controller = new ProduitControler(new ProduitService($app));
@@ -136,9 +138,6 @@ $CommandeController = static function () use ($app): CommandeControler {
             $controller = new ProduitControler(new ProduitService($app));
             $controller->mettreAJour($id);
         });
-    }, [new RoleMiddleware(['ADMINISTRATEUR', 'GESTIONNAIRE'])]);
-
-    $router->group('/produit', function (Router $router) use ($app) {
 
         $router->get('/', function () use ($app) {
             $controller = new ProduitControler(new ProduitService($app));
@@ -162,7 +161,7 @@ $CommandeController = static function () use ($app): CommandeControler {
             $controller->showDetails((int) $id);
         });
 
-    }, [new RoleMiddleware(['ADMINISTRATEUR', 'GESTIONNAIRE', 'VETERINAIRE', 'VISITEUR'])]);
+    }, [new RoleMiddleware(['ADMINISTRATEUR', 'GESTIONNAIRE'])]);
 
     $router->group('/commande', function (Router $router) use ($CommandeController) {
         $router->get('/create', function () use ($CommandeController) {
@@ -285,17 +284,16 @@ $CommandeController = static function () use ($app): CommandeControler {
         'VISITEUR'
     ])]);
 
-    $router->group('/commande', function (Router $router) use ($CommandeController) {
+    $router->group('/dashboard', function (Router $router) use ($app) {
 
-        $router->get('/', function () use ($CommandeController) {
-            $CommandeController()->show();
+        $router->get('/', function () use ($app) {
+            $controller = new DashboardController(
+                new DashboardService(new Commande($app->db()))
+            );
+            $controller->index();
         });
 
-        $router->get('/@id', function ($id) use ($CommandeController) {
-            $CommandeController()->showDetails((int) $id);
-        });
-
-    }, [new RoleMiddleware(['ADMINISTRATEUR', 'GESTIONNAIRE', 'VETERINAIRE', 'VISITEUR'])]);
+    }, [new RoleMiddleware(['ADMINISTRATEUR', 'GESTIONNAIRE'])]);
 
     $router->group('/errors', function (Router $router) {
 

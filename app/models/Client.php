@@ -162,7 +162,7 @@ class Client
 		}
 
 		foreach ($data as $column => $value) {
-			if(is_null($value) || $value === '') {
+			if (in_array($column, ['nom', 'email'], true) && ($value === null || $value === '')) {
 				throw new InvalidArgumentException('The value for column ' . $column . ' cannot be empty.');
 			}
 		}

@@ -1,6 +1,11 @@
 <?php
 
-$isEdit = $produit !== null;
+$isEdit = isset($produit['id']) && $produit['id'] !== null;
+$errors = $errors ?? [];
+$produit = $produit ?? [];
+$types = $types ?? [];
+
+$e = static fn(?string $value): string => htmlspecialchars((string) ($value ?? ''), ENT_QUOTES, 'UTF-8');
 
 ?>
 
@@ -12,20 +17,32 @@ $isEdit = $produit !== null;
 
     <form
         method="POST"
-        action="<?= $isEdit ? '/produit/update/' . $produit['id'] : '/produit/create' ?>"
+        action="<?= $isEdit ? '/produits/update/' . $e((string) $produit['id']) : '/produits/create' ?>"
+        novalidate
     >
+        <input
+            type="hidden"
+            name="form_token"
+            value="<?= $e($form_token ?? '') ?>"
+        >
 
         <div class="mb-3">
             <label for="code" class="form-label">Code du produit</label>
 
             <input
                 type="text"
-                class="form-control"
+                class="form-control <?= isset($errors['code']) ? 'is-invalid' : '' ?>"
                 id="code"
                 name="code"
-                value="<?= $produit['code'] ?? '' ?>"
+                value="<?= $e($produit['code'] ?? '') ?>"
                 placeholder="Exemple : PROD001"
             >
+
+            <?php if (isset($errors['code'])): ?>
+                <div class="invalid-feedback">
+                    <?= $e($errors['code']) ?>
+                </div>
+            <?php endif; ?>
         </div>
 
         <div class="mb-3">
@@ -33,12 +50,18 @@ $isEdit = $produit !== null;
 
             <input
                 type="text"
-                class="form-control"
+                class="form-control <?= isset($errors['nom']) ? 'is-invalid' : '' ?>"
                 id="nom"
                 name="nom"
-                value="<?= $produit['nom'] ?? '' ?>"
+                value="<?= $e($produit['nom'] ?? '') ?>"
                 required
             >
+
+            <?php if (isset($errors['nom'])): ?>
+                <div class="invalid-feedback">
+                    <?= $e($errors['nom']) ?>
+                </div>
+            <?php endif; ?>
         </div>
 
         <div class="mb-3">
@@ -47,7 +70,7 @@ $isEdit = $produit !== null;
             </label>
 
             <select
-                class="form-select"
+                class="form-select <?= isset($errors['id_type_produit']) ? 'is-invalid' : '' ?>"
                 id="id_type_produit"
                 name="id_type_produit"
                 required
@@ -55,17 +78,20 @@ $isEdit = $produit !== null;
                 <option value="">-- Sélectionner un type --</option>
 
                 <?php foreach ($types as $type): ?>
-
                     <option
-                        value="<?= $type['id'] ?>"
-                        <?= ($isEdit && $produit['id_type_produit'] == $type['id']) ? 'selected' : '' ?>
+                        value="<?= $e((string) $type['id']) ?>"
+                        <?= ((string) ($produit['id_type_produit'] ?? '') === (string) $type['id']) ? 'selected' : '' ?>
                     >
-                        <?= $type['libelle'] ?>
+                        <?= $e($type['libelle']) ?>
                     </option>
-
                 <?php endforeach; ?>
-
             </select>
+
+            <?php if (isset($errors['id_type_produit'])): ?>
+                <div class="invalid-feedback">
+                    <?= $e($errors['id_type_produit']) ?>
+                </div>
+            <?php endif; ?>
         </div>
 
         <div class="mb-3">
@@ -74,11 +100,17 @@ $isEdit = $produit !== null;
             </label>
 
             <textarea
-                class="form-control"
+                class="form-control <?= isset($errors['description']) ? 'is-invalid' : '' ?>"
                 id="description"
                 name="description"
                 rows="3"
-            ><?= $produit['description'] ?? '' ?></textarea>
+            ><?= $e($produit['description'] ?? '') ?></textarea>
+
+            <?php if (isset($errors['description'])): ?>
+                <div class="invalid-feedback">
+                    <?= $e($errors['description']) ?>
+                </div>
+            <?php endif; ?>
         </div>
 
         <div class="mb-3">
@@ -87,15 +119,20 @@ $isEdit = $produit !== null;
             </label>
 
             <input
-                type="number"
-                class="form-control"
+                type="text"
+                inputmode="decimal"
+                class="form-control <?= isset($errors['prix_unitaire']) ? 'is-invalid' : '' ?>"
                 id="prix_unitaire"
                 name="prix_unitaire"
-                value="<?= $produit['prix_unitaire'] ?? '' ?>"
-                min="0"
-                step="0.01"
-                required
+                value="<?= $e(isset($produit['prix_unitaire']) && $produit['prix_unitaire'] !== null ? (string) $produit['prix_unitaire'] : '') ?>"
+                placeholder="Exemple : 19.99"
             >
+
+            <?php if (isset($errors['prix_unitaire'])): ?>
+                <div class="invalid-feedback">
+                    <?= $e($errors['prix_unitaire']) ?>
+                </div>
+            <?php endif; ?>
         </div>
 
         <div class="d-flex gap-2">
@@ -104,7 +141,7 @@ $isEdit = $produit !== null;
                 <?= $isEdit ? 'Enregistrer les modifications' : 'Ajouter le produit' ?>
             </button>
 
-            <a href="/" class="btn btn-secondary">
+            <a href="/produits" class="btn btn-secondary">
                 Annuler
             </a>
 

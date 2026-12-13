@@ -1,4 +1,4 @@
-# Suivi d'avancement du binôme : niveau 2 
+# Suivi d'avancement du binôme : niveau 2
 
 > Fichier à remplir au fil du projet et à rendre au format Markdown.
 > Garder la structure telle quelle : remplacer uniquement les champs `…` et cocher les cases `[x]`.
@@ -6,15 +6,15 @@
 
 ## Identité du binôme
 
-| Champ | Valeur |
-|---|---|
-| Membre 1 (user git) | Bryano310506 |
-| ETU 1 (numéro étudiant du membre 1) | ETU004115 |
-| Membre 2 (user git) | ma-Nekena |
-| ETU 2 (numéro étudiant du membre 2) | ETU004193 |
-| Contexte choisi (gargote, papeterie, autre) | clinique veterinaire |
-| Nom du projet | Animalert |
-| Adresse du dépôt Git | [https://github.com/Bryano310506/AnimalertFlight.git](https://github.com/Bryano310506/AnimalertFlight.git) |
+| Champ                                       | Valeur                                                                                                     |
+| ------------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
+| Membre 1 (user git)                         | Bryano310506                                                                                               |
+| ETU 1 (numéro étudiant du membre 1)         | ETU004115                                                                                                  |
+| Membre 2 (user git)                         | ma-Nekena                                                                                                  |
+| ETU 2 (numéro étudiant du membre 2)         | ETU004193                                                                                                  |
+| Contexte choisi (gargote, papeterie, autre) | clinique veterinaire                                                                                       |
+| Nom du projet                               | Animalert                                                                                                  |
+| Adresse du dépôt Git                        | [https://github.com/Bryano310506/AnimalertFlight.git](https://github.com/Bryano310506/AnimalertFlight.git) |
 
 **Légende des statuts :** `À faire` · `En cours` · `Terminé` · `Bloqué`
 
@@ -34,30 +34,30 @@
 
 ## Vue d'ensemble
 
-| # | Étape | Statut | Date de fin |
-|---|---|---|---|
-| 1 | Produits et catégories | À faire | … |
-| 2 | Commandes et lignes de commande | À faire | … |
-| 3 | Tri, recherche et filtres | À faire | … |
-| 4 | Formulaires complets | À faire | … |
-| 5 | Suppression logique et suppression définitive | À faire | … |
-| 6 | Tableau de bord | À faire | … |
-| 7 | Profil et paramètres | À faire | … |
-| 8 | Navigation et retours à l'utilisateur | À faire | … |
-| 9 | Design finalisé | À faire | … |
-| 10 | Jalon final et démonstration | À faire | … |
+| #   | Étape                                         | Statut  | Date de fin |
+| --- | --------------------------------------------- | ------- | ----------- |
+| 1   | Produits et catégories                        | À faire | …           |
+| 2   | Commandes et lignes de commande               | À faire | …           |
+| 3   | Tri, recherche et filtres                     | À faire | …           |
+| 4   | Formulaires complets                          | À faire | …           |
+| 5   | Suppression logique et suppression définitive | À faire | …           |
+| 6   | Tableau de bord                               | À faire | …           |
+| 7   | Profil et paramètres                          | À faire | …           |
+| 8   | Navigation et retours à l'utilisateur         | À faire | …           |
+| 9   | Design finalisé                               | À faire | …           |
+| 10  | Jalon final et démonstration                  | À faire | …           |
 
 ---
 
 ## Étape 1 : Produits et catégories
 
-| Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
-|---|---|---|---|
-| Tables `Category` et `Product` ajoutées au schéma | [ ] | … | … |
-| Liste des produits avec leur catégorie | [ ] | … | … |
-| Détail d'un produit | [ ] | … | … |
-| Création et modification d'un produit (prix, stock, catégorie) | [ ] | … | … |
-| Droits : lecture pour l'utilisateur, écriture pour le gestionnaire | [ ] | … | … |
+| Fonction                                                           | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
+| ------------------------------------------------------------------ | ---- | ---- | -------------------------------------- |
+| Tables `Category` et `Product` ajoutées au schéma                  | [ ]  | …    | …                                      |
+| Liste des produits avec leur catégorie                             | [ ]  | …    | …                                      |
+| Détail d'un produit                                                | [ ]  | …    | …                                      |
+| Création et modification d'un produit (prix, stock, catégorie)     | [ ]  | …    | …                                      |
+| Droits : lecture pour l'utilisateur, écriture pour le gestionnaire | [ ]  | …    | …                                      |
 
 **Choix de modélisation justifiés (clés étrangères, contraintes sur le prix et le stock) :**
 
@@ -67,16 +67,16 @@
 
 ## Étape 2 : Commandes et lignes de commande
 
-| Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
-|---|---|---|---|
-| Tables `Order` et `OrderLine` ajoutées au schéma | [ ] | … | … |
-| Création d'une commande avec plusieurs lignes | [ ] | … | … |
-| Prix unitaire copié dans la ligne (`unit_price`) | [ ] | … | … |
-| Total de la commande recalculé à chaque modification des lignes | [ ] | … | … |
-| Statuts (draft, validated, delivered, cancelled) et changements de statut | [ ] | … | … |
-| Liste et détail d'une commande avec le client et les lignes | [ ] | … | … |
-| Un utilisateur ne modifie que ses propres commandes | [ ] | … | … |
-| Annulation d'une commande par le gestionnaire | [ ] | … | … |
+| Fonction                                                                  | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
+| ------------------------------------------------------------------------- | ---- | ---- | -------------------------------------- |
+| Tables `Order` et `OrderLine` ajoutées au schéma                          | [ ]  | …    | …                                      |
+| Création d'une commande avec plusieurs lignes                             | [ ]  | …    | …                                      |
+| Prix unitaire copié dans la ligne (`unit_price`)                          | [ ]  | …    | …                                      |
+| Total de la commande recalculé à chaque modification des lignes           | [ ]  | …    | …                                      |
+| Statuts (draft, validated, delivered, cancelled) et changements de statut | [ ]  | …    | …                                      |
+| Liste et détail d'une commande avec le client et les lignes               | [ ]  | …    | …                                      |
+| Un utilisateur ne modifie que ses propres commandes                       | [ ]  | …    | …                                      |
+| Annulation d'une commande par le gestionnaire                             | [ ]  | …    | …                                      |
 
 **Explication en 3 lignes : comment le total d'une commande est calculé et pourquoi le prix unitaire est copié :**
 
@@ -90,17 +90,16 @@
 
 ## Étape 3 : Tri, recherche et filtres
 
-| Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
-|---|---|---|---|
-| Tri par colonne sur l'ensemble des données (côté serveur) | [ ] | … | … |
-| Recherche textuelle avec délai de déclenchement | [ ] | … | … |
-| Filtres (statut, date, catégorie) | [ ] | … | … |
-| Paramètres de tri, de recherche et de filtre conservés dans l'adresse | [ ] | … | … |
-| Message clair quand aucun résultat ne correspond | [ ] | … | … |
+| Fonction                                                              | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
+| --------------------------------------------------------------------- | ---- | ---- | -------------------------------------- |
+| Tri par colonne sur l'ensemble des données (côté serveur)             | [ ]  | …    | …                                      |
+| Recherche textuelle avec délai de déclenchement                       | [ ]  | …    | …                                      |
+| Filtres (statut, date, catégorie)                                     | [ ]  | …    | …                                      |
+| Paramètres de tri, de recherche et de filtre conservés dans l'adresse | [ ]  | …    | …                                      |
+| Message clair quand aucun résultat ne correspond                      | [ ]  | …    | …                                      |
 
 **Explication en 3 lignes : chemin d'un filtre depuis la page jusqu'à la requête SQL :**
-
-…
+D'abord, la requete envoyee par l user est intercepte par les routes et le redirige dans la fonction correspondant, sachant que la requete envoye les donnee de filtre par get, puis le controller appelle le logique metier corrsepondant qui se trouve dans services. et c est cette service qui appelle le modele et envoye les donnee correspondnat des filtre pour que le model manipule et execute la requete sql avec les donnees envoyes
 
 **Test avec un grand nombre de lignes (nombre utilisé, temps constaté) :** …
 
@@ -108,15 +107,19 @@
 
 ## Étape 4 : Formulaires complets
 
-- [ ] Message d'erreur affiché près du champ concerné
-- [ ] Saisie conservée après une erreur
-- [ ] Protection contre le double envoi (bouton désactivé ou jeton)
-- [ ] Validation côté serveur au moins aussi stricte que côté client
-- [ ] Règles de validation de chaque formulaire listées dans le tableau ci-dessous
+- [x] Message d'erreur affiché près du champ concerné
+- [x] Saisie conservée après une erreur
+- [x] Protection contre le double envoi (bouton désactivé ou jeton)
+- [x] Validation côté serveur au moins aussi stricte que côté client
+- [x] Règles de validation de chaque formulaire listées dans le tableau ci-dessous
 
-| Formulaire | Règles de validation | Message d'erreur affiché |
-|---|---|---|
-| … | … | … |
+| Formulaire       | Règles de validation                                     | Message d'erreur affiché                         |
+| ---------------- | -------------------------------------------------------- | ------------------------------------------------ |
+| form.php         | les champs ne doit pas etre vide                         | Le nom du chaamp est obligatoire                 |
+| form.php         | les choix de dropdown doit avoir une valeur selectionnee | Veuillez sélectionner un type de produit valide. |
+| form.php         | les donnees entre dans formulaire doit etre valide       | Le prix unitaire doit être un nombre valide.     |
+| client-sasie.php | les champs ne doit pas etre vide                         | Le nom du chaamp est obligatoire                 |
+| client-sasie.php | validation d'email                                       | Veuillez saisir une adresse email valide.        |
 
 ---
 
@@ -136,14 +139,14 @@
 
 ## Étape 6 : Tableau de bord
 
-| Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
-|---|---|---|---|
-| Commandes du jour | [ ] | … | … |
-| Chiffre d'affaires | [ ] | … | … |
-| Commandes en attente | [ ] | … | … |
-| Choix de la période | [ ] | … | … |
-| Graphique d'évolution adapté à la donnée | [ ] | … | … |
-| Totaux identiques à ceux des listes | [ ] | … | … |
+| Fonction                                 | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
+| ---------------------------------------- | ---- | ---- | -------------------------------------- |
+| Commandes du jour                        | [ ]  | …    | …                                      |
+| Chiffre d'affaires                       | [ ]  | …    | …                                      |
+| Commandes en attente                     | [ ]  | …    | …                                      |
+| Choix de la période                      | [ ]  | …    | …                                      |
+| Graphique d'évolution adapté à la donnée | [ ]  | …    | …                                      |
+| Totaux identiques à ceux des listes      | [ ]  | …    | …                                      |
 
 **Type de graphique choisi et justification :** …
 
@@ -222,8 +225,8 @@
 Une ligne par usage significatif (génération de code, correction d'erreur, explication, idée de conception).
 
 | Étape | Outil utilisé | Demande faite (résumée) | Vérification effectuée | Modifications apportées au résultat |
-|---|---|---|---|---|
-| … | … | … | … | … |
+| ----- | ------------- | ----------------------- | ---------------------- | ----------------------------------- |
+| …     | …             | …                       | …                      | …                                   |
 
 **Un exemple où la réponse de l'IA était fausse ou inadaptée, et la façon de le repérer :**
 
@@ -240,17 +243,17 @@ Une ligne par usage significatif (génération de code, correction d'erreur, exp
 Une ligne par séance de travail.
 
 | Date | Durée | Réalisé | Reste à faire | Blocages |
-|---|---|---|---|---|
-| … | … | … | … | … |
+| ---- | ----- | ------- | ------------- | -------- |
+| …    | …     | …       | …             | …        |
 
 ---
 
 ## Répartition globale du travail
 
-| Membre | Principales contributions |
-|---|---|
-| Membre 1 (ETU 1) | … |
-| Membre 2 (ETU 2) | … |
+| Membre           | Principales contributions |
+| ---------------- | ------------------------- |
+| Membre 1 (ETU 1) | …                         |
+| Membre 2 (ETU 2) | …                         |
 
 ---
 
