@@ -158,4 +158,17 @@ class Utilisateur
 
 		return $user === false ? null : $user;
 	}
+
+	public function updateProfile(int $id, string $username, string $email): int
+	{
+		$sql = 'UPDATE utilisateur
+				SET username = ?, email = ?
+				WHERE id = ?
+				AND deleted_at IS NULL';
+
+		$statement = $this->db->prepare($sql);
+		$statement->execute([$username, $email, $id]);
+
+		return $statement->rowCount();
+	}
 }
