@@ -310,8 +310,8 @@ $canWrite = in_array(
                                     Modifier
                                 </a>
 
-                                <form class="delete-form" method="post"
-                                    action="<?= htmlspecialchars($deleteUrl, ENT_QUOTES, 'UTF-8') ?>">
+                                <form class="delete-form" method="POST"
+                                    action="/produits/delete/<?= $produit['id'] ?>">
 
                                     <button class="btn-delete" type="submit">
                                         Supprimer
