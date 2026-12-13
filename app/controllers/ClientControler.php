@@ -133,4 +133,16 @@ class ClientControler
 
 		Flight::redirect('/client');
 	}
+
+	public function supprimer(int $id): void
+	{
+		try {
+			$this->clientService->softDelete($id);
+		} catch (InvalidArgumentException $e) {
+			Flight::halt(404, $e->getMessage());
+			return;
+		}
+
+		Flight::redirect('/client');
+	}
 }
