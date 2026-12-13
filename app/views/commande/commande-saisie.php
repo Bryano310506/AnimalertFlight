@@ -4,6 +4,7 @@ $isEdit = isset($commande) && !empty($commande['id']);
 
 $reference = $isEdit ? $commande['reference'] : '';
 $idClient = $isEdit ? $commande['id_client'] : '';
+$idGestionnaire = $isEdit ? ($commande['id_gestionnaire'] ?? '') : '';
 $dateCommande = $isEdit ? $commande['date_commande'] : date('Y-m-d');
 $remarques = $isEdit ? ($commande['remarques'] ?? '') : '';
 
@@ -84,6 +85,37 @@ $remarques = $isEdit ? ($commande['remarques'] ?? '') : '';
 
                 </div>
 
+                <!-- Gestionnaire -->
+                <div class="mb-3">
+
+                    <label for="id_gestionnaire" class="form-label">
+                        Gestionnaire
+                    </label>
+
+                    <select
+                        class="form-select"
+                        id="id_gestionnaire"
+                        name="id_gestionnaire"
+                        required
+                    >
+
+                        <option value="">-- Choisir un gestionnaire --</option>
+
+                        <?php foreach ($gestionnaires as $gestionnaire): ?>
+
+                            <option
+                                value="<?= $gestionnaire['id'] ?>"
+                                <?= $idGestionnaire == $gestionnaire['id'] ? 'selected' : '' ?>
+                            >
+                                <?= htmlspecialchars($gestionnaire['username']) ?>
+                            </option>
+
+                        <?php endforeach; ?>
+
+                    </select>
+
+                </div>
+
                 <!-- Date -->
                 <div class="mb-3">
 
@@ -124,7 +156,7 @@ $remarques = $isEdit ? ($commande['remarques'] ?? '') : '';
 
                     <button type="submit" class="btn btn-primary">
 
-                        <?= $isEdit ? 'Enregistrer les modifications' : 'Créer la commande' ?>
+                        <?= $isEdit ? 'Enregistrer les modifications' : 'Continuer vers les produits' ?>
 
                     </button>
 

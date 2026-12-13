@@ -3,16 +3,21 @@
 namespace app\services;
 
 use app\models\Commande;
+use app\models\CommandeLigne;
 use InvalidArgumentException;
 use RuntimeException;
 
 class CommandeService
 {
     protected Commande $commandeModel;
+    protected CommandeLigne $ligneModel;
 
-    public function __construct(Commande $commandeModel)
-    {
+    public function __construct(
+        Commande $commandeModel,
+        CommandeLigne $ligneModel
+    ) {
         $this->commandeModel = $commandeModel;
+        $this->ligneModel = $ligneModel;
     }
 
     public function findAll(): array
@@ -30,7 +35,7 @@ class CommandeService
         return $this->commandeModel->findDetailsById($id);
     }
 
-    public function creerCommande(int $idUtilisateur, array $data): int
+    public function preparerCreation(array $data): array
     {
         // Vérifier le client
         $idClient = filter_var(
@@ -65,13 +70,20 @@ class CommandeService
             );
         }
 
-        // Récupérer le gestionnaire connecté
-        $idGestionnaire = $this->commandeModel
-            ->findGestionnaireIdByUtilisateurId($idUtilisateur);
+        $idGestionnaire = filter_var(
+            $data['id_gestionnaire'] ?? null,
+            FILTER_VALIDATE_INT
+        );
 
-        if ($idGestionnaire === null) {
+        if ($idGestionnaire === false || $idGestionnaire === null || $idGestionnaire <= 0) {
             throw new InvalidArgumentException(
-                'Aucun gestionnaire associé à cet utilisateur.'
+                'Veuillez sélectionner un gestionnaire valide.'
+            );
+        }
+
+        if (!$this->commandeModel->existeGestionnaire($idGestionnaire)) {
+            throw new InvalidArgumentException(
+                'Le gestionnaire sélectionné est introuvable.'
             );
         }
 
@@ -85,8 +97,7 @@ class CommandeService
             );
         }
 
-        // Préparer les données à enregistrer
-        $commande = [
+        return [
             'reference' => $reference,
             'id_client' => $idClient,
             'id_gestionnaire' => $idGestionnaire,
@@ -94,8 +105,47 @@ class CommandeService
             'remarques' => trim($data['remarques'] ?? ''),
             'date_commande' => $data['date_commande'] ?? date('Y-m-d')
         ];
+    }
 
-        return $this->commandeModel->save($commande);
+    public function finaliserCreation(array $commande, array $lignes): int
+    {
+        if ($lignes === []) {
+            throw new InvalidArgumentException(
+                'Ajoutez au moins un produit avant de valider la commande.'
+            );
+        }
+
+        foreach ($lignes as $ligne) {
+            $idProduit = filter_var(
+                $ligne['id_produit'] ?? null,
+                FILTER_VALIDATE_INT
+            );
+            $quantite = filter_var(
+                $ligne['quantite'] ?? null,
+                FILTER_VALIDATE_INT
+            );
+
+            if ($idProduit === false || $idProduit === null || $idProduit <= 0 ||
+                $quantite === false || $quantite === null || $quantite <= 0) {
+                throw new InvalidArgumentException(
+                    'Un produit ou une quantité est invalide.'
+                );
+            }
+        }
+
+        return $this->commandeModel->transaction(function () use ($commande, $lignes): int {
+            $idCommande = $this->commandeModel->save($commande);
+
+            foreach ($lignes as $ligne) {
+                $this->ligneModel->ajouter(
+                    $idCommande,
+                    (int) $ligne['id_produit'],
+                    (int) $ligne['quantite']
+                );
+            }
+
+            return $idCommande;
+        });
     }
 
     public function update(int $id, array $data): int
@@ -123,6 +173,18 @@ class CommandeService
             );
         }
 
+        $idGestionnaire = filter_var(
+            $data['id_gestionnaire'] ?? null,
+            FILTER_VALIDATE_INT
+        );
+
+        if ($idGestionnaire === false || $idGestionnaire === null || $idGestionnaire <= 0 ||
+            !$this->commandeModel->existeGestionnaire($idGestionnaire)) {
+            throw new InvalidArgumentException(
+                'Veuillez sélectionner un gestionnaire valide.'
+            );
+        }
+
         $reference = trim($data['reference'] ?? '');
 
         if ($reference === '') {
@@ -144,6 +206,7 @@ class CommandeService
         return $this->commandeModel->update($id, [
             'reference' => $reference,
             'id_client' => $idClient,
+            'id_gestionnaire' => $idGestionnaire,
             'remarques' => trim($data['remarques'] ?? ''),
             'date_commande' => $data['date_commande'] ?? date('Y-m-d')
         ]);

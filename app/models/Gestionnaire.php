@@ -18,7 +18,11 @@ class Gestionnaire
 
 	public function findAll(): array
 	{
-		$statement = $this->db->prepare('SELECT * FROM ' . self::TABLE_NAME);
+		$sql = 'SELECT g.*, u.username
+			FROM ' . self::TABLE_NAME . ' g
+			INNER JOIN utilisateur u ON u.id = g.id_utilisateur
+			ORDER BY u.username';
+		$statement = $this->db->prepare($sql);
 		$statement->execute();
 
 		return $statement->fetchAll(PDO::FETCH_ASSOC);
