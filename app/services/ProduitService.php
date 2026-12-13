@@ -161,6 +161,15 @@ class ProduitService
         return $this->produitModel->update($id, $result['data']);
     }
 
+    public function softDelete(int $id): void
+    {
+        if ($this->produitModel->findById($id) === false) {
+            throw new InvalidArgumentException('Produit introuvable.');
+        }
+
+        $this->produitModel->softDelete($id);
+    }
+
     public function findAllTypes(): array
     {
         return $this->produitModel->findAllTypes();
