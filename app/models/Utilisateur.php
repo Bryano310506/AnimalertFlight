@@ -171,4 +171,32 @@ class Utilisateur
 
 		return $statement->rowCount();
 	}
+
+	public function findPasswordById(int $id): ?string
+	{
+		$sql = 'SELECT password
+				FROM utilisateur
+				WHERE id = ?
+				AND deleted_at IS NULL';
+
+		$statement = $this->db->prepare($sql);
+		$statement->execute([$id]);
+
+		$password = $statement->fetchColumn();
+
+		return $password === false ? null : $password;
+	}
+
+	public function updatePassword(int $id, string $nouveauMotDePasseHache): int
+	{
+		$sql = 'UPDATE utilisateur
+				SET password = ?
+				WHERE id = ?
+				AND deleted_at IS NULL';
+
+		$statement = $this->db->prepare($sql);
+		$statement->execute([$nouveauMotDePasseHache, $id]);
+
+		return $statement->rowCount();
+	}
 }
