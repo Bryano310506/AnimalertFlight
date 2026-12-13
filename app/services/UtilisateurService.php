@@ -55,4 +55,9 @@ class UtilisateurService
 	{
 		return $this->utilisateurModel->update($id, $data);
 	}
+
+	public function findProfileById(int $id): ?array
+	{
+		return $this->utilisateurModel->findProfileById($id);
+	}
 }
