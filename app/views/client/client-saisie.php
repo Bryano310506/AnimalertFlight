@@ -32,8 +32,24 @@ $e = static fn(?string $value): string => htmlspecialchars((string) ($value ?? '
         }
         h1 {
             margin-top: 0;
-            margin-bottom: 20px;
+            margin-bottom: 6px;
             font-size: 22px;
+        }
+        .breadcrumb {
+            margin: 0 0 20px;
+            padding: 0;
+            color: #6c757d;
+            font-size: 14px;
+            list-style: none;
+        }
+        .breadcrumb li {
+            display: inline;
+        }
+        .breadcrumb li + li::before {
+            content: ' / ';
+        }
+        .breadcrumb a {
+            color: #0d6efd;
         }
         .form-group {
             margin-bottom: 14px;
@@ -103,6 +119,12 @@ $e = static fn(?string $value): string => htmlspecialchars((string) ($value ?? '
 <body>
     <div class="form-container">
         <h1><?= $isEdit ? 'Modifier le client' : 'Ajouter un client' ?></h1>
+        <nav aria-label="Fil d'Ariane">
+            <ol class="breadcrumb">
+                <li><a href="/client">Liste des clients</a></li>
+                <li aria-current="page"><?= $isEdit ? 'Modifier le client' : 'Ajouter un client' ?></li>
+            </ol>
+        </nav>
 
 
 

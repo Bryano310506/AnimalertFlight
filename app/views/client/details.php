@@ -3,18 +3,23 @@ if (session_status() === PHP_SESSION_NONE) {
     session_start();
 }
 
-$role = $_SESSION['auth_user']['role'] ?? null;
+$proprietaire = $proprietaire ?? [];
+$action_suppr = $action_suppr ?? false;
 
-$canWrite = in_array(
-    $role,
-    ['ADMINISTRATEUR', 'GESTIONNAIRE'],
-    true
-);
+$canWrite = $action_suppr;
 ?>
 
 <div class="container mt-4 mb-5">
     <div class="d-flex justify-content-between align-items-center mb-4">
-        <h2>Fiche du propriétaire</h2>
+        <div>
+            <h2>Fiche du propriétaire</h2>
+            <nav aria-label="Fil d'Ariane">
+                <ol class="breadcrumb mb-0">
+                    <li class="breadcrumb-item"><a href="/client">Liste des clients</a></li>
+                    <li class="breadcrumb-item active" aria-current="page">Fiche du propriétaire</li>
+                </ol>
+            </nav>
+        </div>
         <?php if ($canWrite): ?>
             <?= $proprietaire['action_suppression'] ?>
         <?php endif; ?>

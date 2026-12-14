@@ -58,6 +58,25 @@ $paginationUrl = static function (int $page) use ($sortColumn, $sortOrder, $sear
         .page-header h1 {
             margin: 0;
         }
+        .title-block {
+            flex: 1;
+        }
+        .breadcrumb {
+            margin: 6px 0 0;
+            padding: 0;
+            color: #6c757d;
+            font-size: 14px;
+            list-style: none;
+        }
+        .breadcrumb li {
+            display: inline;
+        }
+        .breadcrumb li + li::before {
+            content: ' / ';
+        }
+        .breadcrumb a {
+            color: #0d6efd;
+        }
         .search-control {
             display: flex;
             align-items: center;
@@ -212,7 +231,14 @@ $paginationUrl = static function (int $page) use ($sortColumn, $sortOrder, $sear
 </head>
 <body>
     <div class="page-header">
-        <h1>Liste des clients</h1>
+        <div class="title-block">
+            <h1>Liste des clients</h1>
+            <nav aria-label="Fil d'Ariane">
+                <ol class="breadcrumb">
+                    <li aria-current="page">Liste des clients</li>
+                </ol>
+            </nav>
+        </div>
         <div class="search-control">
             <label for="client-search">Recherche</label>
             <input id="client-search" type="search" value="<?= htmlspecialchars((string) $search, ENT_QUOTES, 'UTF-8') ?>" placeholder="Rechercher un client">
