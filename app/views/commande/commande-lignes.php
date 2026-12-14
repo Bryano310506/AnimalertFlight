@@ -1,4 +1,7 @@
 <?php
+$commande = $commande ?? [];
+$produits = $produits ?? [];
+$total = $total ?? 0;
 $idCommande = $commande['id'];
 ?>
 
@@ -9,6 +12,15 @@ $idCommande = $commande['id'];
 
         <div>
             <h2>Gestion des lignes de commande</h2>
+            <nav aria-label="Fil d'Ariane">
+                <ol class="breadcrumb mb-0">
+                    <li class="breadcrumb-item"><a href="/commande">Liste des commandes</a></li>
+                    <li class="breadcrumb-item">
+                        <a href="/commande/<?= $idCommande ?>"><?= htmlspecialchars($commande['reference']) ?></a>
+                    </li>
+                    <li class="breadcrumb-item active" aria-current="page">Gestion des lignes</li>
+                </ol>
+            </nav>
             <p class="text-muted mb-0">
                 Commande : <?= htmlspecialchars($commande['reference']) ?>
             </p>

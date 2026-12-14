@@ -1,4 +1,6 @@
 <?php
+$commande = $commande ?? [];
+$clients = $clients ?? [];
 $clientNom = '';
 foreach ($clients as $client) {
     if ((int) $client['id'] === (int) $commande['id_client']) {
@@ -7,6 +9,8 @@ foreach ($clients as $client) {
     }
 }
 
+$gestionnaires = $gestionnaires ?? [];
+
 $gestionnaireNom = '';
 foreach ($gestionnaires as $gestionnaire) {
     if ((int) $gestionnaire['id'] === (int) $commande['id_gestionnaire']) {
@@ -14,12 +18,22 @@ foreach ($gestionnaires as $gestionnaire) {
         break;
     }
 }
+$produits = $produits ?? [];
+$lignes = $lignes ?? [];
+$total = $total ?? 0;
 ?>
 
 <div class="container mt-4">
     <div class="d-flex justify-content-between align-items-center mb-4">
         <div>
             <h2>Produits de la nouvelle commande</h2>
+            <nav aria-label="Fil d'Ariane">
+                <ol class="breadcrumb mb-0">
+                    <li class="breadcrumb-item"><a href="/commande">Liste des commandes</a></li>
+                    <li class="breadcrumb-item"><a href="/commande/create">Créer une commande</a></li>
+                    <li class="breadcrumb-item active" aria-current="page">Produits de la nouvelle commande</li>
+                </ol>
+            </nav>
             <p class="text-muted mb-0">
                 Référence : <?= htmlspecialchars($commande['reference']) ?>
             </p>

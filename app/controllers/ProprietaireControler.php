@@ -52,8 +52,11 @@ class ProprietaireControler
 			return;
 		}
 
+		$role = $_SESSION['auth_user']['role'] ?? null;
+
 		Flight::render('client/details', [
-			'proprietaire' => $proprietaire
+			'proprietaire' => $proprietaire,
+			'action_suppr' => in_array($role, ['ADMINISTRATEUR', 'GESTIONNAIRE'], true)
 		]);
 
 	}

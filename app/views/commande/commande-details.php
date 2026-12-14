@@ -1,5 +1,8 @@
 <?php
 
+$commande = $commande ?? [];
+$total = $total ?? 0;
+
 $idCommande = $commande['id'];
 
 $utilisateur = $_SESSION['auth_user'] ?? [];
@@ -14,7 +17,15 @@ $estGestionnaire = isset($utilisateur['role'])
     <!-- En-tête -->
     <div class="d-flex justify-content-between align-items-center mb-4">
 
-        <h2>Détails de la commande</h2>
+        <div>
+            <h2>Détails de la commande</h2>
+            <nav aria-label="Fil d'Ariane">
+                <ol class="breadcrumb mb-0">
+                    <li class="breadcrumb-item"><a href="/commande">Liste des commandes</a></li>
+                    <li class="breadcrumb-item active" aria-current="page">Détails de la commande</li>
+                </ol>
+            </nav>
+        </div>
 
         <a href="/commande" class="btn btn-secondary">
             Retour à la liste
