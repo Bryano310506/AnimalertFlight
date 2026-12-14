@@ -24,7 +24,7 @@ class UtilisateurControler
 		$verificationResult = $this->utilisateurService->verifyEmail((int)$userId);
 
 		if ($verificationResult) {
-			Flight::redirect('/login?registered=1');
+			Flight::redirect('/login?verified=1');
 		} else {
 			Flight::redirect('/login');
 		}
@@ -39,6 +39,9 @@ class UtilisateurControler
 		\Flight::render('auth/login', [
 			'error' => null,
 			'registered' => isset($_GET['registered']) && $_GET['registered'] === '1',
+			'verified' => isset($_GET['verified']) && $_GET['verified'] === '1',
+			'verificationRequired' => false,
+			'verificationEmail' => '',
 			'verificationLink' => $verificationUserId !== null && $verificationUserId > 0
 				? '/verify-email?user_id=' . urlencode((string) $verificationUserId)
 				: null,
@@ -62,6 +65,10 @@ class UtilisateurControler
 			\Flight::render('auth/login', [
 				'error' => 'Connexion impossible. Vérifiez vos informations et réessayez.',
 				'registered' => false,
+				'verified' => false,
+				'verificationRequired' => false,
+				'verificationEmail' => '',
+				'verificationLink' => null,
 			]);
 			return;
 		}
@@ -133,6 +140,26 @@ class UtilisateurControler
 
 		\Flight::redirect('/login?registered=1&verification_sent=1&verification_user_id='
 			. urlencode((string) $userId));
+	}
+
+	public function resendEmailVerification(array $data): void
+	{
+		$email = isset($data['email']) && is_string($data['email'])
+			? trim($data['email'])
+			: '';
+
+		$userId = $this->utilisateurService->resendEmailVerification($email);
+
+		\Flight::render('auth/login', [
+			'error' => null,
+			'registered' => false,
+			'verified' => false,
+			'verificationRequired' => true,
+			'verificationEmail' => $email,
+			'verificationLink' => $userId !== null
+				? '/verify-email?user_id=' . urlencode((string) $userId)
+				: null,
+		]);
 	}
 
 	public function findAll(): array

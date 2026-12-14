@@ -361,6 +361,10 @@ $CommandeController = static function () use ($app): CommandeControler {
         $Usercontroller()->register($_POST);
     });
 
+	$router->post('/resend-verification', static function () use ($Usercontroller): void {
+		$Usercontroller()->resendEmailVerification($_POST);
+	});
+
     $router->get('/password-reset', static function () use ($PasswordResetController): void {
         $PasswordResetController()->showRequestForm();
     });

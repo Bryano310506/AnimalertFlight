@@ -51,6 +51,26 @@ class UtilisateurService
 		return $user;
 	}
 
+	public function resendEmailVerification(string $email): ?int
+	{
+		$email = trim($email);
+
+		if (filter_var($email, FILTER_VALIDATE_EMAIL) === false) {
+			return null;
+		}
+
+		$user = $this->utilisateurModel->findByEmail($email);
+
+		if ($user === null || $user['email_verified_at'] !== null) {
+			return null;
+		}
+
+		$userId = (int) $user['id'];
+		$this->writeEmailVerificationLink($email, $userId);
+
+		return $userId;
+	}
+
 	public function register(string $username, string $email, string $password): ?int
 	{
 		if ($this->utilisateurModel->accountExists($username, $email)) {
