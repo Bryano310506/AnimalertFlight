@@ -11,8 +11,8 @@
 		<h1>Connexion</h1>
 		<p class="intro">Connectez-vous à votre compte AnimalertFlight.</p>
 
-		<?php if (!empty($registered)): ?>
-			<p class="notice" role="status">Votre compte a été créé. Vous pouvez maintenant vous connecter.</p>
+		<?php if (!empty($registered) && !empty($verificationLink)): ?>
+			<p class="notice" role="status">Votre compte a été créé, <a href="<?= htmlspecialchars($verificationLink, ENT_QUOTES, 'UTF-8') ?>">Vérifier mon adresse e-mail</a></p>
 		<?php endif; ?>
 		<?php if (!empty($error)): ?>
 			<p class="error" role="alert"><?= htmlspecialchars($error, ENT_QUOTES, 'UTF-8') ?></p>
