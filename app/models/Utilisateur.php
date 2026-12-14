@@ -199,4 +199,25 @@ class Utilisateur
 
 		return $statement->rowCount();
 	}
+
+	public function findByEmail(string $email): ?array
+	{
+		$sql = 'SELECT id, username, email
+				FROM utilisateur
+				WHERE email = ?
+				AND deleted_at IS NULL
+				LIMIT 1';
+
+		$statement = $this->db->prepare($sql);
+		$statement->execute([$email]);
+
+		$user = $statement->fetch(PDO::FETCH_ASSOC);
+
+		return $user === false ? null : $user;
+	}
+
+	public function getConnection(): PDO
+	{
+		return $this->db;
+	}
 }

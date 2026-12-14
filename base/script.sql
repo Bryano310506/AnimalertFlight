@@ -176,3 +176,18 @@ CREATE TABLE commande_ligne (
 SELECT COALESCE(SUM(quantite * prix_unitaire), 0) AS total
 FROM commande_ligne
 WHERE id_commande = 1;
+
+CREATE TABLE password_reset_tokens (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    id_utilisateur INTEGER,
+    email TEXT NOT NULL,
+    token_hash TEXT NOT NULL,
+    date_creation TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    date_expiration TEXT NOT NULL,
+    date_utilisation TEXT DEFAULT NULL,
+    FOREIGN KEY (id_utilisateur) REFERENCES utilisateur(id)
+);
+
+
+CREATE INDEX idx_password_reset_token_hash
+ON password_reset_tokens(token_hash);

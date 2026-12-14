@@ -175,7 +175,6 @@ class UtilisateurControler
 		try {
 			$this->utilisateurService->updateProfile($id, $username, $email);
 
-			// Actualiser les informations dans la session
 			$_SESSION['auth_user']['username'] = $username;
 			$_SESSION['auth_user']['email'] = $email;
 
