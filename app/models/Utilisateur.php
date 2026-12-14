@@ -9,7 +9,7 @@ use RuntimeException;
 class Utilisateur
 {
 	protected const TABLE_NAME = 'utilisateur';
-	protected const COLUMNS = ['username', 'email', 'password', 'date_creation', 'email_verified_at', 'id_role'];
+	protected const COLUMNS = ['username', 'email', 'password', 'date_creation', 'email_verified_at', 'old_email', 'id_role'];
 	protected PDO $db;
 
 	public function __construct(PDO $db)
