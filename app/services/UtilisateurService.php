@@ -24,6 +24,39 @@ class UtilisateurService
 		return $this->utilisateurModel->findById($id);
 	}
 
+	public function updateEmail(int $id_user, string $email): int|bool
+	{
+		$email = trim($email);
+
+		$user = $this->utilisateurModel->findById($id_user);
+
+		if (!$user) {
+			return false;
+		}
+
+		if (!$this->updateVerificationOldEmail($id_user, $email)) {
+			return false;
+		}
+
+		return $this->utilisateurModel->update($id_user, ['email' => $email, 'email_verified_at' => null, 'old_email' => $user['email']]);
+	}
+
+	public function updateVerificationOldEmail(int $id_user, string $email): bool
+	{
+		$user = $this->utilisateurModel->findById($id_user);
+
+		if (!$user) {
+			return false;
+		}
+
+		if($user['old_email'] !== null && $user['old_email'] !== $email) {
+			return false;
+		}
+
+		return true;
+
+	}
+
 	public function verifyEmail(int $userId): bool
 	{
 		$user = $this->utilisateurModel->findById($userId);
