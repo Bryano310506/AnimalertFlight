@@ -54,6 +54,26 @@ $prixFormate = number_format((float) $prixUnitaire, 2, ',', ' ');
         .page-header h1 {
             margin: 0;
         }
+        .title-block {
+            flex: 1;
+        }
+        .breadcrumb {
+            margin: 6px 0 0;
+            padding: 0;
+            color: #6c757d;
+            font-size: 14px;
+            list-style: none;
+        }
+        .breadcrumb li {
+            display: inline;
+        }
+        .breadcrumb li + li::before {
+            content: ' / ';
+            color: #6c757d;
+        }
+        .breadcrumb a {
+            color: #0d6efd;
+        }
         .header-actions {
             display: flex;
             align-items: center;
@@ -135,7 +155,15 @@ $prixFormate = number_format((float) $prixUnitaire, 2, ',', ' ');
 </head>
 <body>
     <div class="page-header">
-        <h1>Détails du produit</h1>
+        <div class="title-block">
+            <h1>Détails du produit</h1>
+            <nav aria-label="Fil d’Ariane">
+                <ol class="breadcrumb">
+                    <li><a href="/produits">Liste des produits</a></li>
+                    <li aria-current="page">Détails du produit</li>
+                </ol>
+            </nav>
+        </div>
         <div class="header-actions">
             <a class="btn-back" href="<?= htmlspecialchars('/produits', ENT_QUOTES, 'UTF-8') ?>">&larr; Retour</a>
         </div>

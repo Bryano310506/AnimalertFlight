@@ -15,6 +15,15 @@ $e = static fn(?string $value): string => htmlspecialchars((string) ($value ?? '
         <?= $isEdit ? 'Modifier un produit' : 'Ajouter un produit' ?>
     </h2>
 
+    <nav aria-label="Fil d’Ariane" class="mb-4">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="/produits">Liste des produits</a></li>
+            <li class="breadcrumb-item active" aria-current="page">
+                <?= $isEdit ? 'Modifier un produit' : 'Ajouter un produit' ?>
+            </li>
+        </ol>
+    </nav>
+
     <form
         method="POST"
         action="<?= $isEdit ? '/produits/update/' . $e((string) $produit['id']) : '/produits/create' ?>"
