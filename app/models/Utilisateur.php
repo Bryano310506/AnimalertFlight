@@ -36,7 +36,7 @@ class Utilisateur
 	public function findForAuthentication(string $identifier): ?array
 	{
 		$statement = $this->db->prepare(
-			'SELECT u.id, u.username, u.email, u.password, u.id_role, r.libelle AS role '
+			'SELECT u.id, u.username, u.email, u.password, u.email_verified_at, u.id_role, r.libelle AS role '
 			. 'FROM ' . self::TABLE_NAME . ' u '
 			. 'INNER JOIN roles r ON r.id = u.id_role '
 			. 'WHERE u.username = ? OR u.email = ? LIMIT 1'
@@ -202,7 +202,7 @@ class Utilisateur
 
 	public function findByEmail(string $email): ?array
 	{
-		$sql = 'SELECT id, username, email
+		$sql = 'SELECT id, username, email, email_verified_at
 				FROM utilisateur
 				WHERE email = ?
 				AND deleted_at IS NULL
