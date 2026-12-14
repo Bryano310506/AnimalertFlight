@@ -28,6 +28,10 @@ use app\models\Commande;
 use app\models\CommandeLigne;
 use app\services\CommandeLigneService;
 
+use app\controllers\PasswordResetController;
+use app\models\PasswordResetToken;
+use app\services\PasswordResetService;
+
 /**
  * @var Router $router
  * @var Engine $app
@@ -38,6 +42,23 @@ $router->group('', function (Router $router) use ($app) {
     $Usercontroller = static function () use ($app): UtilisateurControler {
         return new UtilisateurControler(
             new UtilisateurService(new Utilisateur($app->db()))
+        );
+    };
+
+    $PasswordResetController = static function () use ($app): \app\controllers\PasswordResetController {
+
+        $db = $app->db();
+
+        $utilisateurModel = new \app\models\Utilisateur($db);
+        $tokenModel = new \app\models\PasswordResetToken($db);
+
+        $passwordResetService = new \app\services\PasswordResetService(
+            $utilisateurModel,
+            $tokenModel
+        );
+
+        return new \app\controllers\PasswordResetController(
+            $passwordResetService
         );
     };
 
@@ -331,6 +352,22 @@ $CommandeController = static function () use ($app): CommandeControler {
 
     $router->post('/register', static function () use ($Usercontroller): void {
         $Usercontroller()->register($_POST);
+    });
+
+    $router->get('/password-reset', static function () use ($PasswordResetController): void {
+        $PasswordResetController()->showRequestForm();
+    });
+
+    $router->post('/password-reset', static function () use ($PasswordResetController): void {
+        $PasswordResetController()->requestReset($_POST);
+    });
+
+    $router->get('/reset-password', static function () use ($PasswordResetController): void {
+        $PasswordResetController()->showResetForm();
+    });
+
+    $router->post('/reset-password', static function () use ($PasswordResetController): void {
+        $PasswordResetController()->resetPassword($_POST);
     });
 
     $router->group('/profil', function (Router $router) use ($Usercontroller) {
