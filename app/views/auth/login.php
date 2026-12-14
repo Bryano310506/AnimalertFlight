@@ -28,6 +28,10 @@
 			<button type="submit">Se connecter</button>
 		</form>
 
+		<div class="text-center mt-3">
+			<a href="/password-reset">Mot de passe oublié ?</a>
+		</div>
+
 		<p class="alternate">Pas encore de compte ? <a href="/register">Créer un compte</a></p>
 	</main>
 </body>
