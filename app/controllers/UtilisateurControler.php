@@ -3,6 +3,7 @@
 namespace app\controllers;
 
 use app\services\UtilisateurService;
+use Flight;
 
 class UtilisateurControler
 {
@@ -13,11 +14,34 @@ class UtilisateurControler
 		$this->utilisateurService = $utilisateurService;
 	}
 
+	public function verifyEmail(?string $userId): void
+	{
+		if ($userId === null) {
+			Flight::redirect('/login');
+			return;
+		}
+
+		$verificationResult = $this->utilisateurService->verifyEmail((int)$userId);
+
+		if ($verificationResult) {
+			Flight::redirect('/login?registered=1');
+		} else {
+			Flight::redirect('/login');
+		}
+	}
+
 	public function showLogin(): void
 	{
+		$verificationUserId = isset($_GET['verification_user_id'])
+			? (int) $_GET['verification_user_id']
+			: null;
+
 		\Flight::render('auth/login', [
 			'error' => null,
 			'registered' => isset($_GET['registered']) && $_GET['registered'] === '1',
+			'verificationLink' => $verificationUserId !== null && $verificationUserId > 0
+				? '/verify-email?user_id=' . urlencode((string) $verificationUserId)
+				: null,
 		]);
 	}
 
@@ -92,7 +116,11 @@ class UtilisateurControler
 			&& strlen($password) <= 4096
 			&& hash_equals($password, $passwordConfirmation);
 
-		if (!$isValid || !$this->utilisateurService->register($username, $email, $password)) {
+		$userId = $isValid
+			? $this->utilisateurService->register($username, $email, $password)
+			: null;
+
+		if (!$isValid || $userId === null) {
 			\Flight::render('auth/register', [
 				'error' => 'Impossible de créer le compte avec ces informations.',
 				'old' => [
@@ -103,7 +131,8 @@ class UtilisateurControler
 			return;
 		}
 
-		\Flight::redirect('/login?registered=1');
+		\Flight::redirect('/login?registered=1&verification_sent=1&verification_user_id='
+			. urlencode((string) $userId));
 	}
 
 	public function findAll(): array
