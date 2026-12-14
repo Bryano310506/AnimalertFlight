@@ -50,6 +50,8 @@ $canWrite = in_array(
     ['ADMINISTRATEUR', 'GESTIONNAIRE'],
     true
 );
+$canDelete = $canWrite
+    && ($_SESSION['auth_user']['email_verified_at'] ?? null) !== null;
 ?>
 <!DOCTYPE html>
 <html lang="fr">
@@ -310,14 +312,16 @@ $canWrite = in_array(
                                     Modifier
                                 </a>
 
-                                <form class="delete-form" method="POST"
-                                    action="/produits/delete/<?= $produit['id'] ?>">
+                                <?php if ($canDelete): ?>
+                                    <form class="delete-form" method="POST"
+                                        action="/produits/delete/<?= $produit['id'] ?>">
 
-                                    <button class="btn-delete" type="submit">
-                                        Supprimer
-                                    </button>
+                                        <button class="btn-delete" type="submit">
+                                            Supprimer
+                                        </button>
 
-                                </form>
+                                    </form>
+                                <?php endif; ?>
 
                             <?php endif; ?>
                         </td>
