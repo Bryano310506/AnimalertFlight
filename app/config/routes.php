@@ -326,6 +326,13 @@ $CommandeController = static function () use ($app): CommandeControler {
 
     }, [new RoleMiddleware(['ADMINISTRATEUR', 'GESTIONNAIRE'])]);
 
+    $router->get('/verify-email', function() use ($Usercontroller) {
+        $userId = $_GET['user_id'] ?? null;
+
+        $Usercontroller()->verifyEmail($userId);
+
+    });
+
     $router->group('/errors', function (Router $router) {
 
         $router->get('/acces-refuse', function () {
