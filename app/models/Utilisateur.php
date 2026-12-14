@@ -57,7 +57,7 @@ class Utilisateur
 		return $statement->fetchColumn() !== false;
 	}
 
-	public function createAccount(string $username, string $email, string $password, string $role = 'VISITEUR'): void
+	public function createAccount(string $username, string $email, string $password, string $role = 'VISITEUR'): int
 	{
 		$statement = $this->db->prepare("SELECT id FROM roles WHERE UPPER(libelle) = ? LIMIT 1");
 		$statement->execute([$role]);
@@ -67,7 +67,7 @@ class Utilisateur
 			throw new RuntimeException('The ' . $role . ' role is not configured.');
 		}
 
-		$this->save([
+		return (int) $this->save([
 			'username' => $username,
 			'email' => $email,
 			'password' => $password,
