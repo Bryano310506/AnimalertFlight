@@ -47,9 +47,6 @@ class PasswordResetController
         ]);
     }
 
-    /**
- * Afficher le formulaire de nouveau mot de passe.
- */
 public function showResetForm(): void
 {
     $token = $_GET['token'] ?? '';
