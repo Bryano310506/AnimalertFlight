@@ -4,13 +4,13 @@ PRAGMA foreign_keys = ON;
 -- 1. UTILISATEURS ET ROLES
 -- =====================================================
 
-CREATE TABLE roles(
+CREATE TABLE IF NOT EXISTS  roles (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     libelle TEXT NOT NULL
 );
 -- Veterinaire, Administrateur, Secretaire, Client
 
-CREATE TABLE utilisateur (
+CREATE TABLE IF NOT EXISTS  utilisateur (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     username TEXT NOT NULL UNIQUE,
     email TEXT NOT NULL UNIQUE,
@@ -21,12 +21,12 @@ CREATE TABLE utilisateur (
     id_role INTEGER NOT NULL REFERENCES roles(id)
 );
 
-CREATE TABLE veterinaire (
+CREATE TABLE IF NOT EXISTS veterinaire (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     id_utilisateur INTEGER UNIQUE REFERENCES utilisateur(id) ON DELETE SET NULL
 );
 
-CREATE TABLE gestionnaire (
+CREATE TABLE IF NOT EXISTS gestionnaire  (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     id_utilisateur INTEGER UNIQUE REFERENCES utilisateur(id) ON DELETE SET NULL
 );
@@ -35,12 +35,12 @@ CREATE TABLE gestionnaire (
 -- 2. CLIENTS ET PROPRIETAIRES
 -- =====================================================
 
-CREATE TABLE statut_client(
+CREATE TABLE IF NOT EXISTS statut_client  (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     libelle TEXT NOT NULL UNIQUE
 );
 
-CREATE TABLE client (
+CREATE TABLE IF NOT EXISTS client  (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     nom TEXT NOT NULL,
     email TEXT NOT NULL,
@@ -50,7 +50,7 @@ CREATE TABLE client (
     id_statut INTEGER REFERENCES statut_client(id)
 );
 
-CREATE TABLE proprietaire (
+CREATE TABLE IF NOT EXISTS proprietaire  (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     id_client INTEGER UNIQUE REFERENCES client(id) ON DELETE SET NULL
 );
@@ -59,12 +59,12 @@ CREATE TABLE proprietaire (
 -- 3. ANIMAUX
 -- =====================================================
 
-CREATE TABLE espece (
+CREATE TABLE IF NOT EXISTS espece  (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     libelle TEXT NOT NULL UNIQUE
 );
 
-CREATE TABLE race (
+CREATE TABLE IF NOT EXISTS race (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     id_espece INTEGER NOT NULL REFERENCES espece(id),
     nom TEXT NOT NULL,
@@ -72,12 +72,12 @@ CREATE TABLE race (
     UNIQUE (id_espece, nom)
 );
 
-CREATE TABLE sexe (
+CREATE TABLE IF NOT EXISTS sexe  (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     libelle TEXT
 );
 
-CREATE TABLE animal (
+CREATE TABLE IF NOT EXISTS animal  (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     id_race INTEGER NOT NULL REFERENCES race(id),
     id_sexe INTEGER REFERENCES sexe(id),
@@ -88,7 +88,7 @@ CREATE TABLE animal (
     description TEXT
 );
 
-CREATE TABLE proprietaire_animal (
+CREATE TABLE IF NOT EXISTS proprietaire_animal  (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     id_proprietaire INTEGER NOT NULL REFERENCES proprietaire(id) ON DELETE CASCADE,
     id_animal INTEGER NOT NULL REFERENCES animal(id) ON DELETE CASCADE,
@@ -101,13 +101,13 @@ CREATE TABLE proprietaire_animal (
 -- 4. PRODUITS
 -- =====================================================
 
-CREATE TABLE type_produit (
+CREATE TABLE IF NOT EXISTS  type_produit (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     libelle TEXT NOT NULL UNIQUE
 );
 -- SOIN, ALIMENT, ACCESSOIRE, AUTRES
 
-CREATE TABLE produit (
+CREATE TABLE IF NOT EXISTS produit  (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     code TEXT UNIQUE,
     nom TEXT NOT NULL,
@@ -120,7 +120,7 @@ CREATE TABLE produit (
 -- 5. CONSULTATIONS ET ORDONNANCES
 -- =====================================================
 
-CREATE TABLE consultation (
+CREATE TABLE IF NOT EXISTS consultation  (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     id_proprietaire INTEGER NOT NULL REFERENCES proprietaire(id),
     id_animal INTEGER NOT NULL REFERENCES animal(id),
@@ -130,13 +130,13 @@ CREATE TABLE consultation (
     prix NUMERIC(10,2) CHECK (prix >= 0)
 );
 
-CREATE TABLE ordonnance (
+CREATE TABLE IF NOT EXISTS ordonnance  (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     id_consultation INTEGER NOT NULL REFERENCES consultation(id) ON DELETE CASCADE,
     date_ordonnance TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
 
-CREATE TABLE ordonnance_ligne (
+CREATE TABLE IF NOT EXISTS ordonnance_ligne  (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     id_ordonnance INTEGER NOT NULL REFERENCES ordonnance(id) ON DELETE CASCADE,
     id_produit INTEGER NOT NULL REFERENCES produit(id),
@@ -150,13 +150,13 @@ CREATE TABLE ordonnance_ligne (
 -- 6. COMMANDES
 -- =====================================================
 
-CREATE TABLE statut_commande(
+CREATE TABLE IF NOT EXISTS statut_commande  (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     libelle TEXT NOT NULL
 );
 -- 'EN_ATTENTE', 'EN_COURS', 'TERMINEE', 'ANNULEE'
 
-CREATE TABLE commande (
+CREATE TABLE IF NOT EXISTS commande  (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     reference TEXT NOT NULL UNIQUE,
     id_client INTEGER NOT NULL REFERENCES client(id),
@@ -166,7 +166,7 @@ CREATE TABLE commande (
     date_commande TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
 
-CREATE TABLE commande_ligne (
+CREATE TABLE IF NOT EXISTS commande_ligne  (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     id_commande INTEGER NOT NULL REFERENCES commande(id) ON DELETE CASCADE,
     id_produit INTEGER NOT NULL REFERENCES produit(id),
@@ -179,7 +179,7 @@ SELECT COALESCE(SUM(quantite * prix_unitaire), 0) AS total
 FROM commande_ligne
 WHERE id_commande = 1;
 
-CREATE TABLE password_reset_tokens (
+CREATE TABLE IF NOT EXISTS password_reset_tokens  (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     id_utilisateur INTEGER,
     email TEXT NOT NULL,
@@ -194,7 +194,7 @@ CREATE TABLE password_reset_tokens (
 CREATE INDEX idx_password_reset_token_hash
 ON password_reset_tokens(token_hash);
 
-CREATE TABLE historique_statut_commande (
+CREATE TABLE IF NOT EXISTS historique_statut_commande (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     id_commande INTEGER NOT NULL,
     ancien_id_statut INTEGER DEFAULT NULL,
@@ -218,13 +218,13 @@ CREATE TABLE historique_statut_commande (
 CREATE INDEX idx_historique_commande
 ON historique_statut_commande(id_commande, date_changement);
 
-CREATE TABLE action (
+CREATE TABLE IF NOT EXISTS action (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     code TEXT NOT NULL UNIQUE,
     libelle TEXT NOT NULL UNIQUE
 );
 
-CREATE TABLE audit_log (
+CREATE TABLE IF NOT EXISTS audit_log  (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     table_name TEXT,
     action_id INTEGER NOT NULL REFERENCES action(id),
