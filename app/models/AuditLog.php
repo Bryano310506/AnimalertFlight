@@ -24,6 +24,28 @@ class AuditLog
 		return $statement->fetchAll(PDO::FETCH_ASSOC);
 	}
 
+	public function findAllWithPagination(
+        int $page,
+        int $limit,
+        int $action_id = 1,
+    ): array {
+        $offset = ($page - 1) * $limit;
+
+        $sql = 'SELECT * FROM ' . self::TABLE_NAME . '
+                WHERE action_id = ?';
+
+        $sql .= ' LIMIT ? OFFSET ?';
+
+        $statement = $this->db->prepare($sql);
+        $statement->bindValue(1, $action_id, PDO::PARAM_INT);
+
+        $statement->bindValue(2, $limit, PDO::PARAM_INT);
+        $statement->bindValue(3, $offset, PDO::PARAM_INT);
+        $statement->execute();
+
+        return $statement->fetchAll(PDO::FETCH_ASSOC);
+    }
+
 	public function findById(int $id)
 	{
 		$statement = $this->db->prepare('SELECT * FROM ' . self::TABLE_NAME . ' WHERE id = ?');
