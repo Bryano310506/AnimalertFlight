@@ -26,11 +26,25 @@ class AuditLogController
 
 	public function index()
 	{
-        $listAudit = $this->auditLogService->findAll();
+        $filters = $this->auditLogService->normalizeFilters($_GET);
+
+        $total = $this->auditLogService->countAll($filters);
+        $totalPages = max(1, (int) ceil($total / 10));
+        $page = min($totalPages, max(1, (int) ($_GET['page'] ?? 1)));
+
+        $listAudit = $this->auditLogService->findAllWithPagination($page, 10, $filters);
         $listAction = $this->actionService->findAll();
         $listUser = $this->utilisateurService->findAll();
-		
-        return Flight::render('admin/journal', ['listAudit' => $listAudit, 'listAction' => $listAction, 'listUser' => $listUser]);
+
+        return Flight::render('admin/journal', [
+            'listAudit' => $listAudit,
+            'listAction' => $listAction,
+            'listUser' => $listUser,
+            'filters' => $filters,
+            'total' => $total,
+            'pageCourante' => $page,
+            'totalPages' => $totalPages,
+        ]);
 	}
 
 }
