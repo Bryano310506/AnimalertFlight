@@ -21,6 +21,15 @@ class AuditLogService
         return $this->auditLogModel->findAll();
     }
 
+    public function findAllWithPagination(int $page, int $limit, int $action_id): array
+	{
+		return $this->auditLogModel->findAllWithPagination(
+			max(1, $page),
+			max(1, $limit),
+			$action_id
+		);
+	}
+
 	public function writeConnection(?string $description): bool
     {
         $action = $this->actionModel->findByCode('CONNECT');
