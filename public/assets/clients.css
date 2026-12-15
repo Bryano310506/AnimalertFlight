@@ -266,8 +266,6 @@ textarea { min-height: 5rem; resize: vertical; }
 }
 .card-header h5 { font-size: 1.05rem; font-weight: 700; }
 /* Les deux en-têtes restent doux, seule la bordure gauche les distingue */
-.card-header.bg-primary { border-left: 4px solid #5aa87c; }
-.card-header.bg-success { border-left: 4px solid #8cc9a6; }
 .card-header.text-white { color: var(--c-text); }
 .card-body { padding: 1.25rem; }
 .card-header .badge, .badge {
