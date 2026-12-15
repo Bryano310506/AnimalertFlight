@@ -10,10 +10,10 @@ class UtilisateurService
 	protected Utilisateur $utilisateurModel;
 	protected AuditLogService $auditLogService;
 
-	public function __construct(Utilisateur $utilisateurModel, AuditLogService $auditLogService)
+	public function __construct(Utilisateur $utilisateurModel)
 	{
 		$this->utilisateurModel = $utilisateurModel;
-		$this->auditLogService = $auditLogService;
+		$this->auditLogService = new AuditLogService(new \app\models\AuditLog(\Flight::db()), new \app\models\Action(\Flight::db()));
 	}
 
 	public function findAll(): array

@@ -18,13 +18,12 @@ class CommandeService
     public function __construct(
         Commande $commandeModel,
         CommandeLigne $ligneModel,
-        HistoriqueStatutCommande  $historiqueModel,
-        AuditLogService $auditLogService
+        HistoriqueStatutCommande  $historiqueModel
     ) {
         $this->commandeModel = $commandeModel;
         $this->ligneModel = $ligneModel;
         $this->historiqueModel = $historiqueModel;
-        $this->auditLogService = $auditLogService;
+        $this->auditLogService = new AuditLogService(new \app\models\AuditLog(\Flight::db()), new \app\models\Action(\Flight::db()));
     }
 
     public function findAll(): array

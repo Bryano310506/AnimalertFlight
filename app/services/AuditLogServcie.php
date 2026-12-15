@@ -16,6 +16,11 @@ class AuditLogService
 		$this->actionModel = $actionModel;
 	}
 
+    public function findAll(): array
+    {
+        return $this->auditLogModel->findAll();
+    }
+
 	public function writeConnection(?string $description): bool
     {
         $action = $this->actionModel->findByCode('CONNECT');
