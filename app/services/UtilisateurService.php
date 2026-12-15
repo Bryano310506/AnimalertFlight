@@ -61,7 +61,7 @@ class UtilisateurService
 	{
 		$user = $this->utilisateurModel->findById($userId);
 
-		if ($user === false || !isset($user['email_verified_at'])) {
+		if ($user === false) {
 			return false;
 		}
 
