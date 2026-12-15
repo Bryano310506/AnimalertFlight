@@ -101,8 +101,7 @@ $estGestionnaire = isset($utilisateur['role'])
         </div>
 
     </div>
-
-    <!-- Produits commandés -->
+    
     <div class="card mb-4">
 
         <div class="card-header">
@@ -188,7 +187,79 @@ $estGestionnaire = isset($utilisateur['role'])
 
     </div>
 
-    <!-- Actions -->
+    <div class="card mb-4">
+
+        <div class="card-header">
+            Historique des statuts
+        </div>
+
+        <div class="card-body">
+
+            <?php if (empty($historique)): ?>
+
+                <div class="alert alert-info mb-0">
+                    Aucun historique disponible pour cette commande.
+                </div>
+
+            <?php else: ?>
+
+                <div class="table-responsive">
+
+                    <table class="table table-bordered table-striped mb-0">
+
+                        <thead>
+                            <tr>
+                                <th>Ancien statut</th>
+                                <th>Nouveau statut</th>
+                                <th>Utilisateur</th>
+                                <th>Date du changement</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+
+                            <?php foreach ($historique as $changement): ?>
+
+                                <tr>
+
+                                    <td>
+                                        <?= htmlspecialchars(
+                                            $changement['ancien_statut'] ?? 'Création'
+                                        ) ?>
+                                    </td>
+
+                                    <td>
+                                        <span class="badge bg-info">
+                                            <?= htmlspecialchars($changement['nouveau_statut']) ?>
+                                        </span>
+                                    </td>
+
+                                    <td>
+                                        <?= htmlspecialchars(
+                                            $changement['utilisateur'] ?? 'Utilisateur inconnu'
+                                        ) ?>
+                                    </td>
+
+                                    <td>
+                                        <?= htmlspecialchars($changement['date_changement']) ?>
+                                    </td>
+
+                                </tr>
+
+                            <?php endforeach; ?>
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+            <?php endif; ?>
+
+        </div>
+
+    </div>
+
     <div class="d-flex flex-wrap gap-2 mb-4">
 
         <?php if ($estGestionnaire): ?>

@@ -356,10 +356,14 @@ class CommandeControler
             return;
         }
 
+        $historique = $this->commandeService
+            ->findHistoriqueByCommande($id);
+
         $this->renderView('commande/commande-details', [
             'commande' => $commande,
             'lignes' => $this->ligneService->findByCommande($id),
-            'total' => $this->ligneService->calculerTotal($id)
+            'total' => $this->ligneService->calculerTotal($id),
+            'historique' => $historique
         ]);
     }
 

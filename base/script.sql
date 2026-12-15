@@ -191,3 +191,27 @@ CREATE TABLE password_reset_tokens (
 
 CREATE INDEX idx_password_reset_token_hash
 ON password_reset_tokens(token_hash);
+
+CREATE TABLE historique_statut_commande (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    id_commande INTEGER NOT NULL,
+    ancien_id_statut INTEGER DEFAULT NULL,
+    nouveau_id_statut INTEGER NOT NULL,
+    id_utilisateur INTEGER DEFAULT NULL,
+    date_changement TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+
+    FOREIGN KEY (id_commande)
+        REFERENCES commande(id) ON DELETE CASCADE,
+
+    FOREIGN KEY (ancien_id_statut)
+        REFERENCES statut_commande(id) ON DELETE SET NULL,
+
+    FOREIGN KEY (nouveau_id_statut)
+        REFERENCES statut_commande(id),
+
+    FOREIGN KEY (id_utilisateur)
+        REFERENCES utilisateur(id) ON DELETE SET NULL
+);
+
+CREATE INDEX idx_historique_commande
+ON historique_statut_commande(id_commande, date_changement);
