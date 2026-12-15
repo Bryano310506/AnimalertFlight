@@ -13,15 +13,18 @@ class CommandeService
     protected Commande $commandeModel;
     protected CommandeLigne $ligneModel;
     protected HistoriqueStatutCommande $historiqueModel;
+    protected AuditLogService $auditLogService;
 
     public function __construct(
         Commande $commandeModel,
         CommandeLigne $ligneModel,
-        HistoriqueStatutCommande  $historiqueModel
+        HistoriqueStatutCommande  $historiqueModel,
+        AuditLogService $auditLogService
     ) {
         $this->commandeModel = $commandeModel;
         $this->ligneModel = $ligneModel;
         $this->historiqueModel = $historiqueModel;
+        $this->auditLogService = $auditLogService;
     }
 
     public function findAll(): array
@@ -238,6 +241,7 @@ class CommandeService
 
         return $this->commandeModel->transaction(function () use ($id): int {
 
+            $this->auditLogService->deleteAction('commande', 'Commande soft deleted with ID: ' . $id);
             $this->ligneModel->softDeleteByCommande($id);
 
             return $this->commandeModel->softDelete($id);
