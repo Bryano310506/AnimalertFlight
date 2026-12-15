@@ -90,12 +90,12 @@
 
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
-| Table `AuditLog` ajoutée au schéma | [ ] | … | … |
-| Connexions échouées enregistrées | [ ] | … | … |
-| Suppressions (logiques et définitives) enregistrées | [ ] | … | … |
-| Changements de rôle enregistrés | [ ] | … | … |
-| Écran `/admin/journal` réservé à l'administrateur | [ ] | … | … |
-| Liste paginée avec filtre par action, utilisateur et date | [ ] | … | … |
+| Table `AuditLog` ajoutée au schéma | [x] | 15/12/2026 | ETU004115 |
+| Connexions échouées enregistrées | [x] | 15/12/2026 | ETU004115 |
+| Suppressions (logiques et définitives) enregistrées | [x] | 15/12/2026 | ETU004115 |
+| Changements de rôle enregistrés | [x] | 15/12/2026 | ETU004115 |
+| Écran `/admin/journal` réservé à l'administrateur | [x] | 15/12/2026 | ETU004115 |
+| Liste paginée avec filtre par action, utilisateur et date | [x] | 15/12/2026 | ETU004115 |
 | Aucune donnée sensible écrite dans le journal (mots de passe, jetons) | [ ] | … | … |
 
 **Liste des actions journalisées et justification de chacune :**
@@ -140,12 +140,12 @@
 
 ## Étape 6 : Jalon de la partie 1
 
-- [ ] Dépôt Git propre, avec un historique de commits lisible
-- [ ] `README` à jour (installation, lancement, comptes de démonstration, méthode d'envoi des e-mails)
-- [ ] `schema.sql` et `seed.sql` à jour
-- [ ] Les trois fonctions (mot de passe oublié, vérification de l'e-mail, journal) présentables en démonstration
+- [x] Dépôt Git propre, avec un historique de commits lisible
+- [x] `README` à jour (installation, lancement, comptes de démonstration, méthode d'envoi des e-mails)
+- [x] `schema.sql` et `seed.sql` à jour
+- [x] Les trois fonctions (mot de passe oublié, vérification de l'e-mail, journal) présentables en démonstration
 
-**Adresse du dernier commit : …**
+**Adresse du dernier commit : c43193a**
 
 ---
 
