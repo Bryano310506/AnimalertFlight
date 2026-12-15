@@ -4,6 +4,7 @@ namespace app\services;
 
 use app\models\Commande;
 use app\models\CommandeLigne;
+use app\models\HistoriqueStatutCommande;
 use InvalidArgumentException;
 use RuntimeException;
 
@@ -11,13 +12,16 @@ class CommandeService
 {
     protected Commande $commandeModel;
     protected CommandeLigne $ligneModel;
+    protected HistoriqueStatutCommande $historiqueModel;
 
     public function __construct(
         Commande $commandeModel,
-        CommandeLigne $ligneModel
+        CommandeLigne $ligneModel,
+        HistoriqueStatutCommande  $historiqueModel
     ) {
         $this->commandeModel = $commandeModel;
         $this->ligneModel = $ligneModel;
+        $this->historiqueModel = $historiqueModel;
     }
 
     public function findAll(): array
@@ -37,7 +41,6 @@ class CommandeService
 
     public function preparerCreation(array $data): array
     {
-        // Vérifier le client
         $idClient = filter_var(
             $data['id_client'] ?? null,
             FILTER_VALIDATE_INT
@@ -55,7 +58,6 @@ class CommandeService
             );
         }
 
-        // Vérifier la référence
         $reference = trim($data['reference'] ?? '');
 
         if ($reference === '') {
@@ -87,7 +89,6 @@ class CommandeService
             );
         }
 
-        // Récupérer le statut initial
         $idStatut = $this->commandeModel
             ->findStatutIdByLibelle('EN_ATTENTE');
 
@@ -120,32 +121,47 @@ class CommandeService
                 $ligne['id_produit'] ?? null,
                 FILTER_VALIDATE_INT
             );
+
             $quantite = filter_var(
                 $ligne['quantite'] ?? null,
                 FILTER_VALIDATE_INT
             );
 
-            if ($idProduit === false || $idProduit === null || $idProduit <= 0 ||
-                $quantite === false || $quantite === null || $quantite <= 0) {
+            if (
+                $idProduit === false || $idProduit === null || $idProduit <= 0 ||
+                $quantite === false || $quantite === null || $quantite <= 0
+            ) {
                 throw new InvalidArgumentException(
                     'Un produit ou une quantité est invalide.'
                 );
             }
         }
 
-        return $this->commandeModel->transaction(function () use ($commande, $lignes): int {
-            $idCommande = $this->commandeModel->save($commande);
+        $idUtilisateur = $_SESSION['auth_user']['id'] ?? null;
 
-            foreach ($lignes as $ligne) {
-                $this->ligneModel->ajouter(
+        return $this->commandeModel->transaction(
+            function () use ($commande, $lignes, $idUtilisateur): int {
+
+                $idCommande = $this->commandeModel->save($commande);
+
+                foreach ($lignes as $ligne) {
+                    $this->ligneModel->ajouter(
+                        $idCommande,
+                        (int) $ligne['id_produit'],
+                        (int) $ligne['quantite']
+                    );
+                }
+
+                $this->historiqueModel->create(
                     $idCommande,
-                    (int) $ligne['id_produit'],
-                    (int) $ligne['quantite']
+                    null,
+                    (int) $commande['id_statut'],
+                    $idUtilisateur !== null ? (int) $idUtilisateur : null
                 );
-            }
 
-            return $idCommande;
-        });
+                return $idCommande;
+            }
+        );
     }
 
     public function update(int $id, array $data): int
@@ -228,30 +244,103 @@ class CommandeService
         });
     }
 
-    public function annuler(int $id): int
+    public function changerStatut(int $id, string $nouveauLibelle): int
     {
-        if ($this->commandeModel->findById($id) === false) {
+        $commande = $this->commandeModel->findById($id);
+
+        if ($commande === false) {
             throw new InvalidArgumentException(
                 'Commande introuvable.'
             );
         }
 
-        $idStatut = $this->commandeModel
+        $idEnAttente = $this->commandeModel
+            ->findStatutIdByLibelle('EN_ATTENTE');
+
+        $idEnCours = $this->commandeModel
+            ->findStatutIdByLibelle('EN_COURS');
+
+        $idTerminee = $this->commandeModel
+            ->findStatutIdByLibelle('TERMINEE');
+
+        $idAnnulee = $this->commandeModel
             ->findStatutIdByLibelle('ANNULEE');
 
-        if ($idStatut === null) {
+        if (
+            $idEnAttente === null ||
+            $idEnCours === null ||
+            $idTerminee === null ||
+            $idAnnulee === null
+        ) {
             throw new RuntimeException(
-                'Le statut ANNULEE est introuvable.'
+                'Un ou plusieurs statuts sont introuvables.'
             );
         }
 
-        return $this->commandeModel->update($id, [
-            'id_statut' => $idStatut
-        ]);
+        $transitions = [
+            $idEnAttente => [$idEnCours, $idAnnulee],
+            $idEnCours => [$idTerminee, $idAnnulee]
+        ];
+
+        $ancienIdStatut = (int) $commande['id_statut'];
+
+        $nouveauIdStatut = $this->commandeModel
+            ->findStatutIdByLibelle($nouveauLibelle);
+
+        if ($nouveauIdStatut === null) {
+            throw new InvalidArgumentException(
+                'Le nouveau statut est introuvable.'
+            );
+        }
+
+        if (
+            !isset($transitions[$ancienIdStatut]) ||
+            !in_array($nouveauIdStatut, $transitions[$ancienIdStatut], true)
+        ) {
+            throw new InvalidArgumentException(
+                'Cette transition de statut n\'est pas autorisée.'
+            );
+        }
+
+        $idUtilisateur = $_SESSION['auth_user']['id'] ?? null;
+
+        // dans une seule transaction.
+        return $this->commandeModel->transaction(
+            function () use (
+                $id,
+                $ancienIdStatut,
+                $nouveauIdStatut,
+                $idUtilisateur
+            ): int {
+                $resultat = $this->commandeModel->update($id, [
+                    'id_statut' => $nouveauIdStatut
+                ]);
+
+                $this->historiqueModel->create(
+                    $id,
+                    $ancienIdStatut,
+                    $nouveauIdStatut,
+                    $idUtilisateur !== null ? (int) $idUtilisateur : null
+                );
+
+                return $resultat;
+            }
+        );
+    }
+
+  
+    public function annuler(int $id): int
+    {
+        return $this->changerStatut($id, 'ANNULEE');
     }
 
     public function findStatutIdByLibelle(string $libelle): ?int
     {
         return $this->commandeModel->findStatutIdByLibelle($libelle);
+    }
+
+    public function findHistoriqueByCommande(int $idCommande): array
+    {
+        return $this->historiqueModel->findByCommande($idCommande);
     }
 }
