@@ -217,3 +217,20 @@ CREATE TABLE historique_statut_commande (
 
 CREATE INDEX idx_historique_commande
 ON historique_statut_commande(id_commande, date_changement);
+
+CREATE TABLE action (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    code TEXT NOT NULL UNIQUE,
+    libelle TEXT NOT NULL UNIQUE
+);
+
+CREATE TABLE audit_log (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    table_name TEXT,
+    action_id INTEGER NOT NULL REFERENCES action(id),
+    old_values TEXT,
+    new_values TEXT,
+    description TEXT,
+    changed_by INTEGER REFERENCES utilisateur(id),
+    changed_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
