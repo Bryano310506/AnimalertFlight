@@ -32,6 +32,14 @@ class Action
 		return $statement->fetch(PDO::FETCH_ASSOC);
 	}
 
+    public function findByCode(string $code)
+	{
+		$statement = $this->db->prepare('SELECT * FROM ' . self::TABLE_NAME . ' WHERE code = ?');
+		$statement->execute([$code]);
+
+		return $statement->fetch(PDO::FETCH_ASSOC);
+	}
+
 	public function save(array $data)
 	{
 		$data = $this->validateData($data);
