@@ -20,6 +20,7 @@ use app\services\ProprietaireService;
 use app\services\CommandeService;
 use app\services\GestionnaireService;
 use app\services\DashboardService;
+use app\models\HistoriqueStatutCommande;
 
 
 use app\models\Utilisateur;
@@ -66,8 +67,13 @@ $CommandeController = static function () use ($app): CommandeControler {
 
     $commandeModel = new Commande($app->db());
     $ligneModel = new CommandeLigne($app->db());
+    $historiqueModel = new HistoriqueStatutCommande($app->db());
 
-    $commandeService = new CommandeService($commandeModel, $ligneModel);
+    $commandeService = new CommandeService(
+        $commandeModel,
+        $ligneModel,
+        $historiqueModel
+    );
 
     $ligneService = new CommandeLigneService(
         $ligneModel,
