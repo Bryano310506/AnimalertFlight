@@ -86,6 +86,7 @@ class UtilisateurService
 	{
 		$user = $this->utilisateurModel->findForAuthentication($identifier);
 		if ($user === null || !password_verify($password, $user['password'])) {
+			$this->auditLogService->writeConnection('Failed login attempt');
 			return null;
 		}
 
