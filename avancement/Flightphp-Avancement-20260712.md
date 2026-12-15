@@ -27,11 +27,11 @@
 | 2   | Environnement installé                               | Terminé  | 07-12-2026  |
 | 3   | Premier « Hello » avec Flight                        | Terminé  | 07-12-2026  |
 | 4   | Cahier des charges lu et note de recherche commencée | En cours | …           |
-| 5   | Modèle de données et base SQLite                     | À faire  | …           |
-| 6   | Première entité de bout en bout (clients)            | À faire  | …           |
-| 7   | Authentification et rôles                            | À faire  | …           |
-| 8   | Maquettes et retours visuels                         | À faire  | …           |
-| 9   | Jalon de fin de séance                               | À faire  | …           |
+| 5   | Modèle de données et base SQLite                     | Terminé  | 08-12-2026  |
+| 6   | Première entité de bout en bout (clients)            | Terminé  | 08-12-2026  |
+| 7   | Authentification et rôles                            | En cours | …           |
+| 8   | Maquettes et retours visuels                         | Terminé  | …           |
+| 9   | Jalon de fin de séance                               | En cours | …           |
 
 ---
 
@@ -106,15 +106,15 @@
 | Que désigne une route ? Comment traiter une adresse inexistante ?                     | Une route désigne l'association d'un endpoint de requête avec le controlleur, pour traiter un adresse inexistante, on renvoye l'erreur 404                                        | Misaina          |
 | Pagination côté client ou côté serveur ? Comment trier et filtrer sans tout charger ? | La pagination se fait côté serveur, on trie et filtre á l'aide de fetch pour qu'il ne charge pas tout                                                                             | Gemini           |
 | En quoi consiste le problème N+1 ? Comment réagir à un identifiant inexistant ?       | Le probléme N+1 consite a recupéré une liste de N élément qui generera ensuite une nouvelle requete pour chaque N élement                                                         | Gemini           |
-| Où valider les données ? Comment éviter le
-double envoi ? |  |  |
-| Suppression logique ou définitive ? Que devient
-une donnée liée ? |  |  |
-| Quels indicateurs pour ce métier ? Quel
-graphique pour quelle donnée ? |  |  |
-| Quelles modifications demandent une
-vérification supplémentaire ? |  |  |
-| Quels états prévoir pour chaque écran ?
+| Où valider les données ? Comment éviter le                                            |
+| double envoi ?                                                                        |                                                                                                                                                                                   |                  |
+| Suppression logique ou définitive ? Que devient                                       |
+| une donnée liée ?                                                                     |                                                                                                                                                                                   |                  |
+| Quels indicateurs pour ce métier ? Quel                                               |
+| graphique pour quelle donnée ?                                                        |                                                                                                                                                                                   |                  |
+| Quelles modifications demandent une                                                   |
+| vérification supplémentaire ?                                                         |                                                                                                                                                                                   |                  |
+| Quels états prévoir pour chaque écran ?                                               |
 Comment présenter une erreur sans détail
 technique? |  |  |
 |  |  |  |
@@ -152,17 +152,19 @@ d'utilisateurs ? |  |  |
 
 ## Étape 6 : Première entité de bout en bout (clients)
 
-| Fonction                                            | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
-| --------------------------------------------------- | ---- | ---- | -------------------------------------- |
-| Liste                                               | [ ]  | 08/12/26    | ETU004115                              |
-| Pagination                                          | [ ]  | 08/12/26    | ETU004115                              |
-| Détail                                              | [x]  | 08/12/26    | ETU004193                              |
-| Page 404 pour un identifiant inexistant             | [x]  | 08/12/26    | ETU004193                              |
-| Formulaire de création avec validation côté serveur | [ ]  | 08/12/26    | ETU004115                              |
-| Modification                                        | [ ]  | 08/12/26    | ETU004115                              |
-| Suppression avec confirmation                       | [x]  | 08/12/26    | ETU004193                              |
+| Fonction                                            | Fait | Date     | Réalisé par (ETU 1, ETU 2 ou les deux) |
+| --------------------------------------------------- | ---- | -------- | -------------------------------------- |
+| Liste                                               | [x]  | 08/12/26 | ETU004115                              |
+| Pagination                                          | [x]  | 08/12/26 | ETU004115                              |
+| Détail                                              | [x]  | 08/12/26 | ETU004193                              |
+| Page 404 pour un identifiant inexistant             | [x]  | 08/12/26 | ETU004193                              |
+| Formulaire de création avec validation côté serveur | [x]  | 08/12/26 | ETU004115                              |
+| Modification                                        | [x]  | 08/12/26 | ETU004115                              |
+| Suppression avec confirmation                       | [x]  | 08/12/26 | ETU004193                              |
 
 **Choix techniques justifiés (organisation du code, gestion des erreurs, validation) :**
++ nous avons cree un repository service pour gerer les regles metiers.
++ pour la validation des donnees, nous avons fait au niveau du model pour ne pas dupliquer le code
 
 …
 
@@ -170,13 +172,13 @@ d'utilisateurs ? |  |  |
 
 ## Étape 7 : Authentification et rôles
 
-| Fonction                             | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
-| ------------------------------------ | ---- | ---- | -------------------------------------- |
-| Inscription                          | [x]  | …    | …                                      |
-| Connexion avec mot de passe haché    | [x]  | …    | …                                      |
-| Déconnexion                          | [ ]  | …    | …                                      |
-| Protection des pages selon le rôle   | [ ]  | …    | …                                      |
-| Contrôle des droits sur chaque route | [ ]  | …    | …                                      |
+| Fonction                             | Fait | Date       | Réalisé par (ETU 1, ETU 2 ou les deux) |
+| ------------------------------------ | ---- | ---------- | -------------------------------------- |
+| Inscription                          | [x]  | 07/12/2026 | ETU004193                              |
+| Connexion avec mot de passe haché    | [x]  | 07/12/2026 | ETU004193                              |
+| Déconnexion                          | [x]  | 08/12/2026 | ETU004115                              |
+| Protection des pages selon le rôle   | [x]  | 08/12/2026 | ETU004115                              |
+| Contrôle des droits sur chaque route | [x]  | 08/12/2026 | ETU004115                              |
 
 **Test de sécurité réalisé (exemple : changer l'identifiant dans l'adresse) et résultat :**
 
@@ -187,20 +189,22 @@ d'utilisateurs ? |  |  |
 ## Étape 8 : Maquettes et retours visuels
 
 - [ ] Croquis ou maquettes des écrans principaux ajoutés au dépôt
-- [ ] Messages de succès et d'erreur présents
-- [ ] État « liste vide » présent
+- [x] Messages de succès et d'erreur présents
+- [x] État « liste vide » présent
 - [ ] Indicateur de chargement ou retour après une action
 
 **Décisions de design prises (couleurs, polices, composants) :** …
++ Couleurs: bleu, blanc, vert
++ polices: Arial, sans-serif
 
 ---
 
 ## Étape 9 : Jalon de fin de séance
 
-- [ ] Dépôt Git propre, avec un historique de commits lisible
-- [ ] `README` expliquant comment installer et lancer le projet
-- [ ] Base SQLite créée par script
-- [ ] Liste des clients affichée depuis la base
+- [x] Dépôt Git propre, avec un historique de commits lisible
+- [x] `README` expliquant comment installer et lancer le projet
+- [x] Base SQLite créée par script
+- [x] Liste des clients affichée depuis la base
 
 **Adresse du dernier commit : …**
 
@@ -227,10 +231,13 @@ Une ligne par séance de travail.
 
 ## Bilan du binôme
 
-**Points réussis :** …
+**Points réussis :**
++ Utilisation git
 
-**Difficultés principales du projet :** …
+**Difficultés principales du projet :**
++ Gestion des routes en fontion des roles
 
 **Notions apprises sur les fondamentaux du web (routes, données envoyées, accès à la base) :** …
++ routes, données envoyées, accès à la base
 
 **Points à reprendre avec l'enseignant :** …
