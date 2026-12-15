@@ -102,7 +102,8 @@
 
 | Action | Raison de la journaliser |
 |---|---|
-| … | … |
+| Connexion refuse | Pour voir l'historique qui veulent y acceder sans permission d utiliser l app |
+| Suppression des donnees | Pour voir l'user qui a supprimer les donnees en cas d'erreur |
 
 ---
 
