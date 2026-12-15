@@ -1,0 +1,284 @@
+/* ==========================================================
+   clients.css : liste, saisie et fiche détail des clients
+   Même palette que la page d'authentification
+   ========================================================== */
+
+:root {
+    color-scheme: light;
+    --c-text: #18312a;
+    --c-muted: #52665e;
+    --c-bg: #f1f6f3;
+    --c-surface: #ffffff;
+    --c-border: #d8e5de;
+    --c-border-input: #bdcdc4;
+    --c-focus: #b8dfc7;
+
+    --c-primary: #216b42;
+    --c-primary-hover: #185632;
+    --c-primary-soft: #eaf6ed;
+
+    --c-secondary: #dcebe2;
+    --c-secondary-hover: #c8ddd0;
+    --c-secondary-text: #18312a;
+
+    --c-danger: #c0392b;
+    --c-danger-hover: #9c2d22;
+    --c-danger-soft: #fff0ef;
+    --c-danger-text: #8d2923;
+
+    --radius: 0.5rem;
+    --radius-lg: 1rem;
+    --shadow: 0 1rem 2.5rem rgb(24 49 42 / 8%);
+}
+
+* { box-sizing: border-box; }
+
+body {
+    margin: 0;
+    padding: 1.5rem;
+    font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    background: var(--c-bg);
+    color: var(--c-text);
+    line-height: 1.5;
+}
+
+h1, h2, h5 { margin: 0; }
+h1 { font-size: 1.8rem; }
+h2 { font-size: 1.5rem; }
+
+a { color: var(--c-primary); font-weight: 600; }
+
+/* ---------- Fil d'ariane (clients et produits) ---------- */
+.breadcrumb {
+    display: flex;
+    flex-wrap: wrap;
+    margin: 0.4rem 0 0;
+    padding: 0;
+    list-style: none;
+    font-size: 0.85rem;
+    color: var(--c-muted);
+}
+.breadcrumb li,
+.breadcrumb-item { display: inline; }
+.breadcrumb li + li::before,
+.breadcrumb-item + .breadcrumb-item::before {
+    content: "/";
+    padding: 0 0.5rem;
+    color: var(--c-muted);
+}
+.breadcrumb-item.active { color: var(--c-muted); }
+.breadcrumb a { color: var(--c-primary); }
+
+.title-block { flex: 1; }
+.header-actions { display: flex; align-items: center; gap: 0.6rem; }
+
+/* ---------- Boutons : 3 variantes ---------- */
+/* Les anciennes classes (btn-add, btn-edit...) sont conservées :
+   pas besoin de modifier le HTML. */
+.btn,
+.btn-add, .btn-edit, .btn-delete, .btn-logout, .btn-cancel,
+.form-actions button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0.6rem 1rem;
+    border: 0;
+    border-radius: var(--radius);
+    font: inherit;
+    font-size: 0.9rem;
+    font-weight: 700;
+    text-decoration: none;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: background 0.15s ease;
+}
+
+.btn:focus-visible, button:focus-visible, a:focus-visible {
+    outline: 3px solid var(--c-focus);
+}
+
+/* 1. Primaire (vert) */
+.btn-primary, .btn-add, .form-actions button[type="submit"] {
+    background: var(--c-primary);
+    color: #fff;
+}
+.btn-primary:hover, .btn-add:hover, .form-actions button[type="submit"]:hover {
+    background: var(--c-primary-hover);
+}
+
+/* 2. Secondaire (vert sauge clair) */
+.btn-secondary, .btn-edit, .btn-cancel {
+    background: var(--c-secondary);
+    color: var(--c-secondary-text);
+}
+.btn-secondary:hover, .btn-edit:hover, .btn-cancel:hover {
+    background: var(--c-secondary-hover);
+}
+
+/* 3. Danger (rouge) */
+.btn-danger, .btn-delete, .btn-logout {
+    background: var(--c-danger);
+    color: #fff;
+}
+.btn-danger:hover, .btn-delete:hover, .btn-logout:hover {
+    background: var(--c-danger-hover);
+}
+
+.btn-edit, .btn-delete { padding: 0.4rem 0.75rem; font-size: 0.8rem; }
+
+/* ---------- En-tête, recherche ---------- */
+.page-header {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+    margin-bottom: 1.25rem;
+}
+
+.search-control { display: flex; align-items: center; gap: 0.5rem; }
+.search-control label { margin: 0; font-weight: 600; }
+
+input, textarea {
+    width: 100%;
+    padding: 0.75rem;
+    border: 1px solid var(--c-border-input);
+    border-radius: var(--radius);
+    background: #fff;
+    color: inherit;
+    font: inherit;
+}
+.search-control input { width: auto; flex: 0 1 auto; min-width: 14rem; padding: 0.55rem 0.75rem; }
+
+input:focus, textarea:focus {
+    outline: 3px solid var(--c-focus);
+    border-color: #287348;
+}
+
+/* ---------- Tableau ---------- */
+table {
+    width: 100%;
+    border-collapse: collapse;
+    background: var(--c-surface);
+    border: 1px solid var(--c-border);
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+    box-shadow: var(--shadow);
+}
+th, td {
+    padding: 0.7rem 0.9rem;
+    border: 1px solid var(--c-border);
+    text-align: left;
+}
+th { background: var(--c-primary-soft); color: var(--c-text); }
+tr:nth-child(even) td { background: #f7fbf8; }
+td .btn-edit { margin-right: 0.25rem; }
+
+th.sortable { cursor: pointer; user-select: none; }
+th.sortable:hover { background: #d9eedf; }
+th.sortable::after { content: " ⇅"; font-size: 0.8em; color: var(--c-muted); }
+th.sortable.asc::after { content: " ▲"; color: var(--c-primary); }
+th.sortable.desc::after { content: " ▼"; color: var(--c-primary); }
+
+.delete-form { display: inline; margin: 0; }
+
+.empty {
+    padding: 1rem;
+    background: var(--c-surface);
+    border: 1px solid var(--c-border);
+    border-radius: var(--radius);
+    color: var(--c-muted);
+}
+
+/* ---------- Pagination ---------- */
+.pagination {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 1rem;
+    margin-top: 1.25rem;
+}
+.pagination a, .pagination span.disabled {
+    padding: 0.5rem 0.9rem;
+    border: 1px solid var(--c-border);
+    border-radius: var(--radius);
+    background: var(--c-surface);
+    text-decoration: none;
+}
+.pagination a:hover { background: var(--c-primary-soft); }
+.pagination span.disabled { color: #9fb2a9; background: #f1f6f3; pointer-events: none; }
+.page-info { font-size: 0.9rem; color: var(--c-muted); }
+
+.logout-form { display: flex; justify-content: flex-end; margin-top: 1.25rem; }
+
+/* ---------- Formulaire de saisie ---------- */
+.form-container .breadcrumb { margin: 0 0 1rem; }
+.form-container {
+    width: min(100%, 32rem);
+    margin: 0 auto;
+    padding: 2rem;
+    background: var(--c-surface);
+    border: 1px solid var(--c-border);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow);
+}
+.form-container h1 { margin-bottom: 1.25rem; }
+.form-group { margin-bottom: 0.9rem; }
+.form-group label { display: block; margin-bottom: 0.35rem; font-weight: 600; }
+textarea { min-height: 5rem; resize: vertical; }
+
+.is-invalid { border-color: var(--c-danger) !important; background: var(--c-danger-soft); }
+.invalid-feedback { display: block; margin-top: 0.3rem; color: var(--c-danger-text); font-size: 0.85rem; }
+
+.form-actions { display: flex; gap: 0.75rem; margin-top: 1.25rem; }
+
+/* ---------- Fiche détail (classes type Bootstrap, autonomes) ---------- */
+.container { width: min(100%, 64rem); margin: 0 auto; }
+.mt-4 { margin-top: 1.5rem; }
+.mb-3 { margin-bottom: 1rem; }
+.mb-4 { margin-bottom: 1.5rem; }
+.mb-5 { margin-bottom: 3rem; }
+.mb-0 { margin-bottom: 0; }
+.d-flex { display: flex; }
+.justify-content-between { justify-content: space-between; }
+.align-items-center { align-items: center; }
+.fw-bold { font-weight: 600; }
+.row { display: flex; flex-wrap: wrap; gap: 0 1rem; }
+.col-md-6 { flex: 1 1 calc(50% - 1rem); min-width: 14rem; }
+.col-md-6 p { margin: 0; }
+.table-responsive { overflow-x: auto; }
+
+.card {
+    background: var(--c-surface);
+    border: 1px solid var(--c-border);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow);
+    overflow: hidden;
+}
+.card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0.9rem 1.25rem;
+    background: var(--c-primary-soft);
+    color: var(--c-text);
+    border-bottom: 1px solid var(--c-border);
+}
+.card-header h5 { font-size: 1.05rem; font-weight: 700; }
+/* Les deux en-têtes restent doux, seule la bordure gauche les distingue */
+.card-header.text-white { color: var(--c-text); }
+.card-body { padding: 1.25rem; }
+.card-header .badge, .badge {
+    padding: 0.25rem 0.6rem;
+    border-radius: 999px;
+    background: #fff;
+    border: 1px solid var(--c-border);
+    color: var(--c-primary);
+    font-size: 0.8rem;
+    font-weight: 700;
+}
+
+/* Tableau des animaux : même rendu que la liste des clients */
+.card .table-responsive table { margin: 0; }
+.table-light th, .table-light td { background: var(--c-primary-soft); }
+.table-hover tbody tr:hover td { background: #e3f1e8; }

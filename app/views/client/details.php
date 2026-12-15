@@ -8,6 +8,7 @@ $action_suppr = $action_suppr ?? false;
 
 $canWrite = $action_suppr;
 ?>
+<link rel="stylesheet" href="/assets/clients.css">
 
 <div class="container mt-4 mb-5">
     <div class="d-flex justify-content-between align-items-center mb-4">

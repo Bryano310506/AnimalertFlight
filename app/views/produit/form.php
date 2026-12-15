@@ -9,6 +9,9 @@ $e = static fn(?string $value): string => htmlspecialchars((string) ($value ?? '
 
 ?>
 
+<link rel="stylesheet" href="/assets/clients.css">
+<link rel="stylesheet" href="/assets/produits.css">
+
 <div class="container mt-4">
 
     <h2 class="mb-4">
