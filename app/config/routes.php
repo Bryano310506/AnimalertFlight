@@ -333,9 +333,9 @@ $CommandeController = static function () use ($app): CommandeControler {
 
     }, [new RoleMiddleware(['ADMINISTRATEUR', 'GESTIONNAIRE'])]);
 
-    $router->group('/admin', function (Router $router) use ($app) {
+    $router->group('/admin', function (Router $router) {
 
-        $$router->get('/journal', function () use ($app) {
+        $router->get('/journal', function () {
             $controller = new AuditLogController();
             $controller->index();
         });
