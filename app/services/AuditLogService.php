@@ -4,6 +4,7 @@ namespace app\services;
 
 use app\models\AuditLog;
 use app\models\Action;
+use DateTime;
 
 class AuditLogService
 {
@@ -21,14 +22,55 @@ class AuditLogService
         return $this->auditLogModel->findAll();
     }
 
-    public function findAllWithPagination(int $page, int $limit, int $action_id): array
+    public function normalizeFilters(array $input): array
+    {
+        $filters = [];
+
+        $actionId = filter_var($input['action'] ?? null, FILTER_VALIDATE_INT);
+        if ($actionId !== false) {
+            $filters['action_id'] = $actionId;
+        }
+
+        $user = (string) ($input['user'] ?? '');
+        if ($user === 'none') {
+            $filters['user'] = 'none';
+        } else {
+            $userId = filter_var($user, FILTER_VALIDATE_INT);
+            if ($userId !== false) {
+                $filters['user'] = $userId;
+            }
+        }
+
+        $debut = $this->validDate($input['date_debut'] ?? null);
+        $fin = $this->validDate($input['date_fin'] ?? null);
+
+        // Si les bornes sont inversées, on les remet dans l'ordre
+        if ($debut !== null && $fin !== null && $debut > $fin) {
+            [$debut, $fin] = [$fin, $debut];
+        }
+        if ($debut !== null) {
+            $filters['date_debut'] = $debut;
+        }
+        if ($fin !== null) {
+            $filters['date_fin'] = $fin;
+        }
+
+        return $filters;
+    }
+
+    public function findAllWithPagination(int $page, int $limit, array $filters = []): array
 	{
 		return $this->auditLogModel->findAllWithPagination(
 			max(1, $page),
 			max(1, $limit),
-			$action_id
+			$filters
 		);
 	}
+
+    public function countAll(array $filters = []): int
+    {
+        return $this->auditLogModel->countAll($filters);
+    }
 
 	public function writeConnection(?string $description): bool
     {
@@ -110,4 +152,14 @@ class AuditLogService
         return (bool)$this->auditLogModel->save($data);
     }
 
+    private function validDate(mixed $value): ?string
+    {
+        if (!is_string($value) || $value === '') {
+            return null;
+        }
+
+        $date = DateTime::createFromFormat('Y-m-d', $value);
+
+        return ($date !== false && $date->format('Y-m-d') === $value) ? $value : null;
+    }
 }
