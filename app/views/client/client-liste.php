@@ -21,6 +21,8 @@ $canWrite = in_array(
     ['ADMINISTRATEUR', 'GESTIONNAIRE'],
     true
 );
+$canDelete = $canWrite
+    && ($_SESSION['auth_user']['email_verified_at'] ?? null) !== null;
 $paginationUrl = static function (int $page) use ($sortColumn, $sortOrder, $search): string {
     $query = ['page' => $page];
     if ($sortColumn !== null) {
@@ -297,14 +299,16 @@ $paginationUrl = static function (int $page) use ($sortColumn, $sortOrder, $sear
                                         Modifier
                                     </a>
 
-                                    <form class="delete-form" method="post"
-                                        action="<?= htmlspecialchars($deleteUrl, ENT_QUOTES, 'UTF-8') ?>">
+                                    <?php if ($canDelete): ?>
+                                        <form class="delete-form" method="post"
+                                            action="<?= htmlspecialchars($deleteUrl, ENT_QUOTES, 'UTF-8') ?>">
 
-                                        <button class="btn-delete" type="submit">
-                                            Supprimer
-                                        </button>
+                                            <button class="btn-delete" type="submit">
+                                                Supprimer
+                                            </button>
 
-                                    </form>
+                                        </form>
+                                    <?php endif; ?>
 
                                 <?php endif; ?>
 

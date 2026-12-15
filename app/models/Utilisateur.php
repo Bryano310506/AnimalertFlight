@@ -9,7 +9,7 @@ use RuntimeException;
 class Utilisateur
 {
 	protected const TABLE_NAME = 'utilisateur';
-	protected const COLUMNS = ['username', 'email', 'password', 'date_creation', 'id_role'];
+	protected const COLUMNS = ['username', 'email', 'password', 'date_creation', 'email_verified_at', 'old_email', 'id_role'];
 	protected PDO $db;
 
 	public function __construct(PDO $db)
@@ -36,7 +36,7 @@ class Utilisateur
 	public function findForAuthentication(string $identifier): ?array
 	{
 		$statement = $this->db->prepare(
-			'SELECT u.id, u.username, u.email, u.password, u.id_role, r.libelle AS role '
+			'SELECT u.id, u.username, u.email, u.password, u.email_verified_at, u.id_role, r.libelle AS role '
 			. 'FROM ' . self::TABLE_NAME . ' u '
 			. 'INNER JOIN roles r ON r.id = u.id_role '
 			. 'WHERE u.username = ? OR u.email = ? LIMIT 1'
@@ -57,7 +57,7 @@ class Utilisateur
 		return $statement->fetchColumn() !== false;
 	}
 
-	public function createAccount(string $username, string $email, string $password, string $role = 'VISITEUR'): void
+	public function createAccount(string $username, string $email, string $password, string $role = 'VISITEUR'): int
 	{
 		$statement = $this->db->prepare("SELECT id FROM roles WHERE UPPER(libelle) = ? LIMIT 1");
 		$statement->execute([$role]);
@@ -67,7 +67,7 @@ class Utilisateur
 			throw new RuntimeException('The ' . $role . ' role is not configured.');
 		}
 
-		$this->save([
+		return (int) $this->save([
 			'username' => $username,
 			'email' => $email,
 			'password' => $password,
@@ -202,7 +202,7 @@ class Utilisateur
 
 	public function findByEmail(string $email): ?array
 	{
-		$sql = 'SELECT id, username, email
+		$sql = 'SELECT id, username, email, email_verified_at
 				FROM utilisateur
 				WHERE email = ?
 				AND deleted_at IS NULL

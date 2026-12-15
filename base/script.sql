@@ -16,6 +16,8 @@ CREATE TABLE utilisateur (
     email TEXT NOT NULL UNIQUE,
     password TEXT NOT NULL,
     date_creation TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    old_email TEXT,
+    email_verified_at TIMESTAMP NULL DEFAULT NULL,
     id_role INTEGER NOT NULL REFERENCES roles(id)
 );
 

@@ -11,11 +11,27 @@
 		<h1>Connexion</h1>
 		<p class="intro">Connectez-vous à votre compte AnimalertFlight.</p>
 
-		<?php if (!empty($registered)): ?>
-			<p class="notice" role="status">Votre compte a été créé. Vous pouvez maintenant vous connecter.</p>
+		<?php if (!empty($registered) && !empty($verificationLink)): ?>
+			<p class="notice" role="status">Votre compte a été créé, <a href="<?= htmlspecialchars($verificationLink, ENT_QUOTES, 'UTF-8') ?>">Vérifier mon adresse e-mail</a></p>
+		<?php endif; ?>
+		<?php if (!empty($verified)): ?>
+			<p class="notice" role="status">Votre adresse e-mail a été vérifiée. Vous pouvez maintenant vous connecter.</p>
 		<?php endif; ?>
 		<?php if (!empty($error)): ?>
 			<p class="error" role="alert"><?= htmlspecialchars($error, ENT_QUOTES, 'UTF-8') ?></p>
+		<?php endif; ?>
+		<?php if (!empty($verificationRequired)): ?>
+			<form action="/resend-verification" method="post">
+				<label for="verification_email">Adresse e-mail à vérifier</label>
+				<input
+					id="verification_email"
+					name="email"
+					type="email"
+					value="<?= htmlspecialchars($verificationEmail ?? '', ENT_QUOTES, 'UTF-8') ?>"
+					required
+				>
+				<button type="submit">Renvoyer le lien de vérification</button>
+			</form>
 		<?php endif; ?>
 
 		<form action="/login" method="post">

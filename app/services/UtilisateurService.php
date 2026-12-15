@@ -3,6 +3,7 @@
 namespace app\services;
 
 use app\models\Utilisateur;
+use RuntimeException;
 
 class UtilisateurService
 {
@@ -23,6 +24,54 @@ class UtilisateurService
 		return $this->utilisateurModel->findById($id);
 	}
 
+	public function updateEmail(int $id_user, string $email): int|bool
+	{
+		$email = trim($email);
+
+		$user = $this->utilisateurModel->findById($id_user);
+
+		if (!$user) {
+			return false;
+		}
+
+		if (!$this->updateVerificationOldEmail($id_user, $email)) {
+			return false;
+		}
+
+		return $this->utilisateurModel->update($id_user, ['email' => $email, 'email_verified_at' => null, 'old_email' => $user['email']]);
+	}
+
+	public function updateVerificationOldEmail(int $id_user, string $email): bool
+	{
+		$user = $this->utilisateurModel->findById($id_user);
+
+		if (!$user) {
+			return false;
+		}
+
+		if($user['old_email'] !== null && $user['old_email'] !== $email) {
+			return false;
+		}
+
+		return true;
+
+	}
+
+	public function verifyEmail(int $userId): bool
+	{
+		$user = $this->utilisateurModel->findById($userId);
+
+		if ($user === false || !isset($user['email_verified_at'])) {
+			return false;
+		}
+
+		if ($user['email_verified_at'] !== null) {
+			return true;
+		}
+
+		return $this->utilisateurModel->update($userId, ['email_verified_at' => date('Y-m-d H:i:s')]) > 0;
+	}
+
 	public function authenticate(string $identifier, string $password): ?array
 	{
 		$user = $this->utilisateurModel->findForAuthentication($identifier);
@@ -35,15 +84,64 @@ class UtilisateurService
 		return $user;
 	}
 
-	public function register(string $username, string $email, string $password): bool
+	public function resendEmailVerification(string $email): ?int
 	{
-		if ($this->utilisateurModel->accountExists($username, $email)) {
-			return false;
+		$email = trim($email);
+
+		if (filter_var($email, FILTER_VALIDATE_EMAIL) === false) {
+			return null;
 		}
 
-		$this->utilisateurModel->createAccount($username, $email, $password);
+		$user = $this->utilisateurModel->findByEmail($email);
 
-		return true;
+		if ($user === null || $user['email_verified_at'] !== null) {
+			return null;
+		}
+
+		$userId = (int) $user['id'];
+		$this->writeEmailVerificationLink($email, $userId);
+
+		return $userId;
+	}
+
+	public function register(string $username, string $email, string $password): ?int
+	{
+		if ($this->utilisateurModel->accountExists($username, $email)) {
+			return null;
+		}
+
+		$userId = $this->utilisateurModel->createAccount($username, $email, $password);
+		$this->writeEmailVerificationLink($email, $userId);
+
+		return $userId;
+	}
+
+	private function writeEmailVerificationLink(string $email, int $userId): void
+	{
+		$directory = dirname(__DIR__, 2) . '/logs';
+
+		if (!is_dir($directory)) {
+			mkdir($directory, 0775, true);
+		}
+
+		$link = 'http://localhost:8000/verify-email?user_id=' . urlencode((string) $userId);
+
+		$content = date('Y-m-d H:i:s')
+			. ' | ' . $email
+			. ' | ' . $link
+			. PHP_EOL;
+
+		$result = file_put_contents(
+			$directory . '/email_verification.log',
+			$content,
+			FILE_APPEND | LOCK_EX
+		);
+
+		if ($result === false) {
+			throw new RuntimeException(
+				'Impossible d’enregistrer le lien de vérification de l’e-mail.'
+			);
+		}
 	}
 
 	public function save(array $data)

@@ -2,6 +2,14 @@
 
 $commandes = $commandes ?? [];
 
+if (session_status() === PHP_SESSION_NONE) {
+    session_start();
+}
+
+$canDelete = isset($_SESSION['auth_user']['role'])
+    && $_SESSION['auth_user']['role'] === 'GESTIONNAIRE'
+    && ($_SESSION['auth_user']['email_verified_at'] ?? null) !== null;
+
 ?>
 <!DOCTYPE html>
 <html lang="fr">
@@ -178,10 +186,7 @@ $commandes = $commandes ?? [];
                                 Détails
                             </a>
 
-                                <?php if (
-                                    isset($_SESSION['auth_user']['role']) &&
-                                    $_SESSION['auth_user']['role'] === 'GESTIONNAIRE'
-                                ): ?>
+                                <?php if ($canDelete): ?>
 
                                     <form
                                         method="POST"

@@ -332,6 +332,13 @@ $CommandeController = static function () use ($app): CommandeControler {
 
     }, [new RoleMiddleware(['ADMINISTRATEUR', 'GESTIONNAIRE'])]);
 
+    $router->get('/verify-email', function() use ($Usercontroller) {
+        $userId = $_GET['user_id'] ?? null;
+
+        $Usercontroller()->verifyEmail($userId);
+
+    });
+
     $router->group('/errors', function (Router $router) {
 
         $router->get('/acces-refuse', function () {
@@ -359,6 +366,10 @@ $CommandeController = static function () use ($app): CommandeControler {
     $router->post('/register', static function () use ($Usercontroller): void {
         $Usercontroller()->register($_POST);
     });
+
+	$router->post('/resend-verification', static function () use ($Usercontroller): void {
+		$Usercontroller()->resendEmailVerification($_POST);
+	});
 
     $router->get('/password-reset', static function () use ($PasswordResetController): void {
         $PasswordResetController()->showRequestForm();
