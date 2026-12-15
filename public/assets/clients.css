@@ -48,6 +48,30 @@ h2 { font-size: 1.5rem; }
 
 a { color: var(--c-primary); font-weight: 600; }
 
+/* ---------- Fil d'ariane (clients et produits) ---------- */
+.breadcrumb {
+    display: flex;
+    flex-wrap: wrap;
+    margin: 0.4rem 0 0;
+    padding: 0;
+    list-style: none;
+    font-size: 0.85rem;
+    color: var(--c-muted);
+}
+.breadcrumb li,
+.breadcrumb-item { display: inline; }
+.breadcrumb li + li::before,
+.breadcrumb-item + .breadcrumb-item::before {
+    content: "/";
+    padding: 0 0.5rem;
+    color: var(--c-muted);
+}
+.breadcrumb-item.active { color: var(--c-muted); }
+.breadcrumb a { color: var(--c-primary); }
+
+.title-block { flex: 1; }
+.header-actions { display: flex; align-items: center; gap: 0.6rem; }
+
 /* ---------- Boutons : 3 variantes ---------- */
 /* Les anciennes classes (btn-add, btn-edit...) sont conservées :
    pas besoin de modifier le HTML. */
@@ -124,7 +148,7 @@ input, textarea {
     color: inherit;
     font: inherit;
 }
-.search-control input { min-width: 14rem; padding: 0.55rem 0.75rem; }
+.search-control input { width: auto; flex: 0 1 auto; min-width: 14rem; padding: 0.55rem 0.75rem; }
 
 input:focus, textarea:focus {
     outline: 3px solid var(--c-focus);
@@ -188,6 +212,7 @@ th.sortable.desc::after { content: " ▼"; color: var(--c-primary); }
 .logout-form { display: flex; justify-content: flex-end; margin-top: 1.25rem; }
 
 /* ---------- Formulaire de saisie ---------- */
+.form-container .breadcrumb { margin: 0 0 1rem; }
 .form-container {
     width: min(100%, 32rem);
     margin: 0 auto;
@@ -235,18 +260,27 @@ textarea { min-height: 5rem; resize: vertical; }
     justify-content: space-between;
     align-items: center;
     padding: 0.9rem 1.25rem;
-    color: #fff;
+    background: var(--c-primary-soft);
+    color: var(--c-text);
+    border-bottom: 1px solid var(--c-border);
 }
-.card-header.bg-primary { background: var(--c-primary); }
-.card-header.bg-success { background: #2c7d52; }
+.card-header h5 { font-size: 1.05rem; font-weight: 700; }
+/* Les deux en-têtes restent doux, seule la bordure gauche les distingue */
+.card-header.bg-primary { border-left: 4px solid #5aa87c; }
+.card-header.bg-success { border-left: 4px solid #8cc9a6; }
+.card-header.text-white { color: var(--c-text); }
 .card-body { padding: 1.25rem; }
 .card-header .badge, .badge {
     padding: 0.25rem 0.6rem;
     border-radius: 999px;
-    background: var(--c-primary-soft);
+    background: #fff;
+    border: 1px solid var(--c-border);
     color: var(--c-primary);
     font-size: 0.8rem;
     font-weight: 700;
 }
-.card .table { box-shadow: none; border-radius: 0; }
-.table-light th { background: var(--c-primary-soft); }
+
+/* Tableau des animaux : même rendu que la liste des clients */
+.card .table-responsive table { margin: 0; }
+.table-light th, .table-light td { background: var(--c-primary-soft); }
+.table-hover tbody tr:hover td { background: #e3f1e8; }

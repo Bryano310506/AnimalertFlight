@@ -1,0 +1,90 @@
+/* ==========================================================
+   produits.css : complément de clients.css pour les pages produits
+   À charger APRÈS clients.css (réutilise ses variables, boutons,
+   tableau, pagination et styles de formulaire).
+   ========================================================== */
+
+/* ---------- Bouton « Retour » (variante secondaire) ---------- */
+.btn-back {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.6rem 1rem;
+    border-radius: var(--radius);
+    background: var(--c-secondary);
+    color: var(--c-secondary-text);
+    font-size: 0.9rem;
+    font-weight: 700;
+    text-decoration: none;
+    white-space: nowrap;
+    transition: background 0.15s ease;
+}
+.btn-back:hover { background: var(--c-secondary-hover); }
+
+/* Sur la fiche détails, les boutons d'en-tête ont la taille normale */
+.header-actions .btn-edit,
+.header-actions .btn-delete { padding: 0.6rem 1rem; font-size: 0.9rem; }
+
+/* ---------- Filtre catégorie (liste) ---------- */
+.search-control { flex-wrap: wrap; }
+select,
+.search-control select,
+.form-select {
+    width: 100%;
+    padding: 0.75rem;
+    border: 1px solid var(--c-border-input);
+    border-radius: var(--radius);
+    background: #fff;
+    color: inherit;
+    font: inherit;
+}
+.search-control select { width: auto; flex: 0 1 auto; min-width: 11rem; padding: 0.55rem 0.75rem; }
+.search-control input { width: auto; flex: 0 1 auto; }
+select:focus, .form-select:focus {
+    outline: 3px solid var(--c-focus);
+    border-color: #287348;
+}
+
+/* ---------- Fiche détails produit ---------- */
+.detail-card {
+    max-width: 780px;
+    padding: 1.25rem 1.5rem;
+    background: var(--c-surface);
+    border: 1px solid var(--c-border);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow);
+}
+.detail-row {
+    display: grid;
+    grid-template-columns: 11rem 1fr;
+    gap: 0.75rem;
+    padding: 0.8rem 0;
+    border-bottom: 1px solid var(--c-border);
+}
+.detail-row:last-child { border-bottom: 0; }
+.detail-label { font-weight: 700; color: var(--c-muted); }
+.detail-value { color: var(--c-text); white-space: pre-line; }
+
+@media (max-width: 600px) {
+    .detail-row { grid-template-columns: 1fr; gap: 0.2rem; }
+}
+
+/* ---------- Formulaire produit (classes type Bootstrap) ---------- */
+.form-label { display: block; margin-bottom: 0.35rem; font-weight: 600; }
+.form-control { display: block; }
+.form-control.is-invalid,
+.form-select.is-invalid { border-color: var(--c-danger); background: var(--c-danger-soft); }
+.gap-2 { gap: 0.5rem; }
+
+/* Bouton « btn btn-primary / btn-secondary » du formulaire */
+form .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0.7rem 1.1rem;
+    border: 0;
+    border-radius: var(--radius);
+    font: inherit;
+    font-weight: 700;
+    text-decoration: none;
+    cursor: pointer;
+}
