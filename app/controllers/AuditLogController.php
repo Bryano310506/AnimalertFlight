@@ -36,7 +36,7 @@ class AuditLogController
         $listAction = $this->actionService->findAll();
         $listUser = $this->utilisateurService->findAll();
 
-        return Flight::render('admin/journal', [
+        return Flight::render('dashboard/journal', [
             'listAudit' => $listAudit,
             'listAction' => $listAction,
             'listUser' => $listUser,
