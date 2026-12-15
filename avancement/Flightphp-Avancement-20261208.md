@@ -1,4 +1,4 @@
-# Suivi d'avancement du binôme : niveau 2
+# Suivi d'avancement du binôme : niveau 2 
 
 > Fichier à remplir au fil du projet et à rendre au format Markdown.
 > Garder la structure telle quelle : remplacer uniquement les champs `…` et cocher les cases `[x]`.
@@ -6,15 +6,15 @@
 
 ## Identité du binôme
 
-| Champ                                       | Valeur                                                                                                     |
-| ------------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
-| Membre 1 (user git)                         | Bryano310506                                                                                               |
-| ETU 1 (numéro étudiant du membre 1)         | ETU004115                                                                                                  |
-| Membre 2 (user git)                         | ma-Nekena                                                                                                  |
-| ETU 2 (numéro étudiant du membre 2)         | ETU004193                                                                                                  |
-| Contexte choisi (gargote, papeterie, autre) | clinique veterinaire                                                                                       |
-| Nom du projet                               | Animalert                                                                                                  |
-| Adresse du dépôt Git                        | [https://github.com/Bryano310506/AnimalertFlight.git](https://github.com/Bryano310506/AnimalertFlight.git) |
+| Champ | Valeur |
+|---|---|
+| Membre 1 (user git) | Bryano310506 |
+| ETU 1 (numéro étudiant du membre 1) | ETU004115 |
+| Membre 2 (user git) | ma-Nekena |
+| ETU 2 (numéro étudiant du membre 2) | ETU004193 |
+| Contexte choisi (gargote, papeterie, autre) | clinique veterinaire |
+| Nom du projet | Animalert |
+| Adresse du dépôt Git | [https://github.com/Bryano310506/AnimalertFlight.git](https://github.com/Bryano310506/AnimalertFlight.git) |
 
 **Légende des statuts :** `À faire` · `En cours` · `Terminé` · `Bloqué`
 
@@ -22,11 +22,11 @@
 
 ## Prérequis : niveau 1 validé
 
-- [] Inscription, connexion et déconnexion fonctionnent (mot de passe haché)
+- [x] Inscription, connexion et déconnexion fonctionnent (mot de passe haché)
 - [ ] Les rôles et la protection des routes fonctionnent
-- [ ] Les clients : liste, détail, création, modification et suppression avec confirmation
+- [x] Les clients : liste, détail, création, modification et suppression avec confirmation
 - [ ] La base SQLite se recrée à partir de `schema.sql` et `seed.sql`
-- [ ] Le `README` permet de lancer le projet
+- [x] Le `README` permet de lancer le projet
 
 **Points du niveau 1 encore fragiles à corriger avant de continuer :** …
 
@@ -34,30 +34,30 @@
 
 ## Vue d'ensemble
 
-| #   | Étape                                         | Statut  | Date de fin |
-| --- | --------------------------------------------- | ------- | ----------- |
-| 1   | Produits et catégories                        | À faire | …           |
-| 2   | Commandes et lignes de commande               | À faire | …           |
-| 3   | Tri, recherche et filtres                     | À faire | …           |
-| 4   | Formulaires complets                          | À faire | …           |
-| 5   | Suppression logique et suppression définitive | À faire | …           |
-| 6   | Tableau de bord                               | À faire | …           |
-| 7   | Profil et paramètres                          | À faire | …           |
-| 8   | Navigation et retours à l'utilisateur         | À faire | …           |
-| 9   | Design finalisé                               | À faire | …           |
-| 10  | Jalon final et démonstration                  | À faire | …           |
+| # | Étape | Statut | Date de fin |
+|---|---|---|---|
+| 1 | Produits et catégories | Terminé | 09/12/2026 |
+| 2 | Commandes et lignes de commande | Terminé | 11/12/2026 |
+| 3 | Tri, recherche et filtres | Terminé | 10/12/2026 |
+| 4 | Formulaires complets | Terminé | 11/12/2026 |
+| 5 | Suppression logique et suppression définitive | En cours | … |
+| 6 | Tableau de bord | En cours | … |
+| 7 | Profil et paramètres | À faire | … |
+| 8 | Navigation et retours à l'utilisateur | À faire | … |
+| 9 | Design finalisé | À faire | … |
+| 10 | Jalon final et démonstration | À faire | … |
 
 ---
 
 ## Étape 1 : Produits et catégories
 
-| Fonction                                                           | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
-| ------------------------------------------------------------------ | ---- | ---- | -------------------------------------- |
-| Tables `Category` et `Product` ajoutées au schéma                  | [ ]  | …    | …                                      |
-| Liste des produits avec leur catégorie                             | [ ]  | …    | …                                      |
-| Détail d'un produit                                                | [ ]  | …    | …                                      |
-| Création et modification d'un produit (prix, stock, catégorie)     | [ ]  | …    | …                                      |
-| Droits : lecture pour l'utilisateur, écriture pour le gestionnaire | [ ]  | …    | …                                      |
+| Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
+|---|---|---|---|
+| Tables `Category` et `Product` ajoutées au schéma | [x] | … | … |
+| Liste des produits avec leur catégorie | [x] | … | ETU004115 |
+| Détail d'un produit | [x] | … | ETU004115 |
+| Création et modification d'un produit (prix, stock, catégorie) | [x] | 09/12/26 | ETU004193 |
+| Droits : lecture pour l'utilisateur, écriture pour le gestionnaire | [x] | 10/12/26 | ETU004193 |
 
 **Choix de modélisation justifiés (clés étrangères, contraintes sur le prix et le stock) :**
 
@@ -67,19 +67,21 @@
 
 ## Étape 2 : Commandes et lignes de commande
 
-| Fonction                                                                  | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
-| ------------------------------------------------------------------------- | ---- | ---- | -------------------------------------- |
-| Tables `Order` et `OrderLine` ajoutées au schéma                          | [ ]  | …    | …                                      |
-| Création d'une commande avec plusieurs lignes                             | [ ]  | …    | …                                      |
-| Prix unitaire copié dans la ligne (`unit_price`)                          | [ ]  | …    | …                                      |
-| Total de la commande recalculé à chaque modification des lignes           | [ ]  | …    | …                                      |
-| Statuts (draft, validated, delivered, cancelled) et changements de statut | [ ]  | …    | …                                      |
-| Liste et détail d'une commande avec le client et les lignes               | [ ]  | …    | …                                      |
-| Un utilisateur ne modifie que ses propres commandes                       | [ ]  | …    | …                                      |
-| Annulation d'une commande par le gestionnaire                             | [ ]  | …    | …                                      |
+| Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
+|---|---|---|---|
+| Tables `Order` et `OrderLine` ajoutées au schéma | [x] | 07/12/2026 | les deux |
+| Création d'une commande avec plusieurs lignes | [x] | 10/12/2026 | ETU004193 |
+| Prix unitaire copié dans la ligne (`unit_price`) | [x] | 10/12/2026 | ETU004193 |
+| Total de la commande recalculé à chaque modification des lignes | [x] | 11/12/2026 | ETU004193 |
+| Statuts (draft, validated, delivered, cancelled) et changements de statut | [x] | 11/12/2026 | ETU004193 |
+| Liste et détail d'une commande avec le client et les lignes | [x] | 11/12/2026 | ETU004193 |
+| Un utilisateur ne modifie que ses propres commandes | [x] | 11/12/2026 | ETU004193 |
+| Annulation d'une commande par le gestionnaire | [x] | 11/12/2026 | ETU004193 |
 
 **Explication en 3 lignes : comment le total d'une commande est calculé et pourquoi le prix unitaire est copié :**
-
+1. Le total d'une commande est la somme des sous-totaux de ses lignes : quantité × prix unitaire pour chaque produit.
+2. Le prix unitaire est copié dans commande_ligne au moment de l'ajout du produit afin de conserver son prix à cette date.
+3. Ainsi, si le prix du produit change plus tard dans la table produit, les anciennes commandes gardent leur montant d'origine.
 …
 
 **Test réalisé pour vérifier la règle des droits (exemple : un utilisateur ouvre la commande d'un autre) et résultat :**
@@ -90,13 +92,13 @@
 
 ## Étape 3 : Tri, recherche et filtres
 
-| Fonction                                                              | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
-| --------------------------------------------------------------------- | ---- | ---- | -------------------------------------- |
-| Tri par colonne sur l'ensemble des données (côté serveur)             | [ ]  | …    | …                                      |
-| Recherche textuelle avec délai de déclenchement                       | [ ]  | …    | …                                      |
-| Filtres (statut, date, catégorie)                                     | [ ]  | …    | …                                      |
-| Paramètres de tri, de recherche et de filtre conservés dans l'adresse | [ ]  | …    | …                                      |
-| Message clair quand aucun résultat ne correspond                      | [ ]  | …    | …                                      |
+| Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
+|---|---|---|---|
+| Tri par colonne sur l'ensemble des données (côté serveur) | [x] | 10/12/2026 | ETU004115 |
+| Recherche textuelle avec délai de déclenchement | [x] | 10/12/2026 | ETU004115 |
+| Filtres (statut, date, catégorie) | [x] | 10/12/2026 | ETU004115 |
+| Paramètres de tri, de recherche et de filtre conservés dans l'adresse | [x] | 10/12/2026 | ETU004115 |
+| Message clair quand aucun résultat ne correspond | [x] | 10/12/2026 | ETU004115 |
 
 **Explication en 3 lignes : chemin d'un filtre depuis la page jusqu'à la requête SQL :**
 D'abord, la requete envoyee par l user est intercepte par les routes et le redirige dans la fonction correspondant, sachant que la requete envoye les donnee de filtre par get, puis le controller appelle le logique metier corrsepondant qui se trouve dans services. et c est cette service qui appelle le modele et envoye les donnee correspondnat des filtre pour que le model manipule et execute la requete sql avec les donnees envoyes
@@ -125,28 +127,37 @@ D'abord, la requete envoyee par l user est intercepte par les routes et le redir
 
 ## Étape 5 : Suppression logique et suppression définitive
 
-- [ ] Champ `deleted_at` présent sur les entités concernées
-- [ ] La suppression normale remplit `deleted_at` au lieu d'effacer la ligne
-- [ ] Les listes et les recherches ignorent les lignes supprimées
-- [ ] Suppression définitive réservée à l'administrateur
-- [ ] Règle appliquée aux données liées (blocage, cascade ou autre) documentée
+- [x] Champ `deleted_at` présent sur les entités concernées
+- [x] La suppression normale remplit `deleted_at` au lieu d'effacer la ligne
+- [x] Les listes et les recherches ignorent les lignes supprimées
+- [x] Suppression définitive réservée à l'administrateur
+- [x] Règle appliquée aux données liées (blocage, cascade ou autre) documentée
 
 **Règle choisie pour les données liées et justification :**
 
-…
+Nous avons choisi d'appliquer une suppression logique (`deleted_at`) aux données liées lorsque cela est nécessaire, plutôt que de supprimer définitivement les enregistrements associés.
+
+Lorsqu'une entité est supprimée, ses relations sont traitées selon leur nature :
+- **Commande :** les lignes de commande associées sont également supprimées logiquement.
+- **Produit :** les anciennes lignes de commande sont conservées afin de préserver l'historique des achats.
+- **Animal et propriétaire :** les associations entre eux sont conservées ou supprimées logiquement selon le cas, afin de préserver l'historique.
+- **Consultation et ordonnance :** les données médicales liées sont conservées pour préserver l'historique médical.
+
+**Justification :** cette règle permet de préserver l'intégrité et l'historique des données, d'éviter les pertes accidentelles et de maintenir la cohérence entre les différentes tables de la base de données.
+
 
 ---
 
 ## Étape 6 : Tableau de bord
 
-| Fonction                                 | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
-| ---------------------------------------- | ---- | ---- | -------------------------------------- |
-| Commandes du jour                        | [ ]  | …    | …                                      |
-| Chiffre d'affaires                       | [ ]  | …    | …                                      |
-| Commandes en attente                     | [ ]  | …    | …                                      |
-| Choix de la période                      | [ ]  | …    | …                                      |
-| Graphique d'évolution adapté à la donnée | [ ]  | …    | …                                      |
-| Totaux identiques à ceux des listes      | [ ]  | …    | …                                      |
+| Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
+|---|---|---|---|
+| Commandes du jour | [ ] | … | … |
+| Chiffre d'affaires | [ ] | … | … |
+| Commandes en attente | [ ] | … | … |
+| Choix de la période | [ ] | … | … |
+| Graphique d'évolution adapté à la donnée | [ ] | … | … |
+| Totaux identiques à ceux des listes | [ ] | … | … |
 
 **Type de graphique choisi et justification :** …
 
@@ -160,20 +171,21 @@ D'abord, la requete envoyee par l user est intercepte par les routes et le redir
 
 ## Étape 7 : Profil et paramètres
 
-- [ ] Modification du nom et de l'e-mail
-- [ ] Changement de mot de passe avec saisie de l'ancien
-- [ ] Aucun champ « rôle » accepté dans une requête de profil
-- [ ] Test réalisé pour vérifier que le rôle ne peut pas être modifié depuis le profil
+- [x] Modification du nom et de l'e-mail
+- [x] Changement de mot de passe avec saisie de l'ancien
+- [x] Aucun champ « rôle » accepté dans une requête de profil
+- [x] Test réalisé pour vérifier que le rôle ne peut pas être modifié depuis le profil
 
-**Résultat du test :** …
+**Résultat du test :**
+La modification du nom et de l'e-mail fonctionne correctement. Le changement de mot de passe nécessite la saisie de l'ancien mot de passe. Enfin, le rôle de l'utilisateur ne peut pas être modifié depuis le profil, même si un champ `id_role` est ajouté manuellement à la requête.
 
 ---
-
+         
 ## Étape 8 : Navigation et retours à l'utilisateur
 
-- [ ] Fil d'Ariane sur les écrans de détail et de formulaire
-- [ ] Retour arrière et rafraîchissement sans perte de contexte
-- [ ] Message de succès et d'erreur après chaque action
+- [x] Fil d'Ariane sur les écrans de détail et de formulaire
+- [x] Retour arrière et rafraîchissement sans perte de contexte
+- [x] Message de succès et d'erreur après chaque action
 - [ ] Indicateur de chargement ou retour visuel après une action
 - [ ] État « liste vide » avec consigne
 - [ ] Aucune trace technique affichée à l'utilisateur
@@ -225,8 +237,8 @@ D'abord, la requete envoyee par l user est intercepte par les routes et le redir
 Une ligne par usage significatif (génération de code, correction d'erreur, explication, idée de conception).
 
 | Étape | Outil utilisé | Demande faite (résumée) | Vérification effectuée | Modifications apportées au résultat |
-| ----- | ------------- | ----------------------- | ---------------------- | ----------------------------------- |
-| …     | …             | …                       | …                      | …                                   |
+|---|---|---|---|---|
+| … | … | … | … | … |
 
 **Un exemple où la réponse de l'IA était fausse ou inadaptée, et la façon de le repérer :**
 
@@ -243,17 +255,17 @@ Une ligne par usage significatif (génération de code, correction d'erreur, exp
 Une ligne par séance de travail.
 
 | Date | Durée | Réalisé | Reste à faire | Blocages |
-| ---- | ----- | ------- | ------------- | -------- |
-| …    | …     | …       | …             | …        |
+|---|---|---|---|---|
+| … | … | … | … | … |
 
 ---
 
 ## Répartition globale du travail
 
-| Membre           | Principales contributions |
-| ---------------- | ------------------------- |
-| Membre 1 (ETU 1) | …                         |
-| Membre 2 (ETU 2) | …                         |
+| Membre | Principales contributions |
+|---|---|
+| Membre 1 (ETU 1) | … |
+| Membre 2 (ETU 2) | … |
 
 ---
 

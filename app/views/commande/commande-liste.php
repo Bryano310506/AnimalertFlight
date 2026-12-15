@@ -28,6 +28,25 @@ $commandes = $commandes ?? [];
         .page-header h2 {
             margin: 0;
         }
+        .title-block {
+            flex: 1;
+        }
+        .breadcrumb {
+            margin: 6px 0 0;
+            padding: 0;
+            color: #6c757d;
+            font-size: 14px;
+            list-style: none;
+        }
+        .breadcrumb li {
+            display: inline;
+        }
+        .breadcrumb li + li::before {
+            content: ' / ';
+        }
+        .breadcrumb a {
+            color: #0d6efd;
+        }
         .btn-add {
             display: inline-block;
             padding: 9px 16px;
@@ -90,7 +109,14 @@ $commandes = $commandes ?? [];
 </head>
 <body>
     <div class="page-header">
-        <h1>Liste des commandes</h1>
+        <div class="title-block">
+            <h1>Liste des commandes</h1>
+            <nav aria-label="Fil d'Ariane">
+                <ol class="breadcrumb">
+                    <li aria-current="page">Liste des commandes</li>
+                </ol>
+            </nav>
+        </div>
 
         <a href="/commande/create" class="btn-add">
             Nouvelle commande
