@@ -87,3 +87,9 @@ INSERT INTO statut_commande (libelle) VALUES
 UPDATE client
 SET id_statut = (SELECT id FROM statut_client WHERE libelle = 'ACTIF')
 WHERE id_statut IS NULL;
+
+INSERT INTO action(code, libelle) VALUES
+    ('INSERT', 'Insertion'),
+    ('UPDATE', 'Mise à jour'),
+    ('DELETE', 'Suppression'),
+    ('CONNECT', 'Connexion');

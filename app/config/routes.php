@@ -9,6 +9,7 @@ use app\controllers\ProprietaireControler;
 use app\controllers\UtilisateurControler;
 use app\controllers\CommandeControler;
 use app\controllers\DashboardController;
+use app\controllers\AuditLogController;
 use app\middlewares\RoleMiddleware;
 use app\middlewares\SecurityHeadersMiddleware;
 
@@ -331,6 +332,15 @@ $CommandeController = static function () use ($app): CommandeControler {
         });
 
     }, [new RoleMiddleware(['ADMINISTRATEUR', 'GESTIONNAIRE'])]);
+
+    $router->group('/admin', function (Router $router) {
+
+        $router->get('/journal', function () {
+            $controller = new AuditLogController();
+            $controller->index();
+        });
+
+    }, [new RoleMiddleware(['ADMINISTRATEUR'])]);
 
     $router->get('/verify-email', function() use ($Usercontroller) {
         $userId = $_GET['user_id'] ?? null;

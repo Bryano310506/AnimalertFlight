@@ -8,10 +8,12 @@ use RuntimeException;
 class UtilisateurService
 {
 	protected Utilisateur $utilisateurModel;
+	protected AuditLogService $auditLogService;
 
 	public function __construct(Utilisateur $utilisateurModel)
 	{
 		$this->utilisateurModel = $utilisateurModel;
+		$this->auditLogService = new AuditLogService(new \app\models\AuditLog(\Flight::db()), new \app\models\Action(\Flight::db()));
 	}
 
 	public function findAll(): array
@@ -38,6 +40,15 @@ class UtilisateurService
 			return false;
 		}
 
+		$data = [
+			'table_name' => 'utilisateur',
+			'old_values' => $user['email'],
+			'new_values' => $email,
+			'description' => 'Email updated',
+			'changed_by' => $_SESSION['auth_user']['id'] ?? null,
+		];
+
+		$this->auditLogService->updateAction($data);
 		return $this->utilisateurModel->update($id_user, ['email' => $email, 'email_verified_at' => null, 'old_email' => $user['email']]);
 	}
 
@@ -54,7 +65,6 @@ class UtilisateurService
 		}
 
 		return true;
-
 	}
 
 	public function verifyEmail(int $userId): bool
@@ -76,6 +86,7 @@ class UtilisateurService
 	{
 		$user = $this->utilisateurModel->findForAuthentication($identifier);
 		if ($user === null || !password_verify($password, $user['password'])) {
+			$this->auditLogService->writeConnection('Failed login attempt');
 			return null;
 		}
 

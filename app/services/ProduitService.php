@@ -3,6 +3,8 @@
 namespace app\services;
 
 use app\models\Produit;
+use app\models\AuditLog;
+use app\models\Action;
 use flight\Engine;
 use InvalidArgumentException;
 
@@ -10,10 +12,12 @@ class ProduitService
 {
     private const FORM_TOKENS_KEY = 'produit_form_tokens';
     protected Produit $produitModel;
+    protected AuditLogService $auditLogService;
     
     public function __construct(Engine $app)
     {
         $this->produitModel = new Produit($app->db());
+        $this->auditLogService = new AuditLogService(new AuditLog($app->db()), new Action($app->db()));
     }
 
     public function generateFormToken(): string
@@ -167,6 +171,7 @@ class ProduitService
             throw new InvalidArgumentException('Produit introuvable.');
         }
 
+        $this->auditLogService->deleteAction('produit', 'Produit soft deleted with ID: ' . $id);
         $this->produitModel->softDelete($id);
     }
 

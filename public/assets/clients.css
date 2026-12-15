@@ -266,6 +266,8 @@ textarea { min-height: 5rem; resize: vertical; }
 }
 .card-header h5 { font-size: 1.05rem; font-weight: 700; }
 /* Les deux en-têtes restent doux, seule la bordure gauche les distingue */
+.card-header.bg-primary { border-left: 4px solid #5aa87c; }
+.card-header.bg-success { border-left: 4px solid #8cc9a6; }
 .card-header.text-white { color: var(--c-text); }
 .card-body { padding: 1.25rem; }
 .card-header .badge, .badge {
@@ -282,3 +284,59 @@ textarea { min-height: 5rem; resize: vertical; }
 .card .table-responsive table { margin: 0; }
 .table-light th, .table-light td { background: var(--c-primary-soft); }
 .table-hover tbody tr:hover td { background: #e3f1e8; }
+
+/* ---------- Journal d'audit ---------- */
+.filters {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
+    gap: 0.75rem;
+    align-items: end;
+    margin-bottom: 1.25rem;
+    padding: 1rem;
+    background: var(--c-surface);
+    border: 1px solid var(--c-border);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow);
+}
+.filter-field label { display: block; margin-bottom: 0.3rem; font-weight: 600; font-size: 0.9rem; }
+.filters input, .filters select { padding: 0.55rem 0.75rem; }
+.filters select {
+    width: 100%;
+    border: 1px solid var(--c-border-input);
+    border-radius: var(--radius);
+    background: #fff;
+    color: inherit;
+    font: inherit;
+}
+.filters select:focus { outline: 3px solid var(--c-focus); border-color: #287348; }
+.filter-actions { display: flex; gap: 0.5rem; }
+.filters .btn { padding: 0.6rem 1rem; }
+
+.result-count { margin: 0 0 0.5rem; color: var(--c-muted); font-size: 0.9rem; }
+
+.badge-action {
+    display: inline-block;
+    padding: 0.2rem 0.6rem;
+    border-radius: 999px;
+    background: var(--c-secondary);
+    color: var(--c-secondary-text);
+    font-size: 0.8rem;
+    font-weight: 700;
+    white-space: nowrap;
+}
+.badge-create  { background: #dff3e6; color: #1d5e39; }
+.badge-update  { background: #fff4d6; color: #7a5a00; }
+.badge-delete  { background: var(--c-danger-soft); color: var(--c-danger-text); }
+.badge-connect { background: #e3eefb; color: #1f4f82; }
+
+td details summary { cursor: pointer; color: var(--c-primary); font-weight: 600; }
+td details pre {
+    max-width: 22rem;
+    margin: 0.3rem 0 0.6rem;
+    padding: 0.5rem;
+    overflow-x: auto;
+    background: #f7fbf8;
+    border: 1px solid var(--c-border);
+    border-radius: var(--radius);
+    font-size: 0.78rem;
+}

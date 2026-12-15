@@ -3,6 +3,8 @@
 namespace app\services;
 
 use app\models\Client;
+use app\models\AuditLog;
+use app\models\Action;
 use flight\Engine;
 use InvalidArgumentException;
 
@@ -10,10 +12,12 @@ class ClientService
 {
 	private const FORM_TOKENS_KEY = 'client_form_tokens';
 	protected Client $clientModel;
+	protected AuditLogService $auditLogService;
 
 	public function __construct(Engine $app)
 	{
 		$this->clientModel = new Client($app->db());
+		$this->auditLogService = new AuditLogService(new AuditLog($app->db()), new Action($app->db()));
 	}
 
 	public function generateFormToken(): string
@@ -153,6 +157,7 @@ class ClientService
 			throw new InvalidArgumentException('Client introuvable.');
 		}
 
+		$this->auditLogService->deleteAction('client', 'Client soft deleted with ID: ' . $id);
 		$this->clientModel->softDelete($id);
 	}
 
