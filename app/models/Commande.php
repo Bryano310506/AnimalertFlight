@@ -334,4 +334,17 @@ class Commande
  
         return $statement->fetchAll(PDO::FETCH_ASSOC);
     }
+
+    public function findDeleted(): array
+    {
+        $sql = 'SELECT *
+                FROM commande
+                WHERE deleted_at IS NOT NULL
+                ORDER BY deleted_at DESC';
+
+        $statement = $this->db->prepare($sql);
+        $statement->execute();
+
+        return $statement->fetchAll(PDO::FETCH_ASSOC);
+    }
 }

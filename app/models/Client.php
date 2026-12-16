@@ -246,4 +246,17 @@ class Client
 
         return $data;
     }
+    public function findDeleted(): array
+    {
+        $sql = 'SELECT *
+                FROM ' . self::TABLE_NAME . '
+                WHERE deleted_at IS NOT NULL
+                ORDER BY deleted_at DESC';
+
+        $statement = $this->db->prepare($sql);
+        $statement->execute();
+
+        return $statement->fetchAll(PDO::FETCH_ASSOC);
+    }
+
 }
