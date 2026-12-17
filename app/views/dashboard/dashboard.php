@@ -4,8 +4,9 @@
  * @var array $periode   code, debut, fin, nb_jours, libelle, choix
  * @var array $kpis      commandes_du_jour, chiffre_affaires, commandes_en_attente, commandes_periode
  * @var array $evolution granularite, labels, commandes, chiffre_affaires
- * @var array $statuts   labels, codes, values
- * @var array $controle  total_liste, somme_statuts, coherent
+ * @var array $statuts        labels, codes, values
+ * @var array $controle       total_liste, somme_statuts, coherent
+ * @var array $alertes_stock  liste des produits dont le stock atteint seuil_alerte
  */
 
 $devise = 'Ar'; // à adapter à la monnaie de la clinique
@@ -16,6 +17,7 @@ $json = static fn($v): string => json_encode($v, JSON_HEX_TAG | JSON_HEX_AMP | J
 
 $vueMensuelle = $evolution['granularite'] === 'mois';
 $aDesDonnees = array_sum($evolution['commandes']) > 0;
+$alertesStock = $alertes_stock ?? [];
 ?>
 <!DOCTYPE html>
 <html lang="fr">
@@ -26,100 +28,7 @@ $aDesDonnees = array_sum($evolution['commandes']) > 0;
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
-    <style>
-        :root {
-            --fond: #eef2ef;
-            --surface: #ffffff;
-            --encre: #1d2b2a;
-            --encre-douce: #5b6b69;
-            --trait: #d5dfdb;
-            --accent: #0d6b66;
-            --accent-pale: #d7ebe8;
-            --attente: #b8731b;
-            --attente-pale: #f6e8d2;
-            --alerte: #a33a2c;
-            --rayon: 10px;
-        }
-        * { box-sizing: border-box; }
-        body {
-            margin: 0;
-            background: var(--fond);
-            color: var(--encre);
-            font-family: "Public Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
-            line-height: 1.5;
-        }
-        .page { max-width: 1180px; margin: 0 auto; padding: 28px 20px 56px; }
-        h1 { font-size: 1.6rem; margin: 0; letter-spacing: -0.01em; }
-        h2 { font-size: 1.05rem; margin: 0 0 4px; }
-        .sous-titre { color: var(--encre-douce); margin: 2px 0 0; font-size: .95rem; }
-
-        .entete {
-            display: flex; flex-wrap: wrap; gap: 16px;
-            justify-content: space-between; align-items: flex-end;
-            margin-bottom: 22px;
-        }
-
-        /* Sélecteur de période */
-        .periode {
-            display: flex; flex-wrap: wrap; gap: 10px; align-items: flex-end;
-            background: var(--surface); border: 1px solid var(--trait);
-            border-radius: var(--rayon); padding: 10px 12px;
-        }
-        .periode label { display: flex; flex-direction: column; font-size: .82rem; color: var(--encre-douce); gap: 3px; }
-        .periode select, .periode input[type=date] {
-            font: inherit; color: var(--encre); background: #fff;
-            border: 1px solid var(--trait); border-radius: 6px; padding: 7px 9px; min-height: 38px;
-        }
-        .periode button {
-            font: inherit; font-weight: 600; color: #fff; background: var(--accent);
-            border: 0; border-radius: 6px; padding: 0 18px; min-height: 38px; cursor: pointer;
-        }
-        .periode button:hover { background: #0a5753; }
-        .periode [hidden] { display: none; }
-        :focus-visible { outline: 3px solid #f0b44c; outline-offset: 2px; }
-
-        /* KPI */
-        .kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 18px; }
-        .kpi {
-            background: var(--surface); border: 1px solid var(--trait);
-            border-radius: var(--rayon); padding: 16px 18px;
-        }
-        .kpi .nom { color: var(--encre-douce); font-size: .88rem; }
-        .kpi .valeur { font-size: 1.9rem; font-weight: 700; letter-spacing: -0.02em; margin: 2px 0; font-variant-numeric: tabular-nums; }
-        .kpi .valeur small { font-size: .95rem; font-weight: 500; color: var(--encre-douce); margin-left: 4px; }
-        .kpi .precision { font-size: .8rem; color: var(--encre-douce); }
-        .kpi.attente .valeur { color: var(--attente); }
-
-        /* Graphiques */
-        .grille { display: grid; grid-template-columns: 2fr 1fr; gap: 14px; }
-        .carte {
-            background: var(--surface); border: 1px solid var(--trait);
-            border-radius: var(--rayon); padding: 18px;
-        }
-        .carte .legende { color: var(--encre-douce); font-size: .85rem; margin: 0 0 12px; }
-        .zone-graphe { position: relative; height: 340px; }
-        .zone-graphe.petit { height: 260px; }
-        .vide { color: var(--encre-douce); padding: 60px 10px; text-align: center; }
-        .vide a { color: var(--accent); font-weight: 600; }
-
-        /* Contrôle de cohérence */
-        .controle { margin-top: 14px; display: flex; flex-wrap: wrap; gap: 8px 18px; align-items: center; font-size: .9rem; }
-        .controle .pastille {
-            display: inline-block; padding: 2px 10px; border-radius: 999px; font-weight: 600; font-size: .82rem;
-        }
-        .ok { background: var(--accent-pale); color: var(--accent); }
-        .ko { background: #f4d9d4; color: var(--alerte); }
-        .lien-liste { color: var(--accent); font-weight: 600; }
-
-        @media (max-width: 900px) {
-            .kpis { grid-template-columns: repeat(2, 1fr); }
-            .grille { grid-template-columns: 1fr; }
-        }
-        @media (max-width: 480px) {
-            .kpis { grid-template-columns: 1fr; }
-            .periode { width: 100%; }
-        }
-    </style>
+    <link rel="stylesheet" href="/assets/dashboard.css">
 </head>
 <body>
 <main class="page">
@@ -172,6 +81,59 @@ $aDesDonnees = array_sum($evolution['commandes']) > 0;
             <div class="valeur"><?= (int) $kpis['commandes_periode'] ?></div>
             <div class="precision">Tous statuts</div>
         </article>
+    </section>
+
+    <section class="alertes-stock <?= empty($alertesStock) ? 'aucune' : '' ?>" aria-label="Alertes de stock bas" role="region">
+        <div class="alertes-entete">
+            <?php if (!empty($alertesStock)): ?>
+                <h2 class="alertes-titre critique">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/>
+                        <line x1="12" y1="9" x2="12" y2="13"/>
+                        <line x1="12" y1="17" x2="12.01" y2="17"/>
+                    </svg>
+                    Alertes de stock bas (<?= count($alertesStock) ?> produit<?= count($alertesStock) > 1 ? 's' : '' ?>)
+                </h2>
+                <a class="lien-liste" href="/produits">Voir tous les produits</a>
+            <?php else: ?>
+                <h2 class="alertes-titre sain">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/>
+                        <polyline points="22 4 12 14.01 9 11.01"/>
+                    </svg>
+                    Niveaux de stock conformes
+                </h2>
+                <span class="sous-titre">Aucun produit n'a atteint son seuil d'alerte.</span>
+            <?php endif; ?>
+        </div>
+
+        <?php if (!empty($alertesStock)): ?>
+            <ul class="alertes-liste">
+                <?php foreach ($alertesStock as $alerte): ?>
+                    <li class="alerte-item">
+                        <div class="alerte-produit">
+                            <span class="alertes-badge <?= $alerte['est_rupture'] ? 'rupture' : 'bas' ?>">
+                                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                    <circle cx="12" cy="12" r="10"/>
+                                    <line x1="12" y1="8" x2="12" y2="12"/>
+                                    <line x1="12" y1="16" x2="12.01" y2="16"/>
+                                </svg>
+                                <?= $alerte['est_rupture'] ? 'Rupture de stock' : 'Stock bas' ?>
+                            </span>
+                            <strong><?= $e($alerte['nom']) ?></strong>
+                            <?php if ($alerte['code'] !== ''): ?>
+                                <span class="alerte-code"><?= $e($alerte['code']) ?></span>
+                            <?php endif; ?>
+                        </div>
+                        <div class="alerte-infos">
+                            <span>Stock restant : <strong><?= (int) $alerte['stock_actuel'] ?></strong></span>
+                            <span>Seuil d'alerte : <strong><?= (int) $alerte['seuil_alerte'] ?></strong></span>
+                            <a class="alerte-lien" href="/produits/<?= (int) $alerte['id'] ?>">Voir le produit</a>
+                        </div>
+                    </li>
+                <?php endforeach; ?>
+            </ul>
+        <?php endif; ?>
     </section>
 
     <section class="grille">
