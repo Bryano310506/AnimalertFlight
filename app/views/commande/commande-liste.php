@@ -7,7 +7,11 @@ if (session_status() === PHP_SESSION_NONE) {
 }
 
 $canDelete = isset($_SESSION['auth_user']['role'])
-    && $_SESSION['auth_user']['role'] === 'GESTIONNAIRE'
+    && in_array(
+        $_SESSION['auth_user']['role'],
+        ['ADMINISTRATEUR', 'GESTIONNAIRE'],
+        true
+    )
     && ($_SESSION['auth_user']['email_verified_at'] ?? null) !== null;
 
 ?>

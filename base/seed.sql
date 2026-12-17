@@ -10,6 +10,8 @@ INSERT INTO roles (libelle) VALUES
 INSERT INTO utilisateur (username, email, password, id_role) VALUES
     ('admin', 'admin@animalert.mg', '$2y$10$BcLDaOfejG1N5ZrxKxwU2O/U8LUa0f87iGM1Z/MCT5PQ1WN4FDN0y', 1);
 
+
+
 INSERT INTO statut_client (libelle)
 VALUES
 ('ACTIF'),
@@ -127,3 +129,7 @@ INSERT INTO action(code, libelle) VALUES
     ('UPDATE', 'Mise à jour'),
     ('DELETE', 'Suppression'),
     ('CONNECT', 'Connexion');
+
+INSERT INTO action(code, libelle) VALUES
+    ('RESTORE', 'Restauration'),
+    ('FORCE_DELETE', 'Suppression définitive');

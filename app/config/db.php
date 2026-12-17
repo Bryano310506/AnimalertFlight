@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 $rootDir   = dirname(__DIR__, 2);
 $baseDir   = $rootDir . '/base';
 $dbFile    = $config['database']['file_path'] ?? ($baseDir . '/animalert.sqlite');
@@ -16,17 +18,19 @@ $initPdo = new PDO('sqlite:' . $dbFile);
 $initPdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
 $initPdo->exec('PRAGMA foreign_keys = ON;');
 
-if (file_exists($scriptSql)) {
-    $sql = file_get_contents($scriptSql);
-    if ($sql !== false && trim($sql) !== '') {
-        $initPdo->exec($sql);
+if (!$dbExists) {
+    if (file_exists($scriptSql)) {
+        $sql = file_get_contents($scriptSql);
+        if ($sql !== false && trim($sql) !== '') {
+            $initPdo->exec($sql);
+        }
     }
-}
 
-if (!$dbExists && file_exists($seedFile)) {
-    $seedSql = file_get_contents($seedFile);
-    if ($seedSql !== false && trim($seedSql) !== '') {
-        $initPdo->exec($seedSql);
+    if (file_exists($seedFile)) {
+        $seedSql = file_get_contents($seedFile);
+        if ($seedSql !== false && trim($seedSql) !== '') {
+            $initPdo->exec($seedSql);
+        }
     }
 }
 
