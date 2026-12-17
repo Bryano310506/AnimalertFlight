@@ -39,7 +39,7 @@
 | 1 | Corbeille et restauration | À faire | … |
 | 2 | Alertes du tableau de bord | En cours | … |
 | 3 | Préférences de l'utilisateur | À faire | … |
-| 4 | Gestion de la perte de connexion | À faire | … |
+| 4 | Gestion de la perte de connexion | En cours | … |
 | 5 | Contrôle qualité final | À faire | … |
 | 6 | Jalon final du niveau 3 et démonstration | À faire | … |
 
@@ -130,7 +130,7 @@ ORDER BY c.date_commande DESC, c.id DESC;
 
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
-| Message clair lorsqu'une requête échoue faute de réseau | [ ] | … | … |
+| Message clair lorsqu'une requête échoue faute de réseau | [x] | 2026-12-17 | … |
 | Saisie du formulaire conservée après l'échec | [ ] | … | … |
 | Bouton pour réessayer | [ ] | … | … |
 | Détection de l'état en ligne ou hors ligne | [ ] | … | … |
