@@ -270,6 +270,30 @@ class Commande
  
         return (int) $statement->fetchColumn();
     }
+
+    public function findByProduitAndStatut(int $idProduit, string $statutLibelle = 'TERMINEE'): array
+    {
+        $sql = 'SELECT
+                    c.*,
+                    sc.libelle AS statut,
+                    l.id_produit,
+                    l.quantite,
+                    l.prix_unitaire
+                FROM commande c
+                INNER JOIN commande_ligne l
+                    ON l.id_commande = c.id
+                    AND l.deleted_at IS NULL
+                INNER JOIN statut_commande sc ON sc.id = c.id_statut
+                WHERE l.id_produit = ?
+                  AND UPPER(sc.libelle) = UPPER(?)
+                  AND c.deleted_at IS NULL
+                ORDER BY c.date_commande DESC, c.id DESC';
+
+        $statement = $this->db->prepare($sql);
+        $statement->execute([$idProduit, $statutLibelle]);
+
+        return $statement->fetchAll(PDO::FETCH_ASSOC);
+    }
  
     public function chiffreAffairesPeriode(string $debut, string $fin): float
     {

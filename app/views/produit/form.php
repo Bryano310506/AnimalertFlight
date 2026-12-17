@@ -147,6 +147,29 @@ $e = static fn(?string $value): string => htmlspecialchars((string) ($value ?? '
             <?php endif; ?>
         </div>
 
+        <div class="mb-3">
+            <label for="seuil_alerte" class="form-label">
+                Seuil d'alerte
+            </label>
+
+            <input
+                type="number"
+                min="0"
+                step="1"
+                class="form-control <?= isset($errors['seuil_alerte']) ? 'is-invalid' : '' ?>"
+                id="seuil_alerte"
+                name="seuil_alerte"
+                value="<?= $e(array_key_exists('seuil_alerte', $produit) && $produit['seuil_alerte'] !== null ? (string) $produit['seuil_alerte'] : '0') ?>"
+                placeholder="Exemple : 5"
+            >
+
+            <?php if (isset($errors['seuil_alerte'])): ?>
+                <div class="invalid-feedback">
+                    <?= $e($errors['seuil_alerte']) ?>
+                </div>
+            <?php endif; ?>
+        </div>
+
         <div class="d-flex gap-2">
 
             <button type="submit" class="btn btn-primary">
