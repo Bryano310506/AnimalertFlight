@@ -23,6 +23,29 @@ class MouvementStockService
 		return $this->mouvementStockModel->findById($id);
 	}
 
+	public function findEntreesByProduit(int $idProduit): array
+	{
+		return $this->mouvementStockModel->findEntreesByProduit($idProduit);
+	}
+
+	public function findSortiesByProduit(int $idProduit): array
+	{
+		return $this->mouvementStockModel->findSortiesByProduit($idProduit);
+	}
+
+	public function getQuantiteStockRestant(int $idProduit): int
+	{
+		$entrees = $this->mouvementStockModel->findEntreesByProduit($idProduit);
+		$sorties = $this->mouvementStockModel->findSortiesByProduit($idProduit);
+
+		return $this->sommerQuantites($entrees) - $this->sommerQuantites($sorties);
+	}
+
+	private function sommerQuantites(array $mouvements): int
+	{
+		return (int) array_sum(array_column($mouvements, 'quantite'));
+	}
+
 	public function save(array $data)
 	{
 		return $this->mouvementStockModel->save($data);
