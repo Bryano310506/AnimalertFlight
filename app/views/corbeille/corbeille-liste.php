@@ -51,9 +51,18 @@ $canDeletePermanently = ($role === 'ADMINISTRATEUR');
                                 <td><?= htmlspecialchars($client['telephone'] ?? '') ?></td>
                                 <td><?= htmlspecialchars($client['deleted_at'] ?? '') ?></td>
                                 <td>
-                                    <form method="POST" action="/corbeille/restaurer/client/<?= (int) $client['id'] ?>">
+                                    <form method="POST" action="/corbeille/restaurer/client/<?= (int) $client['id'] ?>" style="display:inline;">
                                         <button type="submit">Restaurer</button>
                                     </form>
+
+                                    <?php if ($canDeletePermanently): ?>
+                                        <form method="POST"
+                                            action="/corbeille/supprimer-definitivement/client/<?= (int) $client['id'] ?>"
+                                            style="display:inline;"
+                                            onsubmit="return confirm('Attention ! Cette suppression sera définitive. Voulez-vous continuer ?');">
+                                            <button type="submit">Supprimer définitivement</button>
+                                        </form>
+                                    <?php endif; ?>
                                 </td>
                             </tr>
                         <?php endforeach; ?>
@@ -88,9 +97,18 @@ $canDeletePermanently = ($role === 'ADMINISTRATEUR');
                                 <td><?= htmlspecialchars($commande['date_commande'] ?? '') ?></td>
                                 <td><?= htmlspecialchars($commande['deleted_at'] ?? '') ?></td>
                                 <td>
-                                    <form method="POST" action="/corbeille/restaurer/commande/<?= (int) $commande['id'] ?>">
+                                    <form method="POST" action="/corbeille/restaurer/commande/<?= (int) $commande['id'] ?>" style="display:inline;">
                                         <button type="submit">Restaurer</button>
                                     </form>
+
+                                    <?php if ($canDeletePermanently): ?>
+                                        <form method="POST"
+                                            action="/corbeille/supprimer-definitivement/commande/<?= (int) $commande['id'] ?>"
+                                            style="display:inline;"
+                                            onsubmit="return confirm('Attention ! Cette commande et ses lignes seront définitivement supprimées. Voulez-vous continuer ?');">
+                                            <button type="submit">Supprimer définitivement</button>
+                                        </form>
+                                    <?php endif; ?>
                                 </td>
                             </tr>
                         <?php endforeach; ?>
@@ -125,9 +143,18 @@ $canDeletePermanently = ($role === 'ADMINISTRATEUR');
                                 <td><?= htmlspecialchars((string) ($produit['prix_unitaire'] ?? '')) ?></td>
                                 <td><?= htmlspecialchars($produit['deleted_at'] ?? '') ?></td>
                                 <td>
-                                    <form method="POST" action="/corbeille/restaurer/produit/<?= (int) $produit['id'] ?>">
+                                    <form method="POST" action="/corbeille/restaurer/produit/<?= (int) $produit['id'] ?>" style="display:inline;">
                                         <button type="submit">Restaurer</button>
                                     </form>
+
+                                    <?php if ($canDeletePermanently): ?>
+                                        <form method="POST"
+                                            action="/corbeille/supprimer-definitivement/produit/<?= (int) $produit['id'] ?>"
+                                            style="display:inline;"
+                                            onsubmit="return confirm('Attention ! Cette suppression sera définitive. Voulez-vous continuer ?');">
+                                            <button type="submit">Supprimer définitivement</button>
+                                        </form>
+                                    <?php endif; ?>
                                 </td>
                             </tr>
                         <?php endforeach; ?>
