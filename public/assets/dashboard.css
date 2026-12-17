@@ -85,14 +85,17 @@ h2 { font-size: 1.05rem; margin: 0 0 4px; }
 .ko { background: #f4d9d4; color: var(--alerte); }
 .lien-liste { color: var(--accent); font-weight: 600; }
 
-/* Alertes de stock bas */
-.alertes-stock {
+/* Alertes de stock bas et commandes en retard */
+.alertes-stock,
+.alertes-commandes {
     background: var(--surface);
     border: 1px solid var(--trait);
     border-radius: var(--rayon);
     padding: 16px 18px;
     margin-bottom: 18px;
 }
+.alertes-titre.retard { color: var(--attente); }
+.alertes-badge.retard { background: var(--attente-pale); color: var(--attente); }
 .alertes-entete {
     display: flex;
     flex-wrap: wrap;
