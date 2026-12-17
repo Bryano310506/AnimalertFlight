@@ -98,7 +98,7 @@ CREATE TABLE IF NOT EXISTS proprietaire_animal  (
 );
 
 -- =====================================================
--- 4. PRODUITS
+-- 4. PRODUITS ET STOCK
 -- =====================================================
 
 CREATE TABLE IF NOT EXISTS  type_produit (
@@ -114,6 +114,20 @@ CREATE TABLE IF NOT EXISTS produit  (
     id_type_produit INTEGER NOT NULL REFERENCES type_produit(id),
     description TEXT,
     prix_unitaire NUMERIC(10,2) NOT NULL CHECK (prix_unitaire >= 0)
+);
+
+CREATE TABLE IF NOT EXISTS type_mvt (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    libelle TEXT NOT NULL UNIQUE
+);
+
+CREATE TABLE IF NOT EXISTS mouvement_stock (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    id_produit INTEGER NOT NULL REFERENCES produit(id),
+    id_type_mvt INTEGER NOT NULL REFERENCES type_mvt(id),
+    quantite INTEGER NOT NULL CHECK (quantite > 0),
+    date_mouvement TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    description TEXT
 );
 
 -- =====================================================
@@ -191,7 +205,7 @@ CREATE TABLE IF NOT EXISTS password_reset_tokens  (
 );
 
 
-CREATE INDEX idx_password_reset_token_hash
+CREATE INDEX IF NOT EXISTS idx_password_reset_token_hash
 ON password_reset_tokens(token_hash);
 
 CREATE TABLE IF NOT EXISTS historique_statut_commande (
@@ -215,7 +229,7 @@ CREATE TABLE IF NOT EXISTS historique_statut_commande (
         REFERENCES utilisateur(id) ON DELETE SET NULL
 );
 
-CREATE INDEX idx_historique_commande
+CREATE INDEX IF NOT EXISTS idx_historique_commande
 ON historique_statut_commande(id_commande, date_changement);
 
 CREATE TABLE IF NOT EXISTS action (

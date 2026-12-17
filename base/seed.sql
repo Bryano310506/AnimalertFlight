@@ -60,22 +60,22 @@ INSERT INTO type_produit (libelle) VALUES
     ('ACCESSOIRE'),
     ('AUTRES');
 
-INSERT INTO produit (code, nom, id_type_produit, description, prix_unitaire) VALUES
-    ('SOIN-001', 'Consultation générale', 1, 'Examen clinique complet de l''animal', 25000.00),
-    ('SOIN-002', 'Vaccin antirabique', 1, 'Injection + carnet sanitaire', 35000.00),
-    ('ALIM-001', 'Croquettes chien adulte 3kg', 2, 'Sac 3 kg formule équilibre', 48000.00),
-    ('ACC-001', 'Collier anti-puces', 3, 'Protection longue durée', 18000.00),
-    ('AUT-001', 'Shampoing pour chien', 4, 'Shampoing doux pour pelage', 15000.00),
-    ('ALIM-002', 'Pâtée chat 400g', 2, 'Aliment complet pour chat adulte', 12000.00),
-    ('ACC-002', 'Laisse pour chien', 3, 'Laisse en nylon résistante', 22000.00),
-    ('SOIN-003', 'Détartrage dentaire', 1, 'Nettoyage complet des dents de l''animal', 60000.00),
-    ('ALIM-003', 'Croquettes chat stérilisé 2kg', 2, 'Formule adaptée aux chats stérilisés', 45000.00),
-    ('ACC-003', 'Cage de transport pour chat', 3, 'Cage légère et sécurisée pour le transport', 75000.00),
-    ('AUT-002', 'Brosse pour chien', 4, 'Brosse douce pour le pelage du chien', 12000.00),
-    ('SOIN-004', 'Analyse sanguine complète', 1, 'Analyse complète du sang de l''animal', 80000.00),
-    ('ALIM-004', 'Friandises pour chien 500g', 2, 'Friandises savoureuses pour chien', 25000.00),
-    ('ACC-004', 'Gamelle en acier inoxydable', 3, 'Gamelle durable et facile à nettoyer', 20000.00),
-    ('AUT-003', 'Ciseaux de toilettage pour chat', 4, 'Ciseaux adaptés pour le toilettage des chats', 30000.00);
+INSERT INTO produit (code, nom, id_type_produit, description, prix_unitaire, seuil_alerte) VALUES
+    ('SOIN-001', 'Consultation générale', 1, 'Examen clinique complet de l''animal', 25000.00, 0),
+    ('SOIN-002', 'Vaccin antirabique', 1, 'Injection + carnet sanitaire', 35000.00, 10),
+    ('ALIM-001', 'Croquettes chien adulte 3kg', 2, 'Sac 3 kg formule équilibre', 48000.00, 5),
+    ('ACC-001', 'Collier anti-puces', 3, 'Protection longue durée', 18000.00, 5),
+    ('AUT-001', 'Shampoing pour chien', 4, 'Shampoing doux pour pelage', 15000.00, 6),
+    ('ALIM-002', 'Pâtée chat 400g', 2, 'Aliment complet pour chat adulte', 12000.00, 10),
+    ('ACC-002', 'Laisse pour chien', 3, 'Laisse en nylon résistante', 22000.00, 4),
+    ('SOIN-003', 'Détartrage dentaire', 1, 'Nettoyage complet des dents de l''animal', 60000.00, 0),
+    ('ALIM-003', 'Croquettes chat stérilisé 2kg', 2, 'Formule adaptée aux chats stérilisés', 45000.00, 5),
+    ('ACC-003', 'Cage de transport pour chat', 3, 'Cage légère et sécurisée pour le transport', 75000.00, 2),
+    ('AUT-002', 'Brosse pour chien', 4, 'Brosse douce pour le pelage du chien', 12000.00, 4),
+    ('SOIN-004', 'Analyse sanguine complète', 1, 'Analyse complète du sang de l''animal', 80000.00, 0),
+    ('ALIM-004', 'Friandises pour chien 500g', 2, 'Friandises savoureuses pour chien', 25000.00, 8),
+    ('ACC-004', 'Gamelle en acier inoxydable', 3, 'Gamelle durable et facile à nettoyer', 20000.00, 5),
+    ('AUT-003', 'Ciseaux de toilettage pour chat', 4, 'Ciseaux adaptés pour le toilettage des chats', 30000.00, 3);
 
 -- 8. Statuts de commande, Commandes & Lignes de commande
 INSERT INTO statut_commande (libelle) VALUES
