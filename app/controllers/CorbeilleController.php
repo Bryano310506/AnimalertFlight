@@ -82,4 +82,44 @@ class CorbeilleController
 
         \Flight::redirect('/corbeille');
     }
+
+    public function supprimerDefinitivement(string $type, int $id): void
+    {
+        $supprime = 0;
+        $table = '';
+
+        try {
+            if ($type === 'client') {
+                $supprime = $this->clientModel->forceDelete($id);
+                $table = 'client';
+
+            } elseif ($type === 'commande') {
+                $supprime = $this->commandeModel->forceDelete($id);
+                $table = 'commande';
+
+            } elseif ($type === 'produit') {
+                $supprime = $this->produitModel->forceDelete($id);
+                $table = 'produit';
+
+            } else {
+                \Flight::halt(400, 'Type de suppression invalide.');
+                return;
+            }
+
+            if ($supprime === 0) {
+                \Flight::halt(404, 'Élément introuvable dans la corbeille.');
+                return;
+            }
+
+            $this->auditLogService->forceDeleteAction(
+                $table,
+                ucfirst($type) . ' permanently deleted with ID: ' . $id
+            );
+
+            \Flight::redirect('/corbeille');
+
+        } catch (\RuntimeException $e) {
+            \Flight::halt(409, $e->getMessage());
+        }
+    }
 }
