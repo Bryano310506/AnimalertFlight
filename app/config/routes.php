@@ -35,6 +35,10 @@ use app\controllers\PasswordResetController;
 use app\models\PasswordResetToken;
 use app\services\PasswordResetService;
 
+use app\controllers\UserPreferenceController;
+use app\models\UserPreference;
+use app\services\UserPreferenceService;
+
 /**
  * @var Router $router
  * @var Engine $app
@@ -46,6 +50,14 @@ $router->group('', function (Router $router) use ($app) {
         return new UtilisateurControler(
             new UtilisateurService(new Utilisateur($app->db()))
         );
+    };
+
+    $PreferenceController = static function () use ($app): UserPreferenceController {
+        $preferenceModel = new UserPreference($app->db());
+
+        $preferenceService = new UserPreferenceService($preferenceModel);
+
+        return new UserPreferenceController($preferenceService);
     };
 
     $PasswordResetController = static function () use ($app): \app\controllers\PasswordResetController {
@@ -489,4 +501,23 @@ $CommandeController = static function () use ($app): CommandeControler {
         'VETERINAIRE',
         'VISITEUR'
     ])]);
+
+
+    $router->group('/preferences', function (Router $router) use ($PreferenceController) {
+
+        $router->get('/', function () use ($PreferenceController) {
+            $PreferenceController()->show();
+        });
+
+        $router->post('/', function () use ($PreferenceController) {
+            $PreferenceController()->update($_POST);
+        });
+
+    }, [new RoleMiddleware([
+        'ADMINISTRATEUR',
+        'GESTIONNAIRE',
+        'VETERINAIRE',
+        'VISITEUR'
+    ])]);
+    
 }, [SecurityHeadersMiddleware::class]);
