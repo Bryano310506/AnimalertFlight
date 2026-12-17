@@ -327,14 +327,40 @@ $CommandeController = static function () use ($app): CommandeControler {
 
         $router->get('/', function () use ($app) {
 
+            $db = $app->db();
+
             $controller = new CorbeilleController(
-                new \app\models\Client($app->db()),
-                new \app\models\Commande($app->db()),
-                new \app\models\Produit($app->db())
+                new \app\models\Client($db),
+                new \app\models\Commande($db),
+                new \app\models\Produit($db),
+                new \app\models\CommandeLigne($db),
+                new \app\services\AuditLogService(
+                    new \app\models\AuditLog($db),
+                    new \app\models\Action($db)
+                )
             );
 
             $controller->index();
         });
+
+    $router->post('/restaurer/@type/@id', function ($type, $id) use ($app) {
+
+        $db = $app->db();
+
+        $controller = new CorbeilleController(
+            new \app\models\Client($db),
+            new \app\models\Commande($db),
+            new \app\models\Produit($db),
+            new \app\models\CommandeLigne($db),
+            new \app\services\AuditLogService(
+                new \app\models\AuditLog($db),
+                new \app\models\Action($db)
+            )
+        );
+
+        $controller->restaurer($type, (int) $id);
+
+    });
 
     }, [new RoleMiddleware(['ADMINISTRATEUR', 'GESTIONNAIRE'])]);
 
