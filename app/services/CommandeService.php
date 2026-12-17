@@ -346,4 +346,16 @@ class CommandeService
     {
         return $this->historiqueModel->findByCommande($idCommande);
     }
+
+    public function findByProduitAndStatut(int $idProduit, string $statutLibelle = 'TERMINEE'): array
+    {
+        return $this->commandeModel->findByProduitAndStatut($idProduit, $statutLibelle);
+    }
+
+    public function getQuantiteByProduitAndStatut(int $idProduit, string $statutLibelle = 'TERMINEE'): int
+    {
+        $commandes = $this->findByProduitAndStatut($idProduit, $statutLibelle);
+
+        return (int) array_sum(array_column($commandes, 'quantite'));
+    }
 }

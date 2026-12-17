@@ -29,7 +29,10 @@ use app\models\Utilisateur;
 use app\models\Proprietaire;
 use app\models\Commande;
 use app\models\CommandeLigne;
+use app\models\MouvementStock;
+use app\models\Produit;
 use app\services\CommandeLigneService;
+use app\services\MouvementStockService;
 
 use app\controllers\PasswordResetController;
 use app\models\PasswordResetToken;
@@ -389,8 +392,19 @@ $CommandeController = static function () use ($app): CommandeControler {
     $router->group('/dashboard', function (Router $router) use ($app) {
 
         $router->get('/', function () use ($app) {
+            $db = $app->db();
+            $commandeModel = new Commande($db);
             $controller = new DashboardController(
-                new DashboardService(new Commande($app->db()))
+                new DashboardService(
+                    $commandeModel,
+                    new Produit($db),
+                    new MouvementStockService(new MouvementStock($db)),
+                    new CommandeService(
+                        $commandeModel,
+                        new CommandeLigne($db),
+                        new HistoriqueStatutCommande($db)
+                    )
+                )
             );
             $controller->index();
         });
