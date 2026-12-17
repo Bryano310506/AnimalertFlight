@@ -8,7 +8,7 @@ use PDO;
 class Produit
 {
 	protected const TABLE_NAME = 'produit';
-	protected const COLUMNS = ['code', 'nom', 'id_type_produit', 'description', 'prix_unitaire'];
+	protected const COLUMNS = ['code', 'nom', 'id_type_produit', 'description', 'prix_unitaire', 'seuil_alerte'];
 	protected PDO $db;
 
 	public function __construct(PDO $db)
