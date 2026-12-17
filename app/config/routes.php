@@ -323,15 +323,19 @@ $CommandeController = static function () use ($app): CommandeControler {
         'VISITEUR'
     ])]);
 
-    $router->group('/corbeille', function (Router $router) use ($app){
-        $router->get('/', function () use ($app){
+    $router->group('/corbeille', function (Router $router) use ($app) {
+
+        $router->get('/', function () use ($app) {
 
             $controller = new CorbeilleController(
                 new \app\models\Client($app->db()),
                 new \app\models\Commande($app->db()),
                 new \app\models\Produit($app->db())
             );
+
+            $controller->index();
         });
+
     }, [new RoleMiddleware(['ADMINISTRATEUR', 'GESTIONNAIRE'])]);
 
     $router->group('/dashboard', function (Router $router) use ($app) {
