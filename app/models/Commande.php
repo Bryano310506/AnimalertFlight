@@ -360,4 +360,16 @@ class Commande
 
         return $statement->rowCount();
     }
+
+    public function forceDelete(int $id): int
+    {
+        $sql = 'DELETE FROM commande
+                WHERE id = ?
+                AND deleted_at IS NOT NULL';
+
+        $statement = $this->db->prepare($sql);
+        $statement->execute([$id]);
+
+        return $statement->rowCount();
+    }
 }

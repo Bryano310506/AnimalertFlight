@@ -272,4 +272,26 @@ class Client
         return $statement->rowCount();
     }
 
+    public function forceDelete(int $id): int
+    {
+        $sql = 'SELECT COUNT(*) FROM commande WHERE id_client = ?';
+        $statement = $this->db->prepare($sql);
+        $statement->execute([$id]);
+
+        if ((int) $statement->fetchColumn() > 0) {
+            throw new \RuntimeException(
+                'Impossible de supprimer définitivement ce client : des commandes lui sont associées.'
+            );
+        }
+
+        $sql = 'DELETE FROM client
+                WHERE id = ?
+                AND deleted_at IS NOT NULL';
+
+        $statement = $this->db->prepare($sql);
+        $statement->execute([$id]);
+
+        return $statement->rowCount();
+    }
+
 }
