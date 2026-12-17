@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="fr">
+<html lang="<?= ($preferences['language'] ?? 'fr') === 'en' ? 'en' : 'fr' ?>">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Mes préférences</title>
+    <title><?= Flight::t('preferences') ?></title>
 
     <style>
         body {
@@ -77,11 +77,14 @@
 <body>
     <div class="container">
 
-        <h2>Mes préférences</h2>
-        <p>Personnalisez la langue et les notifications de votre compte.</p>
+        <h2><?= Flight::t('preferences') ?></h2>
+
+        <p>
+            <?= Flight::t('customize_preferences') ?>
+        </p>
 
         <?php if (!empty($success)): ?>
-            <p class="success">Vos préférences ont été enregistrées.</p>
+            <p class="success"><?= Flight::t('preferences_saved') ?></p>
         <?php endif; ?>
 
         <?php if (!empty($error)): ?>
@@ -94,17 +97,19 @@
                 <form action="/preferences" method="POST">
 
                     <div class="form-group">
-                        <label for="language">Langue de l'application</label>
+                        <label for="language">
+                            <?= Flight::t('language') ?>
+                        </label>
 
                         <select name="language" id="language">
                             <option value="fr"
                                 <?= ($preferences['language'] ?? 'fr') === 'fr' ? 'selected' : '' ?>>
-                                Français
+                                <?= Flight::t('french') ?>
                             </option>
 
                             <option value="en"
                                 <?= ($preferences['language'] ?? 'fr') === 'en' ? 'selected' : '' ?>>
-                                English
+                                <?= Flight::t('english') ?>
                             </option>
                         </select>
                     </div>
@@ -117,11 +122,13 @@
                                 value="1"
                                 <?= (int) ($preferences['notifications_enabled'] ?? 1) === 1 ? 'checked' : '' ?>
                             >
-                            Activer les notifications
+                            <?= Flight::t('notifications') ?>
                         </label>
                     </div>
 
-                    <button type="submit">Enregistrer mes préférences</button>
+                    <button type="submit">
+                        <?= Flight::t('save_preferences') ?>
+                    </button>
 
                 </form>
 
@@ -129,7 +136,7 @@
         </div>
 
         <p>
-            <a href="/profil">Retour au profil</a>
+            <a href="/profil"><?= Flight::t('back') ?> : <?= Flight::t('profile') ?></a>
         </p>
 
     </div>
