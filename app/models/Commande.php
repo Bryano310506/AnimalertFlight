@@ -334,4 +334,42 @@ class Commande
  
         return $statement->fetchAll(PDO::FETCH_ASSOC);
     }
+
+    public function findDeleted(): array
+    {
+        $sql = 'SELECT *
+                FROM commande
+                WHERE deleted_at IS NOT NULL
+                ORDER BY deleted_at DESC';
+
+        $statement = $this->db->prepare($sql);
+        $statement->execute();
+
+        return $statement->fetchAll(PDO::FETCH_ASSOC);
+    }
+
+    public function restore(int $id): int
+    {
+        $sql = 'UPDATE commande
+                SET deleted_at = NULL
+                WHERE id = ?
+                AND deleted_at IS NOT NULL';
+
+        $statement = $this->db->prepare($sql);
+        $statement->execute([$id]);
+
+        return $statement->rowCount();
+    }
+
+    public function forceDelete(int $id): int
+    {
+        $sql = 'DELETE FROM commande
+                WHERE id = ?
+                AND deleted_at IS NOT NULL';
+
+        $statement = $this->db->prepare($sql);
+        $statement->execute([$id]);
+
+        return $statement->rowCount();
+    }
 }

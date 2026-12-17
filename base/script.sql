@@ -191,7 +191,7 @@ CREATE TABLE IF NOT EXISTS password_reset_tokens  (
 );
 
 
-CREATE INDEX idx_password_reset_token_hash
+CREATE INDEX IF NOT EXISTS idx_password_reset_token_hash
 ON password_reset_tokens(token_hash);
 
 CREATE TABLE IF NOT EXISTS historique_statut_commande (

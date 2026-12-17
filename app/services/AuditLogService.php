@@ -112,6 +112,48 @@ class AuditLogService
         return (bool)$this->auditLogModel->save($data);
     }
 
+    public function restoreAction(?string $table, ?string $description): bool
+    {
+        $action = $this->actionModel->findByCode('RESTORE');
+
+        if (!$action) {
+            return false;
+        }
+
+        $data = [
+            'table_name' => $table,
+            'action_id' => $action['id'],
+            'old_values' => null,
+            'new_values' => null,
+            'description' => $description ?? 'Record restored',
+            'changed_by' => $_SESSION['auth_user']['id'] ?? null,
+            'changed_at' => date('Y-m-d H:i:s'),
+        ];
+
+        return (bool)$this->auditLogModel->save($data);
+    }
+
+    public function forceDeleteAction(?string $table, ?string $description): bool
+    {
+        $action = $this->actionModel->findByCode('FORCE_DELETE');
+
+        if (!$action) {
+            return false;
+        }
+
+        $data = [
+            'table_name' => $table,
+            'action_id' => $action['id'],
+            'old_values' => null,
+            'new_values' => null,
+            'description' => $description ?? 'Record permanently deleted',
+            'changed_by' => $_SESSION['auth_user']['id'] ?? null,
+            'changed_at' => date('Y-m-d H:i:s'),
+        ];
+
+        return (bool)$this->auditLogModel->save($data);
+    }
+
     public function updateAction(?array $data): bool
     {
         $action = $this->actionModel->findByCode('UPDATE');

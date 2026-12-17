@@ -200,4 +200,52 @@ class Produit
 
 		return $statement->fetchAll(PDO::FETCH_ASSOC);
 	}
+
+	public function findDeleted(): array
+	{
+		$sql = 'SELECT *
+				FROM ' . self::TABLE_NAME . '
+				WHERE deleted_at IS NOT NULL
+				ORDER BY deleted_at DESC';
+
+		$statement = $this->db->prepare($sql);
+		$statement->execute();
+
+		return $statement->fetchAll(PDO::FETCH_ASSOC);
+	}
+
+	public function restore(int $id): int
+	{
+		$sql = 'UPDATE ' . self::TABLE_NAME . '
+				SET deleted_at = NULL
+				WHERE id = ?
+				AND deleted_at IS NOT NULL';
+
+		$statement = $this->db->prepare($sql);
+		$statement->execute([$id]);
+
+		return $statement->rowCount();
+	}
+
+	public function forceDelete(int $id): int
+	{
+		$sql = 'SELECT COUNT(*) FROM commande_ligne WHERE id_produit = ?';
+		$statement = $this->db->prepare($sql);
+		$statement->execute([$id]);
+
+		if ((int) $statement->fetchColumn() > 0) {
+			throw new \RuntimeException(
+				'Impossible de supprimer définitivement ce produit : il est utilisé dans des commandes.'
+			);
+		}
+
+		$sql = 'DELETE FROM produit
+				WHERE id = ?
+				AND deleted_at IS NOT NULL';
+
+		$statement = $this->db->prepare($sql);
+		$statement->execute([$id]);
+
+		return $statement->rowCount();
+	}
 }
