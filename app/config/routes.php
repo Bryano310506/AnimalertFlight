@@ -10,6 +10,7 @@ use app\controllers\UtilisateurControler;
 use app\controllers\CommandeControler;
 use app\controllers\DashboardController;
 use app\controllers\AuditLogController;
+use app\controllers\CorbeilleController;
 use app\middlewares\RoleMiddleware;
 use app\middlewares\SecurityHeadersMiddleware;
 
@@ -321,6 +322,17 @@ $CommandeController = static function () use ($app): CommandeControler {
         'VETERINAIRE',
         'VISITEUR'
     ])]);
+
+    $router->group('/corbeille', function (Router $router) use ($app){
+        $router->get('/', function () use ($app){
+
+            $controller = new CorbeilleController(
+                new \app\models\Client($app->db()),
+                new \app\models\Commande($app->db()),
+                new \app\models\Produit($app->db())
+            );
+        });
+    }, [new RoleMiddleware(['ADMINISTRATEUR', 'GESTIONNAIRE'])]);
 
     $router->group('/dashboard', function (Router $router) use ($app) {
 
