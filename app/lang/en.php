@@ -92,4 +92,7 @@ return [
     'invalid_data' => 'The entered data is invalid.',
     'operation_confirmed' => 'Operation confirmed.',
     'welcome' => 'Welcome',
+
+    'customize_preferences' => 'Customize your account language and notification settings.',
+    'preferences_saved' => 'Your preferences have been saved.',
 ];
