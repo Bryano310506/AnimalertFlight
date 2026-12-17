@@ -4,6 +4,7 @@ $produits = $produits ?? [];
 $total = $total ?? 0;
 $idCommande = $commande['id'];
 ?>
+<?php include __DIR__ . '/../partials/network-resilience.php'; ?>
 
 <div class="container mt-4">
 

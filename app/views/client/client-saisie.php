@@ -16,6 +16,7 @@ $e = static fn(?string $value): string => htmlspecialchars((string) ($value ?? '
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link rel="stylesheet" href="/assets/clients.css">
+    <?php include __DIR__ . '/../partials/network-resilience.php'; ?>
     <title><?= $isEdit ? 'Modifier un client' : 'Nouveau client' ?></title>
 </head>
 <body>

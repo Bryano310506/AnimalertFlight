@@ -33,6 +33,7 @@ $delaiRetardJours = (int) ($alertesCommandes['delai_jours'] ?? 0);
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="/assets/dashboard.css">
+    <?php include __DIR__ . '/../partials/network-resilience.php'; ?>
 </head>
 <body>
 <main class="page">

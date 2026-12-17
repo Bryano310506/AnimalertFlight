@@ -13,6 +13,7 @@ $dateCommande = $isEdit ? $commande['date_commande'] : date('Y-m-d');
 $remarques = $isEdit ? ($commande['remarques'] ?? '') : '';
 
 ?>
+<?php include __DIR__ . '/../partials/network-resilience.php'; ?>
 
 <div class="container mt-4">
 

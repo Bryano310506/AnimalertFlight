@@ -11,6 +11,7 @@ $e = static fn(?string $value): string => htmlspecialchars((string) ($value ?? '
 
 <link rel="stylesheet" href="/assets/clients.css">
 <link rel="stylesheet" href="/assets/produits.css">
+<?php include __DIR__ . '/../partials/network-resilience.php'; ?>
 
 <div class="container mt-4">
 

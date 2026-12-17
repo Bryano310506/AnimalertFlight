@@ -11,6 +11,7 @@ $estGestionnaire = isset($utilisateur['role'])
     && $utilisateur['role'] === 'GESTIONNAIRE';
 
 ?>
+<?php include __DIR__ . '/../partials/network-resilience.php'; ?>
 
 <div class="container mt-4">
 

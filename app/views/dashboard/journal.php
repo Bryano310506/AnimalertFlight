@@ -43,6 +43,7 @@ $formatValues = static function (?string $raw): string {
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Journal d'audit</title>
     <link rel="stylesheet" href="/assets/clients.css">
+    <?php include __DIR__ . '/../partials/network-resilience.php'; ?>
 </head>
 <body>
     <div class="page-header">
@@ -232,9 +233,17 @@ $formatValues = static function (?string $raw): string {
                     if (updateHistory) {
                         history.pushState({}, '', url);
                     }
+                    window.AnimalertNetwork?.clearNetworkError();
                 } catch (error) {
                     if (requestId === activeRequest) {
-                        window.location.assign(url);
+                        if (window.AnimalertNetwork && window.AnimalertNetwork.isNetworkError(error)) {
+                            window.AnimalertNetwork.showNetworkError(
+                                'Impossible de charger le journal d’audit : la connexion réseau a échoué.',
+                                list
+                            );
+                        } else {
+                            window.location.assign(url);
+                        }
                     }
                 } finally {
                     if (requestId === activeRequest) {

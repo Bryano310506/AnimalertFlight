@@ -21,6 +21,7 @@ $canDelete = isset($_SESSION['auth_user']['role'])
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Liste des commandes</title>
+    <?php include __DIR__ . '/../partials/network-resilience.php'; ?>
     <style>
         body {
             font-family: Arial, sans-serif;

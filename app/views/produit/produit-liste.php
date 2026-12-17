@@ -60,6 +60,7 @@ $canDelete = $canWrite
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link rel="stylesheet" href="/assets/clients.css">
     <link rel="stylesheet" href="/assets/produits.css">
+    <?php include __DIR__ . '/../partials/network-resilience.php'; ?>
     <title>Liste des produits</title>
 </head>
 <body>
@@ -232,9 +233,17 @@ $canDelete = $canWrite
                     if (updateHistory) {
                         history.pushState({}, '', url);
                     }
+                    window.AnimalertNetwork?.clearNetworkError();
                 } catch (error) {
                     if (requestId === activeRequest) {
-                        window.location.assign(url);
+                        if (window.AnimalertNetwork && window.AnimalertNetwork.isNetworkError(error)) {
+                            window.AnimalertNetwork.showNetworkError(
+                                'Impossible de charger la liste des produits : la connexion réseau a échoué.',
+                                produitList
+                            );
+                        } else {
+                            window.location.assign(url);
+                        }
                     }
                 } finally {
                     if (requestId === activeRequest) {

@@ -5,6 +5,7 @@
 	<meta name="viewport" content="width=device-width, initial-scale=1">
 	<title>Connexion | AnimalertFlight</title>
 	<link rel="stylesheet" href="/assets/auth.css">
+	<?php include __DIR__ . '/../partials/network-resilience.php'; ?>
 </head>
 <body>
 	<main class="auth-card">

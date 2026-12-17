@@ -22,6 +22,7 @@ $produits = $produits ?? [];
 $lignes = $lignes ?? [];
 $total = $total ?? 0;
 ?>
+<?php include __DIR__ . '/../partials/network-resilience.php'; ?>
 
 <div class="container mt-4">
     <div class="d-flex justify-content-between align-items-center mb-4">
