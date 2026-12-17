@@ -6,6 +6,8 @@ use flight\debug\database\PdoQueryCapture;
 use flight\debug\tracy\TracyExtensionLoader;
 use Tracy\Debugger;
 
+use app\services\LanguageService;
+
 /*********************************************
  *         FlightPHP Service Setup           *
  *********************************************
@@ -112,6 +114,17 @@ $app->register(
         }
     }
 );
+
+// Service de traduction
+$app->map('t', function (string $key) use ($app): string {
+    static $languageService = null;
+
+    if ($languageService === null) {
+        $languageService = new \app\services\LanguageService($app->db());
+    }
+
+    return $languageService->translate($key);
+});
 /**********************************************
  *         Third-Party Integrations           *
  **********************************************/
