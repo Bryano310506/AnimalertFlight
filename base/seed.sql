@@ -77,6 +77,40 @@ INSERT INTO produit (code, nom, id_type_produit, description, prix_unitaire, seu
     ('ACC-004', 'Gamelle en acier inoxydable', 3, 'Gamelle durable et facile à nettoyer', 20000.00, 5),
     ('AUT-003', 'Ciseaux de toilettage pour chat', 4, 'Ciseaux adaptés pour le toilettage des chats', 30000.00, 3);
 
+-- 7. Types de mouvement & Mouvements de stock
+INSERT INTO type_mvt (libelle) VALUES
+    ('ENTREE'),
+    ('SORTIE');
+
+INSERT INTO mouvement_stock (id_produit, id_type_mvt, quantite, date_mouvement, description) VALUES
+    (1, 1, 100, '2026-12-01 08:30:00', 'Capacité initiale de consultations'),
+    (2, 1, 15,  '2026-12-01 09:00:00', 'Réception lot vaccins antirabiques'),
+    (2, 2, 7,   '2026-12-10 14:15:00', 'Utilisations lors des consultations'),
+    (3, 1, 20,  '2026-12-02 09:30:00', 'Approvisionnement croquettes chien 3kg'),
+    (3, 2, 12,  '2026-12-12 11:00:00', 'Ventes comptoir'),
+    (4, 1, 10,  '2026-12-02 10:00:00', 'Stock initial colliers anti-puces'),
+    (4, 2, 6,   '2026-12-13 16:20:00', 'Sortie stock boutique'),
+    (5, 1, 18,  '2026-12-03 08:45:00', 'Réception shampoings pour chien'),
+    (5, 2, 5,   '2026-12-14 10:10:00', 'Ventes et toilettage'),
+    (6, 1, 12,  '2026-12-03 09:15:00', 'Stock initial pâtée chat 400g'),
+    (6, 2, 12,  '2026-12-15 17:00:00', 'Rupture suite aux ventes'),
+    (7, 1, 15,  '2026-12-04 10:30:00', 'Approvisionnement laisses nylon'),
+    (7, 2, 4,   '2026-12-14 15:30:00', 'Ventes boutique'),
+    (8, 1, 50,  '2026-12-04 11:00:00', 'Dotation actes détartrage'),
+    (9, 1, 10,  '2026-12-05 08:30:00', 'Réception croquettes chat stérilisé 2kg'),
+    (9, 2, 5,   '2026-12-15 12:40:00', 'Ventes comptoir'),
+    (10, 1, 8,  '2026-12-05 09:45:00', 'Stock initial cages de transport'),
+    (10, 2, 2,  '2026-12-11 13:20:00', 'Ventes boutique'),
+    (11, 1, 10, '2026-12-06 09:00:00', 'Approvisionnement brosses pour chien'),
+    (11, 2, 8,  '2026-12-16 11:50:00', 'Ventes et usage clinique'),
+    (12, 1, 40, '2026-12-06 10:15:00', 'Dotation kits analyse sanguine'),
+    (13, 1, 25, '2026-12-07 08:50:00', 'Réception friandises pour chien 500g'),
+    (13, 2, 5,  '2026-12-15 16:05:00', 'Ventes comptoir'),
+    (14, 1, 6,  '2026-12-07 09:30:00', 'Stock initial gamelles inox'),
+    (14, 2, 6,  '2026-12-16 14:45:00', 'Épuisement du lot'),
+    (15, 1, 10, '2026-12-08 10:00:00', 'Approvisionnement ciseaux de toilettage'),
+    (15, 2, 3,  '2026-12-16 09:15:00', 'Usage toilettage');
+
 -- 8. Statuts de commande, Commandes & Lignes de commande
 INSERT INTO statut_commande (libelle) VALUES
     ('EN_ATTENTE'),

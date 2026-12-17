@@ -249,3 +249,23 @@ CREATE TABLE IF NOT EXISTS audit_log  (
     changed_by INTEGER REFERENCES utilisateur(id),
     changed_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
+
+-- ALTER TABLE utilisateur
+ALTER TABLE utilisateur ADD COLUMN deleted_at TEXT DEFAULT NULL;
+ALTER TABLE veterinaire ADD COLUMN deleted_at TEXT DEFAULT NULL;
+ALTER TABLE gestionnaire ADD COLUMN deleted_at TEXT DEFAULT NULL;
+
+ALTER TABLE client ADD COLUMN deleted_at TEXT DEFAULT NULL;
+ALTER TABLE proprietaire ADD COLUMN deleted_at TEXT DEFAULT NULL;
+ALTER TABLE animal ADD COLUMN deleted_at TEXT DEFAULT NULL;
+
+ALTER TABLE proprietaire_animal ADD COLUMN deleted_at TEXT DEFAULT NULL;
+
+ALTER TABLE produit ADD COLUMN deleted_at TEXT DEFAULT NULL;
+
+ALTER TABLE consultation ADD COLUMN deleted_at TEXT DEFAULT NULL;
+ALTER TABLE ordonnance ADD COLUMN deleted_at TEXT DEFAULT NULL;
+ALTER TABLE ordonnance_ligne ADD COLUMN deleted_at TEXT DEFAULT NULL;
+
+ALTER TABLE commande ADD COLUMN deleted_at TEXT DEFAULT NULL;
+ALTER TABLE commande_ligne ADD COLUMN deleted_at TEXT DEFAULT NULL;
