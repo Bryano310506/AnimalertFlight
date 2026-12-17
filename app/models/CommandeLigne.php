@@ -179,4 +179,17 @@ class CommandeLigne
 
         return $statement->rowCount();
     }
+
+    public function restoreByCommande(int $idCommande): int
+    {
+        $sql = 'UPDATE commande_ligne
+                SET deleted_at = NULL
+                WHERE id_commande = ?
+                AND deleted_at IS NOT NULL';
+
+        $statement = $this->db->prepare($sql);
+        $statement->execute([$idCommande]);
+
+        return $statement->rowCount();
+    }
 }
