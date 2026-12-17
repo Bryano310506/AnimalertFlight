@@ -3,13 +3,14 @@
 namespace app\services;
 
 use app\models\Commande;
+use app\models\Produit;
 use DateInterval;
 use DateTimeImmutable;
 
 /**
  * Logique du dashboard : choix de la période, granularité du graphique,
- * remplissage des créneaux vides, contrôle de cohérence des totaux.
- * Aucune requête SQL ici : tout passe par le modèle Commande.
+ * remplissage des créneaux vides, contrôle de cohérence des totaux
+ * et calcul des alertes de stock bas.
  */
 class DashboardService
 {
@@ -24,14 +25,25 @@ class DashboardService
 
     private const PERIODE_PAR_DEFAUT = '30j';
     private const STATUT_EN_ATTENTE = 'EN_ATTENTE';
+    private const STATUT_TERMINEE = 'TERMINEE';
     /** Au-delà de ce nombre de jours, le graphique passe en vue mensuelle. */
     private const SEUIL_VUE_MENSUELLE = 92;
 
     private Commande $commandeModel;
+    private ?Produit $produitModel;
+    private ?MouvementStockService $mouvementStockService;
+    private ?CommandeService $commandeService;
 
-    public function __construct(Commande $commandeModel)
-    {
+    public function __construct(
+        Commande $commandeModel,
+        ?Produit $produitModel = null,
+        ?MouvementStockService $mouvementStockService = null,
+        ?CommandeService $commandeService = null
+    ) {
         $this->commandeModel = $commandeModel;
+        $this->produitModel = $produitModel;
+        $this->mouvementStockService = $mouvementStockService;
+        $this->commandeService = $commandeService;
     }
 
     public function getDashboard(?string $periode, ?string $debut, ?string $fin): array
@@ -77,7 +89,56 @@ class DashboardService
                 'somme_statuts'  => $sommeStatuts,
                 'coherent'       => $nbPeriode === $sommeStatuts,
             ],
+            'alertes_stock' => $this->construireAlertesStock(),
         ];
+    }
+
+    /**
+     * Calcule pour chaque produit actif le stock restant (mouvements - commandes terminées)
+     * et retient ceux dont le stock atteint ou passe sous le seuil d'alerte.
+     */
+    private function construireAlertesStock(): array
+    {
+        if (
+            $this->produitModel === null ||
+            $this->mouvementStockService === null ||
+            $this->commandeService === null
+        ) {
+            return [];
+        }
+
+        $alertes = [];
+
+        foreach ($this->produitModel->findAll() as $produit) {
+            $idProduit = (int) $produit['id'];
+            $seuilAlerte = (int) ($produit['seuil_alerte'] ?? 0);
+            $stockMouvements = $this->mouvementStockService->getQuantiteStockRestant($idProduit);
+            $quantiteCommandee = $this->commandeService->getQuantiteByProduitAndStatut($idProduit, self::STATUT_TERMINEE);
+            $stockActuel = $stockMouvements - $quantiteCommandee;
+
+            if ($stockActuel <= $seuilAlerte) {
+                $alertes[] = [
+                    'id'                 => $idProduit,
+                    'code'               => (string) ($produit['code'] ?? ''),
+                    'nom'                => (string) $produit['nom'],
+                    'stock_mouvements'   => $stockMouvements,
+                    'quantite_commandee' => $quantiteCommandee,
+                    'stock_actuel'       => $stockActuel,
+                    'seuil_alerte'       => $seuilAlerte,
+                    'est_rupture'        => $stockActuel <= 0,
+                ];
+            }
+        }
+
+        usort($alertes, static function (array $a, array $b): int {
+            if ($a['stock_actuel'] !== $b['stock_actuel']) {
+                return $a['stock_actuel'] <=> $b['stock_actuel'];
+            }
+
+            return strcmp($a['nom'], $b['nom']);
+        });
+
+        return $alertes;
     }
 
     /**
