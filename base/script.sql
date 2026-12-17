@@ -113,7 +113,8 @@ CREATE TABLE IF NOT EXISTS produit  (
     nom TEXT NOT NULL,
     id_type_produit INTEGER NOT NULL REFERENCES type_produit(id),
     description TEXT,
-    prix_unitaire NUMERIC(10,2) NOT NULL CHECK (prix_unitaire >= 0)
+    prix_unitaire NUMERIC(10,2) NOT NULL CHECK (prix_unitaire >= 0),
+    seuil_alerte INTEGER NOT NULL CHECK (seuil_alerte >= 0)
 );
 
 CREATE TABLE IF NOT EXISTS type_mvt (
