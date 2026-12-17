@@ -26,7 +26,7 @@ class DashboardService
     private const PERIODE_PAR_DEFAUT = '30j';
     private const STATUT_EN_ATTENTE = 'EN_ATTENTE';
     private const STATUT_TERMINEE = 'TERMINEE';
-    /** Au-delà de ce nombre de jours, le graphique passe en vue mensuelle. */
+    private const DELAI_RETARD_JOURS = 0;
     private const SEUIL_VUE_MENSUELLE = 92;
 
     private Commande $commandeModel;
@@ -90,6 +90,43 @@ class DashboardService
                 'coherent'       => $nbPeriode === $sommeStatuts,
             ],
             'alertes_stock' => $this->construireAlertesStock(),
+            'alertes_commandes' => $this->construireAlertesCommandesEnRetard($aujourdhui),
+        ];
+    }
+
+    /**
+     * Retourne les commandes non terminées/annulées dépassant DELAI_RETARD_JOURS.
+     */
+    private function construireAlertesCommandesEnRetard(DateTimeImmutable $aujourdhui): array
+    {
+        $dateLimite = $aujourdhui
+            ->sub(new DateInterval('P' . self::DELAI_RETARD_JOURS . 'D'))
+            ->format('Y-m-d');
+
+        $commandes = $this->commandeModel->findEnRetard($dateLimite);
+        $items = [];
+
+        foreach ($commandes as $commande) {
+            $dateCommandeStr = substr((string) $commande['date_commande'], 0, 10);
+            $dateCommande = $this->parserDate($dateCommandeStr);
+            $joursEcoules = $dateCommande !== null
+                ? (int) $dateCommande->diff($aujourdhui)->days
+                : self::DELAI_RETARD_JOURS;
+
+            $items[] = [
+                'id'             => (int) $commande['id'],
+                'reference'      => (string) $commande['reference'],
+                'nom_client'     => (string) $commande['nom_client'],
+                'date_commande'  => $dateCommandeStr,
+                'statut'         => strtoupper((string) $commande['statut']),
+                'statut_libelle' => $this->libelleStatut((string) $commande['statut']),
+                'jours_ecoules'  => $joursEcoules,
+            ];
+        }
+
+        return [
+            'delai_jours' => self::DELAI_RETARD_JOURS,
+            'items'       => $items,
         ];
     }
 

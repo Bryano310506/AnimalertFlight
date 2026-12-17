@@ -6,7 +6,8 @@
  * @var array $evolution granularite, labels, commandes, chiffre_affaires
  * @var array $statuts        labels, codes, values
  * @var array $controle       total_liste, somme_statuts, coherent
- * @var array $alertes_stock  liste des produits dont le stock atteint seuil_alerte
+ * @var array $alertes_stock      liste des produits dont le stock atteint seuil_alerte
+ * @var array $alertes_commandes  delai_jours, items des commandes en retard
  */
 
 $devise = 'Ar'; // à adapter à la monnaie de la clinique
@@ -18,6 +19,9 @@ $json = static fn($v): string => json_encode($v, JSON_HEX_TAG | JSON_HEX_AMP | J
 $vueMensuelle = $evolution['granularite'] === 'mois';
 $aDesDonnees = array_sum($evolution['commandes']) > 0;
 $alertesStock = $alertes_stock ?? [];
+$alertesCommandes = $alertes_commandes ?? ['delai_jours' => 0, 'items' => []];
+$commandesEnRetard = $alertesCommandes['items'] ?? [];
+$delaiRetardJours = (int) ($alertesCommandes['delai_jours'] ?? 0);
 ?>
 <!DOCTYPE html>
 <html lang="fr">
@@ -129,6 +133,55 @@ $alertesStock = $alertes_stock ?? [];
                             <span>Stock restant : <strong><?= (int) $alerte['stock_actuel'] ?></strong></span>
                             <span>Seuil d'alerte : <strong><?= (int) $alerte['seuil_alerte'] ?></strong></span>
                             <a class="alerte-lien" href="/produits/<?= (int) $alerte['id'] ?>">Voir le produit</a>
+                        </div>
+                    </li>
+                <?php endforeach; ?>
+            </ul>
+        <?php endif; ?>
+    </section>
+
+    <section class="alertes-commandes <?= empty($commandesEnRetard) ? 'aucune' : '' ?>" aria-label="Alertes de commandes en retard" role="region">
+        <div class="alertes-entete">
+            <?php if (!empty($commandesEnRetard)): ?>
+                <h2 class="alertes-titre retard">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <circle cx="12" cy="12" r="10"/>
+                        <polyline points="12 6 12 12 16 14"/>
+                    </svg>
+                    Commandes en retard (<?= count($commandesEnRetard) ?> commande<?= count($commandesEnRetard) > 1 ? 's' : '' ?><?= $delaiRetardJours > 0 ? ' &gt; ' . $delaiRetardJours . ' jours' : '' ?>)
+                </h2>
+                <a class="lien-liste" href="/commande">Voir toutes les commandes</a>
+            <?php else: ?>
+                <h2 class="alertes-titre sain">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/>
+                        <polyline points="22 4 12 14.01 9 11.01"/>
+                    </svg>
+                    Aucune commande en retard
+                </h2>
+                <span class="sous-titre"><?= $delaiRetardJours > 0 ? 'Toutes les commandes ouvertes datent de ' . $delaiRetardJours . ' jours ou moins.' : 'Aucune commande ouverte dont la date est dépassée.' ?></span>
+            <?php endif; ?>
+        </div>
+
+        <?php if (!empty($commandesEnRetard)): ?>
+            <ul class="alertes-liste">
+                <?php foreach ($commandesEnRetard as $cmd): ?>
+                    <li class="alerte-item">
+                        <div class="alerte-produit">
+                            <span class="alertes-badge retard">
+                                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                    <circle cx="12" cy="12" r="10"/>
+                                    <polyline points="12 6 12 12 16 14"/>
+                                </svg>
+                                En retard (<?= (int) $cmd['jours_ecoules'] ?> j)
+                            </span>
+                            <strong><?= $e($cmd['reference']) ?></strong>
+                            <span class="alerte-code"><?= $e($cmd['statut_libelle']) ?></span>
+                            <span><?= $e($cmd['nom_client']) ?></span>
+                        </div>
+                        <div class="alerte-infos">
+                            <span>Date : <strong><?= $e($cmd['date_commande']) ?></strong></span>
+                            <a class="alerte-lien" href="/commande/<?= (int) $cmd['id'] ?>">Voir la commande</a>
                         </div>
                     </li>
                 <?php endforeach; ?>
