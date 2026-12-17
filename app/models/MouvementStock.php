@@ -32,6 +32,30 @@ class MouvementStock
 		return $statement->fetch(PDO::FETCH_ASSOC);
 	}
 
+	public function findEntreesByProduit(int $idProduit): array
+	{
+		return $this->findByProduitAndTypeLibelle($idProduit, 'ENTREE');
+	}
+
+	public function findSortiesByProduit(int $idProduit): array
+	{
+		return $this->findByProduitAndTypeLibelle($idProduit, 'SORTIE');
+	}
+
+	private function findByProduitAndTypeLibelle(int $idProduit, string $typeLibelle): array
+	{
+		$sql = 'SELECT ms.*, tm.libelle AS type_libelle
+				FROM ' . self::TABLE_NAME . ' ms
+				INNER JOIN type_mvt tm ON tm.id = ms.id_type_mvt
+				WHERE ms.id_produit = ? AND UPPER(tm.libelle) = UPPER(?)
+				ORDER BY ms.date_mouvement DESC, ms.id DESC';
+
+		$statement = $this->db->prepare($sql);
+		$statement->execute([$idProduit, $typeLibelle]);
+
+		return $statement->fetchAll(PDO::FETCH_ASSOC);
+	}
+
 	public function save(array $data)
 	{
 		$data = $this->validateData($data);
