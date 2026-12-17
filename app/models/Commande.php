@@ -347,4 +347,17 @@ class Commande
 
         return $statement->fetchAll(PDO::FETCH_ASSOC);
     }
+
+    public function restore(int $id): int
+    {
+        $sql = 'UPDATE commande
+                SET deleted_at = NULL
+                WHERE id = ?
+                AND deleted_at IS NOT NULL';
+
+        $statement = $this->db->prepare($sql);
+        $statement->execute([$id]);
+
+        return $statement->rowCount();
+    }
 }
