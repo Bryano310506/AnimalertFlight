@@ -251,12 +251,24 @@ class ProduitService
             $errors['prix_unitaire'] = 'Le prix unitaire ne peut pas être négatif.';
         }
 
+        $seuilRaw = $data['seuil_alerte'] ?? null;
+        if ($seuilRaw === null || trim((string) $seuilRaw) === '') {
+            $seuilAlerte = 0;
+        } else {
+            $seuilAlerte = filter_var($seuilRaw, FILTER_VALIDATE_INT);
+            if ($seuilAlerte === false || $seuilAlerte < 0) {
+                $errors['seuil_alerte'] = 'Le seuil d’alerte doit être un entier positif ou nul.';
+                $seuilAlerte = null;
+            }
+        }
+
         $cleanData = [
             'code'            => $code === '' ? null : $code,
             'nom'             => $nom,
             'id_type_produit' => ($idType !== false && $idType !== null) ? $idType : null,
             'description'     => $description === '' ? null : $description,
             'prix_unitaire'   => (is_numeric($prixRaw) && is_finite((float) $prixRaw)) ? (float) $prixRaw : null,
+            'seuil_alerte'    => $seuilAlerte,
         ];
 
         return [
