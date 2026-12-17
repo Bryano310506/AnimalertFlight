@@ -50,7 +50,11 @@ $canDeletePermanently = ($role === 'ADMINISTRATEUR');
                                 <td><?= htmlspecialchars($client['email'] ?? '') ?></td>
                                 <td><?= htmlspecialchars($client['telephone'] ?? '') ?></td>
                                 <td><?= htmlspecialchars($client['deleted_at'] ?? '') ?></td>
-                                <td>Actions à ajouter</td>
+                                <td>
+                                    <form method="POST" action="/corbeille/restaurer/client/<?= (int) $client['id'] ?>">
+                                        <button type="submit">Restaurer</button>
+                                    </form>
+                                </td>
                             </tr>
                         <?php endforeach; ?>
                     </tbody>
@@ -83,7 +87,11 @@ $canDeletePermanently = ($role === 'ADMINISTRATEUR');
                                 <td><?= $commande['id_client'] ?></td>
                                 <td><?= htmlspecialchars($commande['date_commande'] ?? '') ?></td>
                                 <td><?= htmlspecialchars($commande['deleted_at'] ?? '') ?></td>
-                                <td>Actions à ajouter</td>
+                                <td>
+                                    <form method="POST" action="/corbeille/restaurer/commande/<?= (int) $commande['id'] ?>">
+                                        <button type="submit">Restaurer</button>
+                                    </form>
+                                </td>
                             </tr>
                         <?php endforeach; ?>
                     </tbody>
@@ -116,7 +124,11 @@ $canDeletePermanently = ($role === 'ADMINISTRATEUR');
                                 <td><?= htmlspecialchars($produit['nom'] ?? '') ?></td>
                                 <td><?= htmlspecialchars((string) ($produit['prix_unitaire'] ?? '')) ?></td>
                                 <td><?= htmlspecialchars($produit['deleted_at'] ?? '') ?></td>
-                                <td>Actions à ajouter</td>
+                                <td>
+                                    <form method="POST" action="/corbeille/restaurer/produit/<?= (int) $produit['id'] ?>">
+                                        <button type="submit">Restaurer</button>
+                                    </form>
+                                </td>
                             </tr>
                         <?php endforeach; ?>
                     </tbody>
